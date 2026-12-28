@@ -73,7 +73,7 @@ describe("review workflow", () => {
     for (const group of ["Confirmed", "Unclear", "Missing", "Exclusion"]) {
       expect(screen.getByRole("heading", { name: new RegExp(`^${group}`) })).toBeInTheDocument();
     }
-    expect(screen.getByText(/Not yet classified/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Not yet classified/ })).toBeInTheDocument();
   });
 
   it("highlights the source phrase when a quote is selected", async () => {

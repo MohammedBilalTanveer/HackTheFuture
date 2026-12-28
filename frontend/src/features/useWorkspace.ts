@@ -22,7 +22,7 @@ export function useWorkspace(announce: (message: string) => void) {
   }, [input, result, previous, briefDraft]);
 
   const analyse = useCallback(
-    async (provider: AnalysisProvider) => {
+    async (provider: AnalysisProvider): Promise<AnalysisResponse | null> => {
       controller.current?.abort();
       const ctrl = new AbortController();
       controller.current = ctrl;
@@ -36,10 +36,12 @@ export function useWorkspace(announce: (message: string) => void) {
         setBriefDraft(null);
         const open = data.questions.length;
         announce(`Analysis complete. ${data.findings.length} findings, ${open} open questions.`);
+        return data;
       } catch (err) {
         const apiErr = err instanceof ApiError ? err : new ApiError("unknown", "Analysis failed.", 0);
         if (apiErr.code !== "cancelled") setError(apiErr);
         announce(apiErr.message);
+        return null;
       } finally {
         if (controller.current === ctrl) controller.current = null;
         setPhase("idle");
@@ -79,6 +81,29 @@ export function useWorkspace(announce: (message: string) => void) {
     [result],
   );
 
+  /** Bring back an older version: the server re-verifies it; the current one stays undoable. */
+  const restore = useCallback(
+    async (state: WorkspaceState, message: string): Promise<AnalysisResponse | null> => {
+      setPhase("updating");
+      setError(null);
+      try {
+        const data = await api.recalculate(state);
+        setPrevious(result);
+        setResult(data);
+        setBriefDraft(null);
+        announce(message);
+        return data;
+      } catch (err) {
+        setError(err instanceof ApiError ? err : new ApiError("unknown", "Restore failed.", 0));
+        announce("Restore failed. Nothing was changed.");
+        return null;
+      } finally {
+        setPhase("idle");
+      }
+    },
+    [result, announce],
+  );
+
   const undo = useCallback(() => {
     if (!previous) return;
     setResult(previous);
@@ -99,7 +124,7 @@ export function useWorkspace(announce: (message: string) => void) {
 
   return {
     input, setInput, result, previous, briefDraft, setBriefDraft, phase, error, setError,
-    analyse, cancel, update, replaceWithUndo, undo, reset,
+    analyse, cancel, update, replaceWithUndo, restore, undo, reset,
   };
 }
 

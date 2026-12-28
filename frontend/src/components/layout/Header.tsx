@@ -1,47 +1,61 @@
-import type { useProviders } from "../../features/useProviders";
-import type { AnalysisProvider } from "../../types/api";
+import { Icon, type IconName } from "../../design-system/Icon";
+import type { Route } from "../../lib/router";
+import { Link } from "../common/Link";
 
-type Providers = ReturnType<typeof useProviders>;
+const NAV: { to: Route; label: string; short: string; icon: IconName }[] = [
+  { to: "/", label: "Workspace", short: "Workspace", icon: "layout" },
+  { to: "/ripple", label: "Decision Ripple", short: "Ripple", icon: "ripple" },
+  { to: "/history", label: "Version history", short: "History", icon: "history" },
+  { to: "/share", label: "Client review", short: "Share", icon: "share" },
+];
 
-export function Header({ providers, onNew, hasWork, mode }: {
-  providers: Providers;
-  onNew: () => void;
-  hasWork: boolean;
+/** App bar: brand, primary navigation (once there is a workspace) and global actions. */
+export function Header({ route, showNav, mode, hasWork, onNew, minimal = false }: {
+  route: Route;
+  showNav: boolean;
   mode: "live" | "sample" | null;
+  hasWork: boolean;
+  onNew: () => void;
+  /** Invited-client view: brand only, no owner actions. */
+  minimal?: boolean;
 }) {
-  const { info, selected, setSelected, error } = providers;
   return (
-    <header className="sticky top-0 z-20 border-b border-navy-800 bg-navy-900 text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6">
-        <a href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="BriefReady home">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+      <div className="accent-bar h-0.5" aria-hidden="true" />
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 rounded-md font-semibold">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
-          <span className="text-lg">BriefReady</span>
-        </a>
-        <span className="hidden text-sm text-navy-100 md:inline">Evidence-linked project brief review</span>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <label htmlFor="provider" className="text-sm text-navy-100">AI provider</label>
-          <select id="provider" value={selected} onChange={(e) => setSelected(e.target.value as AnalysisProvider)}
-            className="rounded-md border border-navy-700 bg-navy-800 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-400"
-            aria-describedby="provider-status">
-            {!info && <option value="">{error ? "Server unavailable" : "Loading…"}</option>}
-            {info?.providers.map((p) => (
-              <option key={p.name} value={p.name} disabled={!p.configured}>
-                {p.label}{p.configured ? "" : " — not configured"}
-              </option>
-            ))}
-            {info && !info.providers.some((p) => p.configured) && <option value="">No live provider configured</option>}
-          </select>
-          <span id="provider-status" className="sr-only">
-            {info ? `${info.providers.filter((p) => p.configured).length} providers configured` : "Provider status unknown"}
-          </span>
+          <span className="text-lg text-ink-950">BriefReady</span>
+          <span className="sr-only">— home</span>
+        </Link>
+        {showNav && (
+          <nav aria-label="Primary" className="order-3 w-full sm:order-none sm:w-auto">
+            <ul className="flex flex-wrap gap-1">
+              {NAV.map((n) => {
+                const active = route === n.to;
+                return (
+                  <li key={n.to}>
+                    <Link to={n.to} current={active}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
+                        active ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-lavender-50 hover:text-ink-950"}`}>
+                      <Icon name={n.icon} />
+                      <span className="sm:max-lg:sr-only">{n.label}</span>
+                      <span className="hidden sm:max-lg:inline" aria-hidden="true">{n.short}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+        {!minimal && <div className="ml-auto flex flex-wrap items-center gap-2">
           {mode === "sample" && (
-            <span className="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold text-navy-950">SAMPLE</span>
+            <span className="pill bg-amber-100 text-amber-950 ring-amber-600/40">Sample walkthrough</span>
           )}
-          <button type="button" onClick={onNew} disabled={!hasWork}
-            className="rounded-md bg-teal-500 px-3 py-1.5 text-sm font-semibold text-navy-950 hover:bg-teal-400 disabled:opacity-50">
-            New analysis
+          <button type="button" onClick={onNew} disabled={!hasWork} className="btn-secondary">
+            <Icon name="plus" /> New analysis
           </button>
-        </div>
+        </div>}
       </div>
     </header>
   );

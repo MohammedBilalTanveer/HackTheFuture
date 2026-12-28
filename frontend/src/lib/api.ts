@@ -1,4 +1,4 @@
-/** The single API client. Sends provider choice and text only — never credentials. */
+/** The single API client. Sends text, state and capability tokens only — never provider keys. */
 
 import type {
   AnalysisProvider,
@@ -8,8 +8,19 @@ import type {
   ClientDocument,
   CompareResponse,
   ProvidersResponse,
+  VersionDiff,
   WorkspaceState,
 } from "../types/api";
+import type {
+  ClientView,
+  InvitationInfo,
+  OwnerStatus,
+  OwnerWorkspace,
+  ResponseInfo,
+  SubmitResponse,
+  VersionInfo,
+  WorkspaceCreated,
+} from "../types/collab";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const TIMEOUT_MS = 60_000;
@@ -26,15 +37,25 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, signal?: AbortSignal): Promise<T> {
+interface Options {
+  method?: "GET" | "POST";
+  body?: unknown;
+  token?: string;
+  signal?: AbortSignal;
+}
+
+async function request<T>(path: string, { method = "GET", body, token, signal }: Options = {}): Promise<T> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
-      ...init,
+      method,
       signal: combined,
-      headers: { "Content-Type": "application/json", ...init.headers },
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     if (signal?.aborted) throw new ApiError("cancelled", "Analysis cancelled.", 0);
@@ -47,9 +68,9 @@ async function request<T>(path: string, init: RequestInit = {}, signal?: AbortSi
       0,
     );
   }
-  const body: unknown = await response.json().catch(() => null);
+  const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const err = (body as ApiErrorBody | null)?.error;
+    const err = (data as ApiErrorBody | null)?.error;
     throw new ApiError(
       err?.code ?? "http_error",
       err?.message ?? `Request failed (${response.status}).`,
@@ -57,18 +78,17 @@ async function request<T>(path: string, init: RequestInit = {}, signal?: AbortSi
       err?.request_id,
     );
   }
-  return body as T;
+  return data as T;
 }
 
-const post = <T>(path: string, payload: unknown, signal?: AbortSignal) =>
-  request<T>(path, { method: "POST", body: JSON.stringify(payload) }, signal);
+const post = <T>(path: string, body: unknown, extra: Omit<Options, "method" | "body"> = {}) =>
+  request<T>(path, { ...extra, method: "POST", body });
 
 export const api = {
   providers: () => request<ProvidersResponse>("/api/v1/providers"),
   analyse: (text: string, provider: AnalysisProvider, signal?: AbortSignal) =>
-    post<AnalysisResponse>("/api/v1/analyse", { request_text: text, provider }, signal),
-  recalculate: (state: WorkspaceState) =>
-    post<AnalysisResponse>("/api/v1/recalculate", { state }),
+    post<AnalysisResponse>("/api/v1/analyse", { request_text: text, provider }, { signal }),
+  recalculate: (state: WorkspaceState) => post<AnalysisResponse>("/api/v1/recalculate", { state }),
   compare: (state: WorkspaceState, replyText: string, provider: AnalysisProvider) =>
     post<CompareResponse>("/api/v1/compare", { state, reply_text: replyText, provider }),
   applyChanges: (
@@ -85,4 +105,38 @@ export const api = {
       accepted_ids: acceptedIds,
       choices,
     }),
+  versionsDiff: (before: WorkspaceState, after: WorkspaceState) =>
+    post<VersionDiff>("/api/v1/versions/diff", { before, after }),
+};
+
+/** Owner endpoints (owner capability token). */
+export const owner = {
+  create: (state: WorkspaceState, title: string) =>
+    post<WorkspaceCreated>("/api/v1/workspaces", { state, title }),
+  get: (id: string, token: string) => request<OwnerWorkspace>(`/api/v1/workspaces/${id}`, { token }),
+  saveVersion: (id: string, token: string, state: WorkspaceState, label: string) =>
+    post<VersionInfo>(`/api/v1/workspaces/${id}/versions`, { state, label }, { token }),
+  restore: (id: string, token: string, number: number) =>
+    post<VersionInfo>(`/api/v1/workspaces/${id}/versions/${number}/restore`, {}, { token }),
+  diff: (id: string, token: string, base: number, target: number) =>
+    request<VersionDiff>(`/api/v1/workspaces/${id}/diff?base=${base}&target=${target}`, { token }),
+  invite: (id: string, token: string, label: string, days: number) =>
+    post<{ invitation: InvitationInfo; token: string }>(
+      `/api/v1/workspaces/${id}/invitations`,
+      { label, expires_in_days: days },
+      { token },
+    ),
+  revoke: (id: string, token: string, invitationId: string) =>
+    post<{ status: string }>(`/api/v1/workspaces/${id}/invitations/${invitationId}/revoke`, {}, { token }),
+  resolve: (id: string, token: string, responseId: string, status: OwnerStatus) =>
+    post<ResponseInfo>(`/api/v1/workspaces/${id}/responses/${responseId}/resolve`, { status }, { token }),
+  remove: (id: string, token: string) =>
+    post<{ status: string }>(`/api/v1/workspaces/${id}/delete`, {}, { token }),
+};
+
+/** Invited-client endpoints (invitation capability token). */
+export const review = {
+  view: (token: string) => request<ClientView>("/api/v1/review", { token }),
+  respond: (token: string, body: SubmitResponse) =>
+    post<ResponseInfo>("/api/v1/review/responses", body, { token }),
 };

@@ -67,3 +67,6 @@ export const CHANGE_LABEL: Record<ChangeLabel, string> = {
   possible_conflict: "Possible conflict",
   ambiguous_mapping: "Ambiguous mapping",
 };
+
+/** Server timestamps are naive UTC; show them in the reader's locale. */
+export const when = (iso: string) => new Date(`${iso}${iso.endsWith("Z") ? "" : "Z"}`).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });

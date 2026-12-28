@@ -31,13 +31,14 @@ function segments(text: string, findings: Finding[], spans: Span[]): Segment[] {
 }
 
 /** The unchanged original request, with verified evidence highlighted. */
-export function OriginalText({ text, findings, unclassified, vague, selectedId, onSelect }: {
+export function OriginalText({ text, findings, unclassified, vague, selectedId, onSelect, className = "" }: {
   text: string;
   findings: Finding[];
   unclassified: Span[];
   vague: VagueFlag[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  className?: string;
 }) {
   const located = useMemo(() => findings.filter((f) => f.document_id === "original"
     && f.review_state !== "rejected" && f.start_offset !== null && f.end_offset !== null), [findings]);
@@ -45,25 +46,26 @@ export function OriginalText({ text, findings, unclassified, vague, selectedId, 
   const selectedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    selectedRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    selectedRef.current?.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [selectedId]);
 
   const firstSelected = segs.findIndex((s) => s.findings.some((f) => f.id === selectedId));
   return (
-    <section aria-labelledby="original-heading" className="card p-4 sm:p-5">
+    <section aria-labelledby="original-heading" className={`card p-4 sm:p-5 ${className}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="original-heading" className="section-title">Original request (unchanged)</h2>
-        <span className="text-xs text-slate-500">{text.length.toLocaleString()} chars</span>
+        <span className="text-xs text-ink-600">{text.length.toLocaleString()} chars</span>
       </div>
       {vague.length > 0 && (
-        <p className="mt-2 text-sm text-slate-700">
+        <p className="mt-2 text-sm text-ink-700">
           <span className="font-medium">Vague wording:</span>{" "}
           {[...new Set(vague.map((v) => v.term.toLowerCase()))].map((t) => (
             <span key={t} className="mr-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-600/30">“{t}”</span>
           ))}
         </p>
       )}
-      <div className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-[15px] leading-7 lg:max-h-[60vh]">
+      <div className="mt-3 rounded-lg bg-navy-50/60 p-3.5 text-[15px] leading-7 break-words whitespace-pre-wrap">
         {segs.map((seg, index) => {
           const piece = text.slice(seg.start, seg.end);
           const selected = seg.findings.find((f) => f.id === selectedId);
@@ -85,10 +87,17 @@ export function OriginalText({ text, findings, unclassified, vague, selectedId, 
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-slate-500">
-        Highlights show verified source phrases. Dashed underline = not yet classified. Select a
-        finding to locate its quote.
-      </p>
+      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-600" aria-label="Highlight legend">
+        {(["confirmed", "unclear", "exclusion", "needs_review"] as const).map((s) => (
+          <li key={s} className="flex items-center gap-1">
+            <span className={`h-3 w-4 rounded-sm underline ${HIGHLIGHT[s]}`} aria-hidden="true" /> {STATUS_LABEL[s]}
+          </li>
+        ))}
+        <li className="flex items-center gap-1">
+          <span className="w-4 border-b-2 border-dashed border-slate-400" aria-hidden="true" /> Not yet classified
+        </li>
+      </ul>
+      <p className="mt-1 text-xs text-ink-600">Select a quote in a finding — or a highlight here — to link the two.</p>
     </section>
   );
 }

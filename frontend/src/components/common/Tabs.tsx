@@ -7,11 +7,12 @@ export interface TabDef {
 }
 
 /** WAI-ARIA tabs with roving focus (Arrow keys, Home, End). */
-export function Tabs({ tabs, active, onChange, children }: {
+export function Tabs({ tabs, active, onChange, children, label = "Review sections" }: {
   tabs: TabDef[];
   active: string;
   onChange: (id: string) => void;
   children: ReactNode;
+  label?: string;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -29,16 +30,16 @@ export function Tabs({ tabs, active, onChange, children }: {
 
   return (
     <div>
-      <div role="tablist" aria-label="Review sections" className="flex flex-wrap gap-x-1 border-b border-slate-200">
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-x-1 border-b border-slate-200">
         {tabs.map((t, i) => (
           <button key={t.id} ref={(el) => { refs.current[i] = el; }} role="tab" type="button"
             id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls={`panel-${t.id}`}
             tabIndex={active === t.id ? 0 : -1} onClick={() => onChange(t.id)} onKeyDown={(e) => onKeyDown(e, i)}
             className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
-              active === t.id ? "border-teal-600 text-navy-900" : "border-transparent text-slate-600 hover:text-navy-900"}`}>
+              active === t.id ? "border-brand-600 font-semibold text-ink-950" : "border-transparent text-ink-600 hover:border-lavender-300 hover:text-ink-950"}`}>
             {t.label}
             {t.badge !== undefined && (
-              <span className="rounded-full bg-slate-100 px-1.5 text-xs text-slate-700">{t.badge}</span>
+              <span className={`rounded-full px-1.5 text-xs tabular-nums ${active === t.id ? "bg-ink-900 text-white" : "bg-lavender-100 text-ink-800"}`}>{t.badge}</span>
             )}
           </button>
         ))}

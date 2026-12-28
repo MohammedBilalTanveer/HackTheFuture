@@ -1,306 +1,311 @@
 {
- "request_id": "4aa66198dd0e46ca",
- "reply": {
-  "id": "reply-1",
-  "label": "client reply 1",
-  "text": "Thanks for the questions! Please add the blog from the start. We definitely don't want online payment. The launch date is 10 February. My sister will write the page text. We no longer need the gallery."
- },
- "proposals": [
-  {
-   "id": "chg-1",
-   "label": "modified",
-   "item_id": "features.later",
-   "summary": "The reply updates “Optional or later items”.",
-   "actionable": true,
-   "new_finding": {
-    "id": "r1-1",
-    "field_id": "features",
-    "item_id": "features.later",
-    "text": "Blog included from the start",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "reply-1",
-    "source_quote": "Please add the blog from the start",
-    "start_offset": 26,
-    "end_offset": 60,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   "old_finding_ids": [
-    "f10"
-   ],
-   "old_quotes": [
-    "Maybe add a blog later if the budget allows"
-   ],
-   "alternatives": []
+  "request_id": "2633fc93b66e40f9",
+  "reply": {
+    "id": "reply-1",
+    "label": "client reply 1",
+    "text": "Thanks for the questions! Please add the blog from the start. We definitely don't want online payment. The launch date is 10 February. My sister will write the page text. We no longer need the gallery."
   },
-  {
-   "id": "chg-2",
-   "label": "unchanged",
-   "item_id": "design.constraints",
-   "summary": "Same as an existing statement; nothing to change.",
-   "actionable": false,
-   "new_finding": {
-    "id": "r1-2",
-    "field_id": "design",
-    "item_id": "design.constraints",
-    "text": "No online payment",
-    "status": "exclusion",
-    "source_type": "client",
-    "document_id": "reply-1",
-    "source_quote": "We definitely don't want online payment",
-    "start_offset": 62,
-    "end_offset": 101,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "The client explicitly says this is not wanted.",
-    "vague_terms": [],
-    "polarity": "excluded",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   "old_finding_ids": [
-    "f9"
-   ],
-   "old_quotes": [
-    "no online payment gateway"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-3",
-   "label": "modified",
-   "item_id": "timeline.deadline",
-   "summary": "The reply updates “Launch date or deadline”.",
-   "actionable": true,
-   "new_finding": {
-    "id": "r1-3",
-    "field_id": "timeline",
-    "item_id": "timeline.deadline",
-    "text": "Launch date 10 February",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "reply-1",
-    "source_quote": "The launch date is 10 February",
-    "start_offset": 103,
-    "end_offset": 133,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   "old_finding_ids": [
-    "f11"
-   ],
-   "old_quotes": [
-    "I'd like it live ASAP, ideally before 14 February"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-4",
-   "label": "modified",
-   "item_id": "responsibilities.content",
-   "summary": "The reply updates “Who supplies page text”.",
-   "actionable": true,
-   "new_finding": {
-    "id": "r1-4",
-    "field_id": "responsibilities",
-    "item_id": "responsibilities.content",
-    "text": "Client's sister writes the page text",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "reply-1",
-    "source_quote": "My sister will write the page text",
-    "start_offset": 135,
-    "end_offset": 169,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   "old_finding_ids": [
-    "f13"
-   ],
-   "old_quotes": [
-    "I'm not sure who will write the text"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-5",
-   "label": "explicit_removal",
-   "item_id": "features.pages",
-   "summary": "The client explicitly removes an earlier requirement.",
-   "actionable": true,
-   "new_finding": {
-    "id": "r1-5",
-    "field_id": "features",
-    "item_id": "features.pages",
-    "text": "Gallery no longer needed",
-    "status": "exclusion",
-    "source_type": "client",
-    "document_id": "reply-1",
-    "source_quote": "We no longer need the gallery",
-    "start_offset": 171,
-    "end_offset": 200,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "The client explicitly says this is not wanted.",
-    "vague_terms": [],
-    "polarity": "excluded",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   "old_finding_ids": [
-    "f5"
-   ],
-   "old_quotes": [
-    "a gallery of our cakes"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-6",
-   "label": "omitted",
-   "item_id": "deliverables.product",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f1"
-   ],
-   "old_quotes": [
-    "I run a small bakery called Rosie's Bakes and I need a modern website"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-7",
-   "label": "omitted",
-   "item_id": "deliverables.audience",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f2"
-   ],
-   "old_quotes": [
-    "for my local customers"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-8",
-   "label": "omitted",
-   "item_id": "design.style",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f3"
-   ],
-   "old_quotes": [
-    "a modern website"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-9",
-   "label": "omitted",
-   "item_id": "features.pages",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f4"
-   ],
-   "old_quotes": [
-    "a menu page"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-10",
-   "label": "omitted",
-   "item_id": "features.pages",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f6"
-   ],
-   "old_quotes": [
-    "a contact form"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-11",
-   "label": "omitted",
-   "item_id": "features.core",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f7"
-   ],
-   "old_quotes": [
-    "order cakes online"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-12",
-   "label": "omitted",
-   "item_id": "features.core",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f8"
-   ],
-   "old_quotes": [
-    "collect them in store, with payment on pickup"
-   ],
-   "alternatives": []
-  },
-  {
-   "id": "chg-13",
-   "label": "omitted",
-   "item_id": "responsibilities.media",
-   "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
-   "actionable": false,
-   "new_finding": null,
-   "old_finding_ids": [
-    "f12"
-   ],
-   "old_quotes": [
-    "I can send the photos and our logo"
-   ],
-   "alternatives": []
-  }
- ],
- "unverified_count": 0
+  "proposals": [
+    {
+      "id": "chg-r1-1",
+      "label": "modified",
+      "item_id": "features.later",
+      "summary": "The reply updates “Optional or later items”.",
+      "actionable": true,
+      "new_finding": {
+        "id": "r1-1",
+        "field_id": "features",
+        "item_id": "features.later",
+        "text": "Blog included from the start",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "reply-1",
+        "source_quote": "Please add the blog from the start",
+        "start_offset": 26,
+        "end_offset": 60,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.yuzBWf-orJwyyEyzu3AYQKIP--q01Ou4y2jOuN7TLFQ.3MP3akEqyzQ-UcTwXWfSnnTU12hdbJJ0wDxZ-B-4F_4"
+      },
+      "old_finding_ids": [
+        "f10"
+      ],
+      "old_quotes": [
+        "Maybe add a blog later if the budget allows"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "chg-r1-2",
+      "label": "unchanged",
+      "item_id": "design.constraints",
+      "summary": "Same as an existing statement; nothing to change.",
+      "actionable": false,
+      "new_finding": {
+        "id": "r1-2",
+        "field_id": "design",
+        "item_id": "design.constraints",
+        "text": "No online payment",
+        "status": "exclusion",
+        "source_type": "client",
+        "document_id": "reply-1",
+        "source_quote": "We definitely don't want online payment",
+        "start_offset": 62,
+        "end_offset": 101,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "The client explicitly says this is not wanted.",
+        "vague_terms": [],
+        "polarity": "excluded",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.9P8ZP_704rURDoiR3OdLNHw_EFnu2FOBd1qe7ivDeRI.cgb0dCFF2feKUNiMV_eA_8ISqeIMkNpNbuL_c1DcmEA"
+      },
+      "old_finding_ids": [
+        "f9"
+      ],
+      "old_quotes": [
+        "no online payment gateway"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "chg-r1-3",
+      "label": "modified",
+      "item_id": "timeline.deadline",
+      "summary": "The reply updates “Launch date or deadline”.",
+      "actionable": true,
+      "new_finding": {
+        "id": "r1-3",
+        "field_id": "timeline",
+        "item_id": "timeline.deadline",
+        "text": "Launch date 10 February",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "reply-1",
+        "source_quote": "The launch date is 10 February",
+        "start_offset": 103,
+        "end_offset": 133,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.g2kGzpNalGErxducHIamHLs_HKLgTQaXEYjh_8I0PrE.4KQEOK2wmkWOJl982PTH3Czsl2xhZ1UFVwZv-7ALqtY"
+      },
+      "old_finding_ids": [
+        "f11"
+      ],
+      "old_quotes": [
+        "I'd like it live ASAP, ideally before 14 February"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "chg-r1-4",
+      "label": "modified",
+      "item_id": "responsibilities.content",
+      "summary": "The reply updates “Who supplies page text”.",
+      "actionable": true,
+      "new_finding": {
+        "id": "r1-4",
+        "field_id": "responsibilities",
+        "item_id": "responsibilities.content",
+        "text": "Client's sister writes the page text",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "reply-1",
+        "source_quote": "My sister will write the page text",
+        "start_offset": 135,
+        "end_offset": 169,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.OQ_0sw0LDcGwyaV_qfsCpKCnla2sQf41A_cLiNys6nY.1oXzfzqej1rvPjXHkVAIgXSkVWHi3MozBmsSJ3bwMY4"
+      },
+      "old_finding_ids": [
+        "f13"
+      ],
+      "old_quotes": [
+        "I'm not sure who will write the text"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "chg-r1-5",
+      "label": "explicit_removal",
+      "item_id": "features.pages",
+      "summary": "The client explicitly removes an earlier requirement.",
+      "actionable": true,
+      "new_finding": {
+        "id": "r1-5",
+        "field_id": "features",
+        "item_id": "features.pages",
+        "text": "Gallery no longer needed",
+        "status": "exclusion",
+        "source_type": "client",
+        "document_id": "reply-1",
+        "source_quote": "We no longer need the gallery",
+        "start_offset": 171,
+        "end_offset": 200,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "The client explicitly says this is not wanted.",
+        "vague_terms": [],
+        "polarity": "excluded",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.ccjt94fKniYV4NO32RLnxt3dfruo5s5Xq4wkcSuFCAk.Zz7cX2H7TxUcPAqdeVOaJ7TtQkZf61l0nrJh5jzfA6I"
+      },
+      "old_finding_ids": [
+        "f5"
+      ],
+      "old_quotes": [
+        "a gallery of our cakes"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f1",
+      "label": "omitted",
+      "item_id": "deliverables.product",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f1"
+      ],
+      "old_quotes": [
+        "I run a small bakery called Rosie's Bakes and I need a modern website"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f2",
+      "label": "omitted",
+      "item_id": "deliverables.audience",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f2"
+      ],
+      "old_quotes": [
+        "for my local customers"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f3",
+      "label": "omitted",
+      "item_id": "design.style",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f3"
+      ],
+      "old_quotes": [
+        "a modern website"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f4",
+      "label": "omitted",
+      "item_id": "features.pages",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f4"
+      ],
+      "old_quotes": [
+        "a menu page"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f6",
+      "label": "omitted",
+      "item_id": "features.pages",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f6"
+      ],
+      "old_quotes": [
+        "a contact form"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f7",
+      "label": "omitted",
+      "item_id": "features.core",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f7"
+      ],
+      "old_quotes": [
+        "order cakes online"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f8",
+      "label": "omitted",
+      "item_id": "features.core",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f8"
+      ],
+      "old_quotes": [
+        "collect them in store, with payment on pickup"
+      ],
+      "alternatives": []
+    },
+    {
+      "id": "omit-f12",
+      "label": "omitted",
+      "item_id": "responsibilities.media",
+      "summary": "Not mentioned in the reply; it is kept as is (omission is not removal).",
+      "actionable": false,
+      "new_finding": null,
+      "old_finding_ids": [
+        "f12"
+      ],
+      "old_quotes": [
+        "I can send the photos and our logo"
+      ],
+      "alternatives": []
+    }
+  ],
+  "unverified_count": 0
 }

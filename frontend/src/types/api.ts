@@ -1,5 +1,9 @@
 /** Typed mirror of the FastAPI /api/v1 contracts (backend/app/schemas). */
 
+import type { ProfileInfo, RiskIndicator, Ripple } from "./intel";
+
+export type * from "./intel";
+
 export type ProviderName = "gemini" | "openai";
 export type AnalysisProvider = ProviderName | "sample";
 export type FieldId =
@@ -51,6 +55,7 @@ export interface WorkspaceState {
   answered_question_ids: string[];
   provider: string | null;
   mode: "live" | "sample";
+  profile_id: string;
 }
 
 export interface ItemReadiness {
@@ -97,6 +102,9 @@ export interface Question {
   item_ids: string[];
   kind: "missing" | "unclear" | "conflict";
   priority: number;
+  /** Deterministic impact score (see Decision Ripple); 0 when nothing downstream is affected. */
+  impact_score: number;
+  reasons: string[];
 }
 
 export interface ChecklistEntry {
@@ -142,6 +150,9 @@ export interface AnalysisResponse {
   readiness: Readiness;
   estimate_blockers: EstimateBlocker[];
   rejected_candidates: number;
+  ripple: Ripple;
+  risks: RiskIndicator[];
+  profile: ProfileInfo;
 }
 
 export type ChangeLabel =

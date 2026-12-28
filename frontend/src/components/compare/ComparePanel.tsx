@@ -4,7 +4,7 @@ import type { AnalysisResponse } from "../../types/api";
 import { ProposalCard } from "./ProposalCard";
 
 /** Consent-Gated Scope Delta: nothing changes until the user accepts individual proposals. */
-export function ComparePanel({ result, flow, canCompare, sampleReply, onCompare, canUndo, onUndo }: {
+export function ComparePanel({ result, flow, canCompare, sampleReply, onCompare, canUndo, onUndo, providerSlot }: {
   result: AnalysisResponse;
   flow: CompareFlow;
   canCompare: boolean;
@@ -12,6 +12,7 @@ export function ComparePanel({ result, flow, canCompare, sampleReply, onCompare,
   onCompare: () => void;
   canUndo: boolean;
   onUndo: () => void;
+  providerSlot: React.ReactNode;
 }) {
   const { reply, setReply, comparison, decisions, choices, busy, error } = flow;
   const actionable = comparison?.proposals.filter((p) => p.actionable) ?? [];
@@ -33,7 +34,10 @@ export function ComparePanel({ result, flow, canCompare, sampleReply, onCompare,
       )}
       {!comparison && (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); onCompare(); }}>
-          <label htmlFor="reply" className="text-sm font-medium">Client reply</label>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <label htmlFor="reply" className="text-sm font-medium">Client reply</label>
+            {providerSlot}
+          </div>
           <textarea id="reply" className="input min-h-32" value={reply} onChange={(e) => setReply(e.target.value)}
             maxLength={MAX_CHARS + 500} aria-describedby="reply-count" disabled={busy} />
           <div className="flex flex-wrap items-center gap-2 text-sm">

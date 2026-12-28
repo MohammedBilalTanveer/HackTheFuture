@@ -1,1011 +1,1858 @@
 {
- "request_id": "7e3cd09c11a14ec3",
- "mode": "sample",
- "provider": "sample",
- "original_text": "Hi, I run a small bakery called Rosie's Bakes and I need a modern website for my local customers. It should have a menu page, a gallery of our cakes and a contact form. Customers should be able to order cakes online and collect them in store, with payment on pickup, so no online payment gateway. Maybe add a blog later if the budget allows. We also cater weddings and corporate events. I'd like it live ASAP, ideally before 14 February. I can send the photos and our logo, but I'm not sure who will write the text.\n\nThanks, Rosie",
- "state": {
-  "original_text": "Hi, I run a small bakery called Rosie's Bakes and I need a modern website for my local customers. It should have a menu page, a gallery of our cakes and a contact form. Customers should be able to order cakes online and collect them in store, with payment on pickup, so no online payment gateway. Maybe add a blog later if the budget allows. We also cater weddings and corporate events. I'd like it live ASAP, ideally before 14 February. I can send the photos and our logo, but I'm not sure who will write the text.\n\nThanks, Rosie",
-  "replies": [],
-  "findings": [
-   {
-    "id": "f1",
-    "field_id": "deliverables",
-    "item_id": "deliverables.product",
-    "text": "Website for Rosie's Bakes bakery",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "I run a small bakery called Rosie's Bakes and I need a modern website",
-    "start_offset": 4,
-    "end_offset": 73,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [
-     "modern"
-    ],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f2",
-    "field_id": "deliverables",
-    "item_id": "deliverables.audience",
-    "text": "Local customers",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "for my local customers",
-    "start_offset": 74,
-    "end_offset": 96,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f3",
-    "field_id": "design",
-    "item_id": "design.style",
-    "text": "Modern look",
-    "status": "unclear",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "a modern website",
-    "start_offset": 57,
-    "end_offset": 73,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Vague wording: \"modern\".",
-    "vague_terms": [
-     "modern"
-    ],
-    "polarity": "included",
-    "modality": "vague",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f4",
-    "field_id": "features",
-    "item_id": "features.pages",
-    "text": "Menu page",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "a menu page",
-    "start_offset": 113,
-    "end_offset": 124,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f5",
-    "field_id": "features",
-    "item_id": "features.pages",
-    "text": "Gallery of cakes",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "a gallery of our cakes",
-    "start_offset": 126,
-    "end_offset": 148,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f6",
-    "field_id": "features",
-    "item_id": "features.pages",
-    "text": "Contact form",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "a contact form",
-    "start_offset": 153,
-    "end_offset": 167,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f7",
-    "field_id": "features",
-    "item_id": "features.core",
-    "text": "Customers can order cakes online",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "order cakes online",
-    "start_offset": 197,
-    "end_offset": 215,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f8",
-    "field_id": "features",
-    "item_id": "features.core",
-    "text": "Collect orders in store with payment on pickup",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "collect them in store, with payment on pickup",
-    "start_offset": 220,
-    "end_offset": 265,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f9",
-    "field_id": "design",
-    "item_id": "design.constraints",
-    "text": "No online payment gateway",
-    "status": "exclusion",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "no online payment gateway",
-    "start_offset": 270,
-    "end_offset": 295,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "The client explicitly says this is not wanted.",
-    "vague_terms": [],
-    "polarity": "excluded",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f10",
-    "field_id": "features",
-    "item_id": "features.later",
-    "text": "Blog, maybe later if budget allows",
-    "status": "unclear",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "Maybe add a blog later if the budget allows",
-    "start_offset": 297,
-    "end_offset": 340,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "conditional",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f11",
-    "field_id": "timeline",
-    "item_id": "timeline.deadline",
-    "text": "Live as soon as possible, ideally before 14 February",
-    "status": "unclear",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "I'd like it live ASAP, ideally before 14 February",
-    "start_offset": 387,
-    "end_offset": 436,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-    "vague_terms": [
-     "asap"
-    ],
-    "polarity": "included",
-    "modality": "conditional",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f12",
-    "field_id": "responsibilities",
-    "item_id": "responsibilities.media",
-    "text": "Client supplies photos and logo",
-    "status": "confirmed",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "I can send the photos and our logo",
-    "start_offset": 438,
-    "end_offset": 472,
-    "evidence_verified": true,
-    "review_state": "accepted",
-    "reason": "Explicitly stated by the client.",
-    "vague_terms": [],
-    "polarity": "included",
-    "modality": "asserted",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   },
-   {
-    "id": "f13",
-    "field_id": "responsibilities",
-    "item_id": "responsibilities.content",
-    "text": "Unclear who writes the page text",
-    "status": "unclear",
-    "source_type": "client",
-    "document_id": "original",
-    "source_quote": "I'm not sure who will write the text",
-    "start_offset": 478,
-    "end_offset": 514,
-    "evidence_verified": true,
-    "review_state": "unreviewed",
-    "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-    "vague_terms": [],
-    "polarity": "unknown",
-    "modality": "conditional",
-    "conflict_group": null,
-    "pre_conflict_status": null,
-    "note": null
-   }
-  ],
-  "dismissed_span_ids": [],
-  "na_fields": {},
-  "answered_question_ids": [],
+  "request_id": "eea62901f1674ba9",
+  "mode": "sample",
   "provider": "sample",
-  "mode": "sample"
- },
- "findings": [
-  {
-   "id": "f1",
-   "field_id": "deliverables",
-   "item_id": "deliverables.product",
-   "text": "Website for Rosie's Bakes bakery",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "I run a small bakery called Rosie's Bakes and I need a modern website",
-   "start_offset": 4,
-   "end_offset": 73,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [
-    "modern"
-   ],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
+  "original_text": "Hi, I run a small bakery called Rosie's Bakes and I need a modern website for my local customers. It should have a menu page, a gallery of our cakes and a contact form. Customers should be able to order cakes online and collect them in store, with payment on pickup, so no online payment gateway. Maybe add a blog later if the budget allows. We also cater weddings and corporate events. I'd like it live ASAP, ideally before 14 February. I can send the photos and our logo, but I'm not sure who will write the text.\n\nThanks, Rosie",
+  "state": {
+    "original_text": "Hi, I run a small bakery called Rosie's Bakes and I need a modern website for my local customers. It should have a menu page, a gallery of our cakes and a contact form. Customers should be able to order cakes online and collect them in store, with payment on pickup, so no online payment gateway. Maybe add a blog later if the budget allows. We also cater weddings and corporate events. I'd like it live ASAP, ideally before 14 February. I can send the photos and our logo, but I'm not sure who will write the text.\n\nThanks, Rosie",
+    "replies": [],
+    "findings": [
+      {
+        "id": "f1",
+        "field_id": "deliverables",
+        "item_id": "deliverables.product",
+        "text": "Website for Rosie's Bakes bakery",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "I run a small bakery called Rosie's Bakes and I need a modern website",
+        "start_offset": 4,
+        "end_offset": 73,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [
+          "modern"
+        ],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.pyU7jMiWfm-Qxd3-KjBP-5UEYVvNN-d5_CC8SmaFE3I.6IG8wqfsZ92nbwlKTozz0Ka3xpx7puBOFkFaTSr1la4"
+      },
+      {
+        "id": "f2",
+        "field_id": "deliverables",
+        "item_id": "deliverables.audience",
+        "text": "Local customers",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "for my local customers",
+        "start_offset": 74,
+        "end_offset": 96,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.bOOMQf_Tb0HFr67Ds-KdXyjTWqyylIbfkLOJ0MTxg9M.djxKey3WcgCphlxb7JKVNTMmWYZkrWHmNl6gZNx0baY"
+      },
+      {
+        "id": "f3",
+        "field_id": "design",
+        "item_id": "design.style",
+        "text": "Modern look",
+        "status": "unclear",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "a modern website",
+        "start_offset": 57,
+        "end_offset": 73,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Vague wording: \"modern\".",
+        "vague_terms": [
+          "modern"
+        ],
+        "polarity": "included",
+        "modality": "vague",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.48vxY5QmbdSaF8zItywuxi1pFYcAAXLfqdu51VJ-FSA.03_RsNAg5D_PCbTmlOJCiiW4M-PpddEWDPZcR3teC-0"
+      },
+      {
+        "id": "f4",
+        "field_id": "features",
+        "item_id": "features.pages",
+        "text": "Menu page",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "a menu page",
+        "start_offset": 113,
+        "end_offset": 124,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.wPZQQv0EmWpTQ7UXtxYw1VRCTRmmN5fBiB58eFRdFH4.krf70xXwD_IzE-H2dgdk4rPWYTqhBSbY7nOgrDoLVJk"
+      },
+      {
+        "id": "f5",
+        "field_id": "features",
+        "item_id": "features.pages",
+        "text": "Gallery of cakes",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "a gallery of our cakes",
+        "start_offset": 126,
+        "end_offset": 148,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.ZTF_kjrGpGMn1k-2HW3edZF-8mWk0ei0HcVB3b1X2PI.24-b8oOQNxTJLBoNOwUQEg0eT63NMMNrNUe00V_f07M"
+      },
+      {
+        "id": "f6",
+        "field_id": "features",
+        "item_id": "features.pages",
+        "text": "Contact form",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "a contact form",
+        "start_offset": 153,
+        "end_offset": 167,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.S9qWlaHkKgN7I-p3NO8oxBarSWp5ztk-B-ZSeoJjhqo.JqXBA9UDTjlrYyL3-QAKRu-jio537KPhPd94X4iaYR0"
+      },
+      {
+        "id": "f7",
+        "field_id": "features",
+        "item_id": "features.core",
+        "text": "Customers can order cakes online",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "order cakes online",
+        "start_offset": 197,
+        "end_offset": 215,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.8kFXvX_VkUNdsxLstNaVp5QG5ORZXSihONkjVGtJSSE.v8c-OQu33eUKwVxXcyBG6wzQk5nxaNSh44d_UyJzats"
+      },
+      {
+        "id": "f8",
+        "field_id": "features",
+        "item_id": "features.core",
+        "text": "Collect orders in store with payment on pickup",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "collect them in store, with payment on pickup",
+        "start_offset": 220,
+        "end_offset": 265,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.hhiiRfnLCnVec-0QhLhjTvzgIvi32G8i14FGutH3RYk.b-EQM8emkUyMBRzwBoUebb-DF4TT8GFQ8KgWnV4fnhQ"
+      },
+      {
+        "id": "f9",
+        "field_id": "design",
+        "item_id": "design.constraints",
+        "text": "No online payment gateway",
+        "status": "exclusion",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "no online payment gateway",
+        "start_offset": 270,
+        "end_offset": 295,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "The client explicitly says this is not wanted.",
+        "vague_terms": [],
+        "polarity": "excluded",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.Y5ruptMvtu7VI57RNLaQx6xj56t1hGR_0D0znGOJf4o.DG8ftzkMHwnjrIi-IX_KPLrQ45B5XNk1vhtbK8qmiZc"
+      },
+      {
+        "id": "f10",
+        "field_id": "features",
+        "item_id": "features.later",
+        "text": "Blog, maybe later if budget allows",
+        "status": "unclear",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "Maybe add a blog later if the budget allows",
+        "start_offset": 297,
+        "end_offset": 340,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "conditional",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.jsGhW00EHSGB0ls3d1YABKMWKX5ELgfEpAfV3afjnSI.yHkpEGBIXxHyEZU-be0yAi_qzxBhgCKCT00kW8sgCok"
+      },
+      {
+        "id": "f11",
+        "field_id": "timeline",
+        "item_id": "timeline.deadline",
+        "text": "Live as soon as possible, ideally before 14 February",
+        "status": "unclear",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "I'd like it live ASAP, ideally before 14 February",
+        "start_offset": 387,
+        "end_offset": 436,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+        "vague_terms": [
+          "asap"
+        ],
+        "polarity": "included",
+        "modality": "conditional",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.c6r-4M4OhrJViMwW6KLw_EI08WjTeySSZQSyPYFw4RQ.z7aAp6YgXmblOiEGd0MZJVP7AiKfkhQIKd6oYf5Ekmo"
+      },
+      {
+        "id": "f12",
+        "field_id": "responsibilities",
+        "item_id": "responsibilities.media",
+        "text": "Client supplies photos and logo",
+        "status": "confirmed",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "I can send the photos and our logo",
+        "start_offset": 438,
+        "end_offset": 472,
+        "evidence_verified": true,
+        "review_state": "accepted",
+        "reason": "Explicitly stated by the client.",
+        "vague_terms": [],
+        "polarity": "included",
+        "modality": "asserted",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.6TRlup2dlN6ZlKDw7Es7dIIQFxd5y0hjWjBsFQgm77c.nEay5GncX7dpHYq1m-xg7uP1jJ8wDoqtwHZMMrZIqaI"
+      },
+      {
+        "id": "f13",
+        "field_id": "responsibilities",
+        "item_id": "responsibilities.content",
+        "text": "Unclear who writes the page text",
+        "status": "unclear",
+        "source_type": "client",
+        "document_id": "original",
+        "source_quote": "I'm not sure who will write the text",
+        "start_offset": 478,
+        "end_offset": 514,
+        "evidence_verified": true,
+        "review_state": "unreviewed",
+        "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+        "vague_terms": [],
+        "polarity": "unknown",
+        "modality": "conditional",
+        "conflict_group": null,
+        "pre_conflict_status": null,
+        "note": null,
+        "provenance": "v1.WdeslCYKOZ3_zvTMcbs614nWd2_Op5HhScjegQEJKrQ.awrlSo55_ubGMstN0W6kLmlmuKD1pf8Nr9kdNxwE8dA"
+      }
+    ],
+    "dismissed_span_ids": [],
+    "na_fields": {},
+    "answered_question_ids": [],
+    "provider": "sample",
+    "mode": "sample",
+    "profile_id": "web-v1"
   },
-  {
-   "id": "f2",
-   "field_id": "deliverables",
-   "item_id": "deliverables.audience",
-   "text": "Local customers",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "for my local customers",
-   "start_offset": 74,
-   "end_offset": 96,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f3",
-   "field_id": "design",
-   "item_id": "design.style",
-   "text": "Modern look",
-   "status": "unclear",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "a modern website",
-   "start_offset": 57,
-   "end_offset": 73,
-   "evidence_verified": true,
-   "review_state": "unreviewed",
-   "reason": "Vague wording: \"modern\".",
-   "vague_terms": [
-    "modern"
-   ],
-   "polarity": "included",
-   "modality": "vague",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f4",
-   "field_id": "features",
-   "item_id": "features.pages",
-   "text": "Menu page",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "a menu page",
-   "start_offset": 113,
-   "end_offset": 124,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f5",
-   "field_id": "features",
-   "item_id": "features.pages",
-   "text": "Gallery of cakes",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "a gallery of our cakes",
-   "start_offset": 126,
-   "end_offset": 148,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f6",
-   "field_id": "features",
-   "item_id": "features.pages",
-   "text": "Contact form",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "a contact form",
-   "start_offset": 153,
-   "end_offset": 167,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f7",
-   "field_id": "features",
-   "item_id": "features.core",
-   "text": "Customers can order cakes online",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "order cakes online",
-   "start_offset": 197,
-   "end_offset": 215,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f8",
-   "field_id": "features",
-   "item_id": "features.core",
-   "text": "Collect orders in store with payment on pickup",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "collect them in store, with payment on pickup",
-   "start_offset": 220,
-   "end_offset": 265,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f9",
-   "field_id": "design",
-   "item_id": "design.constraints",
-   "text": "No online payment gateway",
-   "status": "exclusion",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "no online payment gateway",
-   "start_offset": 270,
-   "end_offset": 295,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "The client explicitly says this is not wanted.",
-   "vague_terms": [],
-   "polarity": "excluded",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f10",
-   "field_id": "features",
-   "item_id": "features.later",
-   "text": "Blog, maybe later if budget allows",
-   "status": "unclear",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "Maybe add a blog later if the budget allows",
-   "start_offset": 297,
-   "end_offset": 340,
-   "evidence_verified": true,
-   "review_state": "unreviewed",
-   "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "conditional",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f11",
-   "field_id": "timeline",
-   "item_id": "timeline.deadline",
-   "text": "Live as soon as possible, ideally before 14 February",
-   "status": "unclear",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "I'd like it live ASAP, ideally before 14 February",
-   "start_offset": 387,
-   "end_offset": 436,
-   "evidence_verified": true,
-   "review_state": "unreviewed",
-   "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-   "vague_terms": [
-    "asap"
-   ],
-   "polarity": "included",
-   "modality": "conditional",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f12",
-   "field_id": "responsibilities",
-   "item_id": "responsibilities.media",
-   "text": "Client supplies photos and logo",
-   "status": "confirmed",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "I can send the photos and our logo",
-   "start_offset": 438,
-   "end_offset": 472,
-   "evidence_verified": true,
-   "review_state": "accepted",
-   "reason": "Explicitly stated by the client.",
-   "vague_terms": [],
-   "polarity": "included",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "f13",
-   "field_id": "responsibilities",
-   "item_id": "responsibilities.content",
-   "text": "Unclear who writes the page text",
-   "status": "unclear",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": "I'm not sure who will write the text",
-   "start_offset": 478,
-   "end_offset": 514,
-   "evidence_verified": true,
-   "review_state": "unreviewed",
-   "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
-   "vague_terms": [],
-   "polarity": "unknown",
-   "modality": "conditional",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  },
-  {
-   "id": "missing-acceptance.criteria",
-   "field_id": "acceptance",
-   "item_id": "acceptance.criteria",
-   "text": "Completion criteria: not stated",
-   "status": "missing",
-   "source_type": "client",
-   "document_id": "original",
-   "source_quote": null,
-   "start_offset": null,
-   "end_offset": null,
-   "evidence_verified": false,
-   "review_state": "unreviewed",
-   "reason": "The request does not mention what must work for the result to count as finished.",
-   "vague_terms": [],
-   "polarity": "unknown",
-   "modality": "asserted",
-   "conflict_group": null,
-   "pre_conflict_status": null,
-   "note": null
-  }
- ],
- "not_yet_classified": [
-  {
-   "id": "span-342-385",
-   "start_offset": 342,
-   "end_offset": 385,
-   "text": "We also cater weddings and corporate events"
-  }
- ],
- "vague_flags": [
-  {
-   "term": "modern",
-   "category": "design",
-   "start_offset": 59,
-   "end_offset": 65
-  },
-  {
-   "term": "ASAP",
-   "category": "timeline",
-   "start_offset": 404,
-   "end_offset": 408
-  }
- ],
- "checklist": [
-  {
-   "id": "task-f1",
-   "kind": "task",
-   "text": "Website for Rosie's Bakes bakery",
-   "item_id": "deliverables.product",
-   "source_type": "client"
-  },
-  {
-   "id": "task-f4",
-   "kind": "task",
-   "text": "Menu page",
-   "item_id": "features.pages",
-   "source_type": "client"
-  },
-  {
-   "id": "task-f5",
-   "kind": "task",
-   "text": "Gallery of cakes",
-   "item_id": "features.pages",
-   "source_type": "client"
-  },
-  {
-   "id": "task-f6",
-   "kind": "task",
-   "text": "Contact form",
-   "item_id": "features.pages",
-   "source_type": "client"
-  },
-  {
-   "id": "task-f7",
-   "kind": "task",
-   "text": "Customers can order cakes online",
-   "item_id": "features.core",
-   "source_type": "client"
-  },
-  {
-   "id": "task-f8",
-   "kind": "task",
-   "text": "Collect orders in store with payment on pickup",
-   "item_id": "features.core",
-   "source_type": "client"
-  },
-  {
-   "id": "constraint-f9",
-   "kind": "constraint",
-   "text": "Not included: No online payment gateway",
-   "item_id": "design.constraints",
-   "source_type": "client"
-  },
-  {
-   "id": "pending-features.later",
-   "kind": "pending",
-   "text": "Optional or later items: Mentioned, but unclear or conditional.",
-   "item_id": "features.later",
-   "source_type": null
-  },
-  {
-   "id": "pending-design.style",
-   "kind": "pending",
-   "text": "Visual style or reference: Mentioned, but unclear or conditional.",
-   "item_id": "design.style",
-   "source_type": null
-  },
-  {
-   "id": "pending-timeline.deadline",
-   "kind": "pending",
-   "text": "Launch date or deadline: Mentioned, but unclear or conditional.",
-   "item_id": "timeline.deadline",
-   "source_type": null
-  },
-  {
-   "id": "pending-responsibilities.content",
-   "kind": "pending",
-   "text": "Who supplies page text: Mentioned, but unclear or conditional.",
-   "item_id": "responsibilities.content",
-   "source_type": null
-  },
-  {
-   "id": "pending-acceptance.criteria",
-   "kind": "pending",
-   "text": "Completion criteria: Not stated in the request.",
-   "item_id": "acceptance.criteria",
-   "source_type": null
-  }
- ],
- "brief": {
-  "sections": [
-   {
-    "id": "project",
-    "title": "Project and deliverable",
-    "lines": [
-     "Website for Rosie's Bakes bakery",
-     "Local customers"
-    ]
-   },
-   {
-    "id": "features",
-    "title": "Confirmed scope and features",
-    "lines": [
-     "Menu page",
-     "Gallery of cakes",
-     "Contact form",
-     "Customers can order cakes online",
-     "Collect orders in store with payment on pickup"
-    ]
-   },
-   {
-    "id": "design",
-    "title": "Design",
-    "lines": [
-     "To be confirmed"
-    ]
-   },
-   {
-    "id": "timeline",
-    "title": "Timeline",
-    "lines": [
-     "To be confirmed"
-    ]
-   },
-   {
-    "id": "responsibilities",
-    "title": "Responsibilities",
-    "lines": [
-     "Client supplies photos and logo"
-    ]
-   },
-   {
-    "id": "acceptance",
-    "title": "Acceptance criteria",
-    "lines": [
-     "To be confirmed"
-    ]
-   },
-   {
-    "id": "constraints",
-    "title": "Constraints and exclusions",
-    "lines": [
-     "Not included: No online payment gateway"
-    ]
-   },
-   {
-    "id": "open",
-    "title": "Unresolved decisions",
-    "lines": [
-     "To be confirmed: Optional or later items — Mentioned, but unclear or conditional.",
-     "To be confirmed: Visual style or reference — Mentioned, but unclear or conditional.",
-     "To be confirmed: Launch date or deadline — Mentioned, but unclear or conditional.",
-     "To be confirmed: Who supplies page text — Mentioned, but unclear or conditional.",
-     "To be confirmed: Completion criteria — Not stated in the request."
-    ]
-   }
-  ],
-  "text": "PROJECT BRIEF (draft)\n\nProject and deliverable\n- Website for Rosie's Bakes bakery\n- Local customers\n\nConfirmed scope and features\n- Menu page\n- Gallery of cakes\n- Contact form\n- Customers can order cakes online\n- Collect orders in store with payment on pickup\n\nDesign\n- To be confirmed\n\nTimeline\n- To be confirmed\n\nResponsibilities\n- Client supplies photos and logo\n\nAcceptance criteria\n- To be confirmed\n\nConstraints and exclusions\n- Not included: No online payment gateway\n\nUnresolved decisions\n- To be confirmed: Optional or later items — Mentioned, but unclear or conditional.\n- To be confirmed: Visual style or reference — Mentioned, but unclear or conditional.\n- To be confirmed: Launch date or deadline — Mentioned, but unclear or conditional.\n- To be confirmed: Who supplies page text — Mentioned, but unclear or conditional.\n- To be confirmed: Completion criteria — Not stated in the request.\n"
- },
- "questions": [
-  {
-   "id": "q-unclear-features.later",
-   "text": "You mentioned \"Maybe add a blog later if the budget allows\". Should this be in the first version, or later?",
-   "field_id": "features",
-   "item_ids": [
-    "features.later"
-   ],
-   "kind": "unclear",
-   "priority": 1
-  },
-  {
-   "id": "q-unclear-timeline.deadline",
-   "text": "You mentioned \"I'd like it live ASAP, ideally before 14 February\". What date should the site be live by?",
-   "field_id": "timeline",
-   "item_ids": [
-    "timeline.deadline"
-   ],
-   "kind": "unclear",
-   "priority": 2
-  },
-  {
-   "id": "q-unclear-responsibilities.content",
-   "text": "You mentioned \"I'm not sure who will write the text\". Who will write and provide the page text?",
-   "field_id": "responsibilities",
-   "item_ids": [
-    "responsibilities.content"
-   ],
-   "kind": "unclear",
-   "priority": 3
-  },
-  {
-   "id": "q-missing-acceptance.criteria",
-   "text": "What must work for you to consider the project finished?",
-   "field_id": "acceptance",
-   "item_ids": [
-    "acceptance.criteria"
-   ],
-   "kind": "missing",
-   "priority": 4
-  },
-  {
-   "id": "q-unclear-design.style",
-   "text": "You described the look as \"a modern website\". Could you share an example site that matches what you mean?",
-   "field_id": "design",
-   "item_ids": [
-    "design.style"
-   ],
-   "kind": "unclear",
-   "priority": 5
-  }
- ],
- "answered_questions": [],
- "readiness": {
-  "score": 50.0,
-  "scoreable": true,
-  "explicit": 1,
-  "partial": 4,
-  "not_stated": 1,
-  "applicable": 6,
-  "fields": [
-   {
-    "field_id": "deliverables",
-    "label": "Deliverables",
-    "state": "explicit",
-    "points": 1.0,
-    "reason": "Every required item is confirmed or excluded.",
-    "items": [
-     {
+  "findings": [
+    {
+      "id": "f1",
+      "field_id": "deliverables",
       "item_id": "deliverables.product",
-      "label": "What is being built",
-      "required": true,
-      "state": "settled",
-      "reason": "Confirmed by the client and reviewed."
-     },
-     {
+      "text": "Website for Rosie's Bakes bakery",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "I run a small bakery called Rosie's Bakes and I need a modern website",
+      "start_offset": 4,
+      "end_offset": 73,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [
+        "modern"
+      ],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.pyU7jMiWfm-Qxd3-KjBP-5UEYVvNN-d5_CC8SmaFE3I.6IG8wqfsZ92nbwlKTozz0Ka3xpx7puBOFkFaTSr1la4"
+    },
+    {
+      "id": "f2",
+      "field_id": "deliverables",
       "item_id": "deliverables.audience",
-      "label": "Who it is for",
-      "required": true,
-      "state": "settled",
-      "reason": "Confirmed by the client and reviewed."
-     }
-    ],
-    "na_allowed": false,
-    "na_reason": null
-   },
-   {
-    "field_id": "features",
-    "label": "Features",
-    "state": "partial",
-    "points": 0.5,
-    "reason": "Still open: Optional or later items (open).",
-    "items": [
-     {
-      "item_id": "features.core",
-      "label": "Core features",
-      "required": true,
-      "state": "settled",
-      "reason": "Confirmed by the client and reviewed."
-     },
-     {
-      "item_id": "features.pages",
-      "label": "Pages or screens",
-      "required": true,
-      "state": "settled",
-      "reason": "Confirmed by the client and reviewed."
-     },
-     {
-      "item_id": "features.later",
-      "label": "Optional or later items",
-      "required": false,
-      "state": "open",
-      "reason": "Mentioned, but unclear or conditional."
-     }
-    ],
-    "na_allowed": false,
-    "na_reason": null
-   },
-   {
-    "field_id": "design",
-    "label": "Design & constraints",
-    "state": "partial",
-    "points": 0.5,
-    "reason": "Still open: Visual style or reference (open).",
-    "items": [
-     {
+      "text": "Local customers",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "for my local customers",
+      "start_offset": 74,
+      "end_offset": 96,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.bOOMQf_Tb0HFr67Ds-KdXyjTWqyylIbfkLOJ0MTxg9M.djxKey3WcgCphlxb7JKVNTMmWYZkrWHmNl6gZNx0baY"
+    },
+    {
+      "id": "f3",
+      "field_id": "design",
       "item_id": "design.style",
-      "label": "Visual style or reference",
-      "required": true,
-      "state": "open",
-      "reason": "Mentioned, but unclear or conditional."
-     },
-     {
+      "text": "Modern look",
+      "status": "unclear",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "a modern website",
+      "start_offset": 57,
+      "end_offset": 73,
+      "evidence_verified": true,
+      "review_state": "unreviewed",
+      "reason": "Vague wording: \"modern\".",
+      "vague_terms": [
+        "modern"
+      ],
+      "polarity": "included",
+      "modality": "vague",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.48vxY5QmbdSaF8zItywuxi1pFYcAAXLfqdu51VJ-FSA.03_RsNAg5D_PCbTmlOJCiiW4M-PpddEWDPZcR3teC-0"
+    },
+    {
+      "id": "f4",
+      "field_id": "features",
+      "item_id": "features.pages",
+      "text": "Menu page",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "a menu page",
+      "start_offset": 113,
+      "end_offset": 124,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.wPZQQv0EmWpTQ7UXtxYw1VRCTRmmN5fBiB58eFRdFH4.krf70xXwD_IzE-H2dgdk4rPWYTqhBSbY7nOgrDoLVJk"
+    },
+    {
+      "id": "f5",
+      "field_id": "features",
+      "item_id": "features.pages",
+      "text": "Gallery of cakes",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "a gallery of our cakes",
+      "start_offset": 126,
+      "end_offset": 148,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.ZTF_kjrGpGMn1k-2HW3edZF-8mWk0ei0HcVB3b1X2PI.24-b8oOQNxTJLBoNOwUQEg0eT63NMMNrNUe00V_f07M"
+    },
+    {
+      "id": "f6",
+      "field_id": "features",
+      "item_id": "features.pages",
+      "text": "Contact form",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "a contact form",
+      "start_offset": 153,
+      "end_offset": 167,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.S9qWlaHkKgN7I-p3NO8oxBarSWp5ztk-B-ZSeoJjhqo.JqXBA9UDTjlrYyL3-QAKRu-jio537KPhPd94X4iaYR0"
+    },
+    {
+      "id": "f7",
+      "field_id": "features",
+      "item_id": "features.core",
+      "text": "Customers can order cakes online",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "order cakes online",
+      "start_offset": 197,
+      "end_offset": 215,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.8kFXvX_VkUNdsxLstNaVp5QG5ORZXSihONkjVGtJSSE.v8c-OQu33eUKwVxXcyBG6wzQk5nxaNSh44d_UyJzats"
+    },
+    {
+      "id": "f8",
+      "field_id": "features",
+      "item_id": "features.core",
+      "text": "Collect orders in store with payment on pickup",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "collect them in store, with payment on pickup",
+      "start_offset": 220,
+      "end_offset": 265,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.hhiiRfnLCnVec-0QhLhjTvzgIvi32G8i14FGutH3RYk.b-EQM8emkUyMBRzwBoUebb-DF4TT8GFQ8KgWnV4fnhQ"
+    },
+    {
+      "id": "f9",
+      "field_id": "design",
       "item_id": "design.constraints",
-      "label": "Stated limits and exclusions",
-      "required": false,
-      "state": "settled",
-      "reason": "Explicitly excluded by the client."
-     }
-    ],
-    "na_allowed": true,
-    "na_reason": null
-   },
-   {
-    "field_id": "timeline",
-    "label": "Timeline",
-    "state": "partial",
-    "points": 0.5,
-    "reason": "Still open: Launch date or deadline (open).",
-    "items": [
-     {
+      "text": "No online payment gateway",
+      "status": "exclusion",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "no online payment gateway",
+      "start_offset": 270,
+      "end_offset": 295,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "The client explicitly says this is not wanted.",
+      "vague_terms": [],
+      "polarity": "excluded",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.Y5ruptMvtu7VI57RNLaQx6xj56t1hGR_0D0znGOJf4o.DG8ftzkMHwnjrIi-IX_KPLrQ45B5XNk1vhtbK8qmiZc"
+    },
+    {
+      "id": "f10",
+      "field_id": "features",
+      "item_id": "features.later",
+      "text": "Blog, maybe later if budget allows",
+      "status": "unclear",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "Maybe add a blog later if the budget allows",
+      "start_offset": 297,
+      "end_offset": 340,
+      "evidence_verified": true,
+      "review_state": "unreviewed",
+      "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "conditional",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.jsGhW00EHSGB0ls3d1YABKMWKX5ELgfEpAfV3afjnSI.yHkpEGBIXxHyEZU-be0yAi_qzxBhgCKCT00kW8sgCok"
+    },
+    {
+      "id": "f11",
+      "field_id": "timeline",
       "item_id": "timeline.deadline",
-      "label": "Launch date or deadline",
-      "required": true,
-      "state": "open",
-      "reason": "Mentioned, but unclear or conditional."
-     }
-    ],
-    "na_allowed": false,
-    "na_reason": null
-   },
-   {
-    "field_id": "responsibilities",
-    "label": "Responsibilities",
-    "state": "partial",
-    "points": 0.5,
-    "reason": "Still open: Who supplies page text (open).",
-    "items": [
-     {
-      "item_id": "responsibilities.content",
-      "label": "Who supplies page text",
-      "required": true,
-      "state": "open",
-      "reason": "Mentioned, but unclear or conditional."
-     },
-     {
+      "text": "Live as soon as possible, ideally before 14 February",
+      "status": "unclear",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "I'd like it live ASAP, ideally before 14 February",
+      "start_offset": 387,
+      "end_offset": 436,
+      "evidence_verified": true,
+      "review_state": "unreviewed",
+      "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+      "vague_terms": [
+        "asap"
+      ],
+      "polarity": "included",
+      "modality": "conditional",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.c6r-4M4OhrJViMwW6KLw_EI08WjTeySSZQSyPYFw4RQ.z7aAp6YgXmblOiEGd0MZJVP7AiKfkhQIKd6oYf5Ekmo"
+    },
+    {
+      "id": "f12",
+      "field_id": "responsibilities",
       "item_id": "responsibilities.media",
-      "label": "Who supplies images and logo",
-      "required": true,
-      "state": "settled",
-      "reason": "Confirmed by the client and reviewed."
-     },
-     {
-      "item_id": "responsibilities.data",
-      "label": "Who supplies prices or data",
-      "required": false,
-      "state": "not_applicable",
-      "reason": "Optional; not mentioned."
-     }
-    ],
-    "na_allowed": true,
-    "na_reason": null
-   },
-   {
-    "field_id": "acceptance",
-    "label": "Acceptance",
-    "state": "not_stated",
-    "points": 0.0,
-    "reason": "Nothing in the request covers this field.",
-    "items": [
-     {
+      "text": "Client supplies photos and logo",
+      "status": "confirmed",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "I can send the photos and our logo",
+      "start_offset": 438,
+      "end_offset": 472,
+      "evidence_verified": true,
+      "review_state": "accepted",
+      "reason": "Explicitly stated by the client.",
+      "vague_terms": [],
+      "polarity": "included",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.6TRlup2dlN6ZlKDw7Es7dIIQFxd5y0hjWjBsFQgm77c.nEay5GncX7dpHYq1m-xg7uP1jJ8wDoqtwHZMMrZIqaI"
+    },
+    {
+      "id": "f13",
+      "field_id": "responsibilities",
+      "item_id": "responsibilities.content",
+      "text": "Unclear who writes the page text",
+      "status": "unclear",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": "I'm not sure who will write the text",
+      "start_offset": 478,
+      "end_offset": 514,
+      "evidence_verified": true,
+      "review_state": "unreviewed",
+      "reason": "Conditional or tentative wording (e.g. maybe, if, ideally).",
+      "vague_terms": [],
+      "polarity": "unknown",
+      "modality": "conditional",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": "v1.WdeslCYKOZ3_zvTMcbs614nWd2_Op5HhScjegQEJKrQ.awrlSo55_ubGMstN0W6kLmlmuKD1pf8Nr9kdNxwE8dA"
+    },
+    {
+      "id": "missing-acceptance.criteria",
+      "field_id": "acceptance",
       "item_id": "acceptance.criteria",
-      "label": "Completion criteria",
-      "required": true,
-      "state": "missing",
-      "reason": "Not stated in the request."
-     }
-    ],
-    "na_allowed": false,
-    "na_reason": null
-   }
+      "text": "Completion criteria: not stated",
+      "status": "missing",
+      "source_type": "client",
+      "document_id": "original",
+      "source_quote": null,
+      "start_offset": null,
+      "end_offset": null,
+      "evidence_verified": false,
+      "review_state": "unreviewed",
+      "reason": "The request does not mention what must work for the result to count as finished.",
+      "vague_terms": [],
+      "polarity": "unknown",
+      "modality": "asserted",
+      "conflict_group": null,
+      "pre_conflict_status": null,
+      "note": null,
+      "provenance": null
+    }
   ],
-  "note": "Brief completeness only — not AI confidence, quality, client approval or an estimate."
- },
- "estimate_blockers": [
-  {
-   "item_id": "timeline.deadline",
-   "field_id": "timeline",
-   "label": "Launch date or deadline",
-   "reason": "Mentioned, but unclear or conditional."
+  "not_yet_classified": [
+    {
+      "id": "span-342-385",
+      "start_offset": 342,
+      "end_offset": 385,
+      "text": "We also cater weddings and corporate events"
+    }
+  ],
+  "vague_flags": [
+    {
+      "term": "modern",
+      "category": "design",
+      "start_offset": 59,
+      "end_offset": 65
+    },
+    {
+      "term": "ASAP",
+      "category": "timeline",
+      "start_offset": 404,
+      "end_offset": 408
+    }
+  ],
+  "checklist": [
+    {
+      "id": "task-f1",
+      "kind": "task",
+      "text": "Website for Rosie's Bakes bakery",
+      "item_id": "deliverables.product",
+      "source_type": "client"
+    },
+    {
+      "id": "task-f4",
+      "kind": "task",
+      "text": "Menu page",
+      "item_id": "features.pages",
+      "source_type": "client"
+    },
+    {
+      "id": "task-f5",
+      "kind": "task",
+      "text": "Gallery of cakes",
+      "item_id": "features.pages",
+      "source_type": "client"
+    },
+    {
+      "id": "task-f6",
+      "kind": "task",
+      "text": "Contact form",
+      "item_id": "features.pages",
+      "source_type": "client"
+    },
+    {
+      "id": "task-f7",
+      "kind": "task",
+      "text": "Customers can order cakes online",
+      "item_id": "features.core",
+      "source_type": "client"
+    },
+    {
+      "id": "task-f8",
+      "kind": "task",
+      "text": "Collect orders in store with payment on pickup",
+      "item_id": "features.core",
+      "source_type": "client"
+    },
+    {
+      "id": "constraint-f9",
+      "kind": "constraint",
+      "text": "Not included: No online payment gateway",
+      "item_id": "design.constraints",
+      "source_type": "client"
+    },
+    {
+      "id": "pending-features.later",
+      "kind": "pending",
+      "text": "Optional or later items: Mentioned, but unclear or conditional.",
+      "item_id": "features.later",
+      "source_type": null
+    },
+    {
+      "id": "pending-design.style",
+      "kind": "pending",
+      "text": "Visual style or reference: Mentioned, but unclear or conditional.",
+      "item_id": "design.style",
+      "source_type": null
+    },
+    {
+      "id": "pending-timeline.deadline",
+      "kind": "pending",
+      "text": "Launch date or deadline: Mentioned, but unclear or conditional.",
+      "item_id": "timeline.deadline",
+      "source_type": null
+    },
+    {
+      "id": "pending-responsibilities.content",
+      "kind": "pending",
+      "text": "Who supplies page text: Mentioned, but unclear or conditional.",
+      "item_id": "responsibilities.content",
+      "source_type": null
+    },
+    {
+      "id": "pending-acceptance.criteria",
+      "kind": "pending",
+      "text": "Completion criteria: Not stated in the request.",
+      "item_id": "acceptance.criteria",
+      "source_type": null
+    }
+  ],
+  "brief": {
+    "sections": [
+      {
+        "id": "project",
+        "title": "Project and deliverable",
+        "lines": [
+          "Website for Rosie's Bakes bakery",
+          "Local customers"
+        ]
+      },
+      {
+        "id": "features",
+        "title": "Confirmed scope and features",
+        "lines": [
+          "Menu page",
+          "Gallery of cakes",
+          "Contact form",
+          "Customers can order cakes online",
+          "Collect orders in store with payment on pickup"
+        ]
+      },
+      {
+        "id": "design",
+        "title": "Design",
+        "lines": [
+          "To be confirmed"
+        ]
+      },
+      {
+        "id": "timeline",
+        "title": "Timeline",
+        "lines": [
+          "To be confirmed"
+        ]
+      },
+      {
+        "id": "responsibilities",
+        "title": "Responsibilities",
+        "lines": [
+          "Client supplies photos and logo"
+        ]
+      },
+      {
+        "id": "acceptance",
+        "title": "Acceptance criteria",
+        "lines": [
+          "To be confirmed"
+        ]
+      },
+      {
+        "id": "constraints",
+        "title": "Constraints and exclusions",
+        "lines": [
+          "Not included: No online payment gateway"
+        ]
+      },
+      {
+        "id": "open",
+        "title": "Unresolved decisions",
+        "lines": [
+          "To be confirmed: Optional or later items — Mentioned, but unclear or conditional.",
+          "To be confirmed: Visual style or reference — Mentioned, but unclear or conditional.",
+          "To be confirmed: Launch date or deadline — Mentioned, but unclear or conditional.",
+          "To be confirmed: Who supplies page text — Mentioned, but unclear or conditional.",
+          "To be confirmed: Completion criteria — Not stated in the request."
+        ]
+      }
+    ],
+    "text": "PROJECT BRIEF (draft)\n\nProject and deliverable\n- Website for Rosie's Bakes bakery\n- Local customers\n\nConfirmed scope and features\n- Menu page\n- Gallery of cakes\n- Contact form\n- Customers can order cakes online\n- Collect orders in store with payment on pickup\n\nDesign\n- To be confirmed\n\nTimeline\n- To be confirmed\n\nResponsibilities\n- Client supplies photos and logo\n\nAcceptance criteria\n- To be confirmed\n\nConstraints and exclusions\n- Not included: No online payment gateway\n\nUnresolved decisions\n- To be confirmed: Optional or later items — Mentioned, but unclear or conditional.\n- To be confirmed: Visual style or reference — Mentioned, but unclear or conditional.\n- To be confirmed: Launch date or deadline — Mentioned, but unclear or conditional.\n- To be confirmed: Who supplies page text — Mentioned, but unclear or conditional.\n- To be confirmed: Completion criteria — Not stated in the request.\n"
   },
-  {
-   "item_id": "responsibilities.content",
-   "field_id": "responsibilities",
-   "label": "Who supplies page text",
-   "reason": "Mentioned, but unclear or conditional."
+  "questions": [
+    {
+      "id": "q-unclear-timeline.deadline",
+      "text": "You mentioned \"I'd like it live ASAP, ideally before 14 February\". What date should the site be live by?",
+      "field_id": "timeline",
+      "item_ids": [
+        "timeline.deadline"
+      ],
+      "kind": "unclear",
+      "priority": 1,
+      "impact_score": 15,
+      "reasons": [
+        "Open decision",
+        "Blocks a reliable estimate",
+        "May affect 4 delivery activities",
+        "Blocks milestone plan, launch readiness",
+        "Affects the delivery timeline"
+      ]
+    },
+    {
+      "id": "q-missing-acceptance.criteria",
+      "text": "What must work for you to consider the project finished?",
+      "field_id": "acceptance",
+      "item_ids": [
+        "acceptance.criteria"
+      ],
+      "kind": "missing",
+      "priority": 2,
+      "impact_score": 13,
+      "reasons": [
+        "Open decision",
+        "Blocks a reliable estimate",
+        "May affect 3 delivery activities",
+        "Blocks test planning, client sign-off",
+        "Defines acceptance and sign-off"
+      ]
+    },
+    {
+      "id": "q-unclear-responsibilities.content",
+      "text": "You mentioned \"I'm not sure who will write the text\". Who will write and provide the page text?",
+      "field_id": "responsibilities",
+      "item_ids": [
+        "responsibilities.content"
+      ],
+      "kind": "unclear",
+      "priority": 3,
+      "impact_score": 8,
+      "reasons": [
+        "Open decision",
+        "Blocks a reliable estimate",
+        "May affect 3 delivery activities",
+        "Blocks content population"
+      ]
+    },
+    {
+      "id": "q-unclear-design.style",
+      "text": "You described the look as \"a modern website\". Could you share an example site that matches what you mean?",
+      "field_id": "design",
+      "item_ids": [
+        "design.style"
+      ],
+      "kind": "unclear",
+      "priority": 4,
+      "impact_score": 4,
+      "reasons": [
+        "Open decision",
+        "May affect 3 delivery activities"
+      ]
+    },
+    {
+      "id": "q-unclear-features.later",
+      "text": "You mentioned \"Maybe add a blog later if the budget allows\". Should this be in the first version, or later?",
+      "field_id": "features",
+      "item_ids": [
+        "features.later"
+      ],
+      "kind": "unclear",
+      "priority": 5,
+      "impact_score": 1,
+      "reasons": [
+        "Open decision",
+        "May affect 2 delivery activities"
+      ]
+    }
+  ],
+  "answered_questions": [],
+  "readiness": {
+    "score": 50.0,
+    "scoreable": true,
+    "explicit": 1,
+    "partial": 4,
+    "not_stated": 1,
+    "applicable": 6,
+    "fields": [
+      {
+        "field_id": "deliverables",
+        "label": "Deliverables",
+        "state": "explicit",
+        "points": 1.0,
+        "reason": "Every required item is confirmed or excluded.",
+        "items": [
+          {
+            "item_id": "deliverables.product",
+            "label": "What is being built",
+            "required": true,
+            "state": "settled",
+            "reason": "Confirmed by the client and reviewed.",
+            "open_kind": null
+          },
+          {
+            "item_id": "deliverables.audience",
+            "label": "Who it is for",
+            "required": true,
+            "state": "settled",
+            "reason": "Confirmed by the client and reviewed.",
+            "open_kind": null
+          }
+        ],
+        "na_allowed": false,
+        "na_reason": null
+      },
+      {
+        "field_id": "features",
+        "label": "Features",
+        "state": "partial",
+        "points": 0.5,
+        "reason": "Still open: Optional or later items (open).",
+        "items": [
+          {
+            "item_id": "features.core",
+            "label": "Core features",
+            "required": true,
+            "state": "settled",
+            "reason": "Confirmed by the client and reviewed.",
+            "open_kind": null
+          },
+          {
+            "item_id": "features.pages",
+            "label": "Pages or screens",
+            "required": true,
+            "state": "settled",
+            "reason": "Confirmed by the client and reviewed.",
+            "open_kind": null
+          },
+          {
+            "item_id": "features.later",
+            "label": "Optional or later items",
+            "required": false,
+            "state": "open",
+            "reason": "Mentioned, but unclear or conditional.",
+            "open_kind": "unclear"
+          }
+        ],
+        "na_allowed": false,
+        "na_reason": null
+      },
+      {
+        "field_id": "design",
+        "label": "Design & constraints",
+        "state": "partial",
+        "points": 0.5,
+        "reason": "Still open: Visual style or reference (open).",
+        "items": [
+          {
+            "item_id": "design.style",
+            "label": "Visual style or reference",
+            "required": true,
+            "state": "open",
+            "reason": "Mentioned, but unclear or conditional.",
+            "open_kind": "unclear"
+          },
+          {
+            "item_id": "design.constraints",
+            "label": "Stated limits and exclusions",
+            "required": false,
+            "state": "settled",
+            "reason": "Explicitly excluded by the client.",
+            "open_kind": null
+          }
+        ],
+        "na_allowed": true,
+        "na_reason": null
+      },
+      {
+        "field_id": "timeline",
+        "label": "Timeline",
+        "state": "partial",
+        "points": 0.5,
+        "reason": "Still open: Launch date or deadline (open).",
+        "items": [
+          {
+            "item_id": "timeline.deadline",
+            "label": "Launch date or deadline",
+            "required": true,
+            "state": "open",
+            "reason": "Mentioned, but unclear or conditional.",
+            "open_kind": "unclear"
+          }
+        ],
+        "na_allowed": false,
+        "na_reason": null
+      },
+      {
+        "field_id": "responsibilities",
+        "label": "Responsibilities",
+        "state": "partial",
+        "points": 0.5,
+        "reason": "Still open: Who supplies page text (open).",
+        "items": [
+          {
+            "item_id": "responsibilities.content",
+            "label": "Who supplies page text",
+            "required": true,
+            "state": "open",
+            "reason": "Mentioned, but unclear or conditional.",
+            "open_kind": "unclear"
+          },
+          {
+            "item_id": "responsibilities.media",
+            "label": "Who supplies images and logo",
+            "required": true,
+            "state": "settled",
+            "reason": "Confirmed by the client and reviewed.",
+            "open_kind": null
+          },
+          {
+            "item_id": "responsibilities.data",
+            "label": "Who supplies prices or data",
+            "required": false,
+            "state": "not_applicable",
+            "reason": "Optional; not mentioned.",
+            "open_kind": null
+          }
+        ],
+        "na_allowed": true,
+        "na_reason": null
+      },
+      {
+        "field_id": "acceptance",
+        "label": "Acceptance",
+        "state": "not_stated",
+        "points": 0.0,
+        "reason": "Nothing in the request covers this field.",
+        "items": [
+          {
+            "item_id": "acceptance.criteria",
+            "label": "Completion criteria",
+            "required": true,
+            "state": "missing",
+            "reason": "Not stated in the request.",
+            "open_kind": null
+          }
+        ],
+        "na_allowed": false,
+        "na_reason": null
+      }
+    ],
+    "note": "Brief completeness only — not AI confidence, quality, client approval or an estimate."
   },
-  {
-   "item_id": "acceptance.criteria",
-   "field_id": "acceptance",
-   "label": "Completion criteria",
-   "reason": "Not stated in the request."
-  }
- ],
- "rejected_candidates": 0
+  "estimate_blockers": [
+    {
+      "item_id": "timeline.deadline",
+      "field_id": "timeline",
+      "label": "Launch date or deadline",
+      "reason": "Mentioned, but unclear or conditional."
+    },
+    {
+      "item_id": "responsibilities.content",
+      "field_id": "responsibilities",
+      "label": "Who supplies page text",
+      "reason": "Mentioned, but unclear or conditional."
+    },
+    {
+      "item_id": "acceptance.criteria",
+      "field_id": "acceptance",
+      "label": "Completion criteria",
+      "reason": "Not stated in the request."
+    }
+  ],
+  "ripple": {
+    "version": "ripple-web-v1",
+    "profile_id": "web-v1",
+    "summary": {
+      "open_decisions": 5,
+      "resolved_decisions": 6,
+      "high_impact_decisions": 2,
+      "affected_activities": 10,
+      "blocked_activities": 5,
+      "active_edges": 15,
+      "headline": "5 open decisions may affect 10 delivery activities."
+    },
+    "decisions": [
+      {
+        "item_id": "timeline.deadline",
+        "field_id": "timeline",
+        "label": "Launch date or deadline",
+        "required": true,
+        "resolution": "needs_client_input",
+        "reason": "Mentioned, but unclear or conditional.",
+        "impact_score": 15,
+        "impact_level": "high",
+        "factors": [
+          "Open decision",
+          "Blocks a reliable estimate",
+          "May affect 4 delivery activities",
+          "Blocks milestone plan, launch readiness",
+          "Affects the delivery timeline"
+        ],
+        "blocks_estimate": true,
+        "evidence": [
+          "I'd like it live ASAP, ideally before 14 February"
+        ],
+        "affected_activity_ids": [
+          "delivery.launch",
+          "plan.milestones",
+          "plan.resources",
+          "qa.testplan"
+        ],
+        "question_id": "q-unclear-timeline.deadline"
+      },
+      {
+        "item_id": "acceptance.criteria",
+        "field_id": "acceptance",
+        "label": "Completion criteria",
+        "required": true,
+        "resolution": "missing",
+        "reason": "Not stated in the request.",
+        "impact_score": 13,
+        "impact_level": "high",
+        "factors": [
+          "Open decision",
+          "Blocks a reliable estimate",
+          "May affect 3 delivery activities",
+          "Blocks test planning, client sign-off",
+          "Defines acceptance and sign-off"
+        ],
+        "blocks_estimate": true,
+        "evidence": [],
+        "affected_activity_ids": [
+          "delivery.signoff",
+          "plan.estimate",
+          "qa.testplan"
+        ],
+        "question_id": "q-missing-acceptance.criteria"
+      },
+      {
+        "item_id": "responsibilities.content",
+        "field_id": "responsibilities",
+        "label": "Who supplies page text",
+        "required": true,
+        "resolution": "needs_client_input",
+        "reason": "Mentioned, but unclear or conditional.",
+        "impact_score": 8,
+        "impact_level": "medium",
+        "factors": [
+          "Open decision",
+          "Blocks a reliable estimate",
+          "May affect 3 delivery activities",
+          "Blocks content population"
+        ],
+        "blocks_estimate": true,
+        "evidence": [
+          "I'm not sure who will write the text"
+        ],
+        "affected_activity_ids": [
+          "content.population",
+          "delivery.launch",
+          "plan.milestones"
+        ],
+        "question_id": "q-unclear-responsibilities.content"
+      },
+      {
+        "item_id": "design.style",
+        "field_id": "design",
+        "label": "Visual style or reference",
+        "required": true,
+        "resolution": "needs_client_input",
+        "reason": "Mentioned, but unclear or conditional.",
+        "impact_score": 4,
+        "impact_level": "low",
+        "factors": [
+          "Open decision",
+          "May affect 3 delivery activities"
+        ],
+        "blocks_estimate": false,
+        "evidence": [
+          "a modern website"
+        ],
+        "affected_activity_ids": [
+          "build.pages",
+          "design.visual",
+          "qa.visual"
+        ],
+        "question_id": "q-unclear-design.style"
+      },
+      {
+        "item_id": "features.later",
+        "field_id": "features",
+        "label": "Optional or later items",
+        "required": false,
+        "resolution": "needs_client_input",
+        "reason": "Mentioned, but unclear or conditional.",
+        "impact_score": 1,
+        "impact_level": "low",
+        "factors": [
+          "Open decision",
+          "May affect 2 delivery activities"
+        ],
+        "blocks_estimate": false,
+        "evidence": [
+          "Maybe add a blog later if the budget allows"
+        ],
+        "affected_activity_ids": [
+          "plan.estimate",
+          "plan.milestones"
+        ],
+        "question_id": "q-unclear-features.later"
+      },
+      {
+        "item_id": "responsibilities.data",
+        "field_id": "responsibilities",
+        "label": "Who supplies prices or data",
+        "required": false,
+        "resolution": "not_applicable",
+        "reason": "Optional; not mentioned.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [],
+        "affected_activity_ids": [
+          "build.features",
+          "content.data"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "features.core",
+        "field_id": "features",
+        "label": "Core features",
+        "required": true,
+        "resolution": "resolved",
+        "reason": "Confirmed by the client and reviewed.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "order cakes online",
+          "collect them in store, with payment on pickup"
+        ],
+        "affected_activity_ids": [
+          "build.features",
+          "plan.estimate",
+          "plan.resources",
+          "qa.testplan"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "features.pages",
+        "field_id": "features",
+        "label": "Pages or screens",
+        "required": true,
+        "resolution": "resolved",
+        "reason": "Confirmed by the client and reviewed.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "a menu page",
+          "a gallery of our cakes",
+          "a contact form"
+        ],
+        "affected_activity_ids": [
+          "build.pages",
+          "content.population",
+          "design.ia",
+          "plan.estimate"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "design.constraints",
+        "field_id": "design",
+        "label": "Stated limits and exclusions",
+        "required": false,
+        "resolution": "resolved",
+        "reason": "Explicitly excluded by the client.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "no online payment gateway"
+        ],
+        "affected_activity_ids": [
+          "build.setup",
+          "plan.estimate"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "deliverables.product",
+        "field_id": "deliverables",
+        "label": "What is being built",
+        "required": true,
+        "resolution": "resolved",
+        "reason": "Confirmed by the client and reviewed.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "I run a small bakery called Rosie's Bakes and I need a modern website"
+        ],
+        "affected_activity_ids": [
+          "build.features",
+          "design.ia",
+          "plan.estimate"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "deliverables.audience",
+        "field_id": "deliverables",
+        "label": "Who it is for",
+        "required": true,
+        "resolution": "resolved",
+        "reason": "Confirmed by the client and reviewed.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "for my local customers"
+        ],
+        "affected_activity_ids": [
+          "content.population",
+          "design.visual"
+        ],
+        "question_id": null
+      },
+      {
+        "item_id": "responsibilities.media",
+        "field_id": "responsibilities",
+        "label": "Who supplies images and logo",
+        "required": true,
+        "resolution": "resolved",
+        "reason": "Confirmed by the client and reviewed.",
+        "impact_score": 0,
+        "impact_level": "none",
+        "factors": [],
+        "blocks_estimate": false,
+        "evidence": [
+          "I can send the photos and our logo"
+        ],
+        "affected_activity_ids": [
+          "build.pages",
+          "content.assets",
+          "qa.visual"
+        ],
+        "question_id": null
+      }
+    ],
+    "activities": [
+      {
+        "id": "plan.estimate",
+        "label": "Effort estimate and quote",
+        "category": "planning",
+        "status": "at_risk",
+        "driver_item_ids": [
+          "acceptance.criteria",
+          "features.later"
+        ]
+      },
+      {
+        "id": "plan.milestones",
+        "label": "Milestone plan",
+        "category": "planning",
+        "status": "blocked",
+        "driver_item_ids": [
+          "features.later",
+          "responsibilities.content",
+          "timeline.deadline"
+        ]
+      },
+      {
+        "id": "plan.resources",
+        "label": "Resource allocation",
+        "category": "planning",
+        "status": "at_risk",
+        "driver_item_ids": [
+          "timeline.deadline"
+        ]
+      },
+      {
+        "id": "design.ia",
+        "label": "Sitemap and information architecture",
+        "category": "design",
+        "status": "clear",
+        "driver_item_ids": []
+      },
+      {
+        "id": "design.visual",
+        "label": "Visual design direction",
+        "category": "design",
+        "status": "at_risk",
+        "driver_item_ids": [
+          "design.style"
+        ]
+      },
+      {
+        "id": "build.pages",
+        "label": "Page build",
+        "category": "build",
+        "status": "at_risk",
+        "driver_item_ids": [
+          "design.style"
+        ]
+      },
+      {
+        "id": "build.features",
+        "label": "Feature development",
+        "category": "build",
+        "status": "clear",
+        "driver_item_ids": []
+      },
+      {
+        "id": "build.setup",
+        "label": "Technical setup and integrations",
+        "category": "build",
+        "status": "clear",
+        "driver_item_ids": []
+      },
+      {
+        "id": "content.population",
+        "label": "Content population",
+        "category": "content",
+        "status": "blocked",
+        "driver_item_ids": [
+          "responsibilities.content"
+        ]
+      },
+      {
+        "id": "content.assets",
+        "label": "Asset collection and optimisation",
+        "category": "content",
+        "status": "clear",
+        "driver_item_ids": []
+      },
+      {
+        "id": "content.data",
+        "label": "Product and price data entry",
+        "category": "content",
+        "status": "clear",
+        "driver_item_ids": []
+      },
+      {
+        "id": "qa.testplan",
+        "label": "Test planning",
+        "category": "quality",
+        "status": "blocked",
+        "driver_item_ids": [
+          "acceptance.criteria",
+          "timeline.deadline"
+        ]
+      },
+      {
+        "id": "qa.visual",
+        "label": "Visual QA",
+        "category": "quality",
+        "status": "at_risk",
+        "driver_item_ids": [
+          "design.style"
+        ]
+      },
+      {
+        "id": "delivery.launch",
+        "label": "Launch readiness",
+        "category": "delivery",
+        "status": "blocked",
+        "driver_item_ids": [
+          "responsibilities.content",
+          "timeline.deadline"
+        ]
+      },
+      {
+        "id": "delivery.signoff",
+        "label": "Client sign-off",
+        "category": "delivery",
+        "status": "blocked",
+        "driver_item_ids": [
+          "acceptance.criteria"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "deliverables.product->plan.estimate",
+        "source": "deliverables.product",
+        "target": "plan.estimate",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Effort cannot be estimated until what is being built is settled.",
+        "active": false
+      },
+      {
+        "id": "deliverables.product->design.ia",
+        "source": "deliverables.product",
+        "target": "design.ia",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "The site structure depends on the type of product being built.",
+        "active": false
+      },
+      {
+        "id": "deliverables.product->build.features",
+        "source": "deliverables.product",
+        "target": "build.features",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Development cannot be scoped precisely while the product type is open.",
+        "active": false
+      },
+      {
+        "id": "deliverables.audience->design.visual",
+        "source": "deliverables.audience",
+        "target": "design.visual",
+        "type": "potentially_affects",
+        "severity": "medium",
+        "rationale": "The audience shapes tone, layout and accessibility choices.",
+        "active": false
+      },
+      {
+        "id": "deliverables.audience->content.population",
+        "source": "deliverables.audience",
+        "target": "content.population",
+        "type": "potentially_affects",
+        "severity": "low",
+        "rationale": "Copy is written differently for customers, staff or partners.",
+        "active": false
+      },
+      {
+        "id": "features.core->plan.estimate",
+        "source": "features.core",
+        "target": "plan.estimate",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Core features drive most of the development effort.",
+        "active": false
+      },
+      {
+        "id": "features.core->build.features",
+        "source": "features.core",
+        "target": "build.features",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Developers need agreed features before building them.",
+        "active": false
+      },
+      {
+        "id": "features.core->qa.testplan",
+        "source": "features.core",
+        "target": "qa.testplan",
+        "type": "requires_clarification",
+        "severity": "medium",
+        "rationale": "Tests are written against agreed features.",
+        "active": false
+      },
+      {
+        "id": "features.core->plan.resources",
+        "source": "features.core",
+        "target": "plan.resources",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Skills and people needed depend on the features in scope.",
+        "active": false
+      },
+      {
+        "id": "features.pages->design.ia",
+        "source": "features.pages",
+        "target": "design.ia",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "The sitemap is built from the agreed list of pages.",
+        "active": false
+      },
+      {
+        "id": "features.pages->build.pages",
+        "source": "features.pages",
+        "target": "build.pages",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Pages cannot be built until they are named.",
+        "active": false
+      },
+      {
+        "id": "features.pages->content.population",
+        "source": "features.pages",
+        "target": "content.population",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Content is mapped page by page.",
+        "active": false
+      },
+      {
+        "id": "features.pages->plan.estimate",
+        "source": "features.pages",
+        "target": "plan.estimate",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Page count is a main input to the estimate.",
+        "active": false
+      },
+      {
+        "id": "features.later->plan.milestones",
+        "source": "features.later",
+        "target": "plan.milestones",
+        "type": "informational",
+        "severity": "low",
+        "rationale": "Deferred items affect later phases, not the first launch.",
+        "active": true
+      },
+      {
+        "id": "features.later->plan.estimate",
+        "source": "features.later",
+        "target": "plan.estimate",
+        "type": "potentially_affects",
+        "severity": "low",
+        "rationale": "Whether optional items are in the first version changes the quote.",
+        "active": true
+      },
+      {
+        "id": "design.style->design.visual",
+        "source": "design.style",
+        "target": "design.visual",
+        "type": "requires_clarification",
+        "severity": "high",
+        "rationale": "Visual direction needs a concrete style or reference.",
+        "active": true
+      },
+      {
+        "id": "design.style->qa.visual",
+        "source": "design.style",
+        "target": "qa.visual",
+        "type": "potentially_affects",
+        "severity": "medium",
+        "rationale": "Visual QA checks the build against the agreed style.",
+        "active": true
+      },
+      {
+        "id": "design.style->build.pages",
+        "source": "design.style",
+        "target": "build.pages",
+        "type": "may_delay",
+        "severity": "low",
+        "rationale": "Page build may wait for approved designs.",
+        "active": true
+      },
+      {
+        "id": "design.constraints->build.setup",
+        "source": "design.constraints",
+        "target": "build.setup",
+        "type": "potentially_affects",
+        "severity": "medium",
+        "rationale": "Stated limits (platforms, payments, exclusions) decide what is set up.",
+        "active": false
+      },
+      {
+        "id": "design.constraints->plan.estimate",
+        "source": "design.constraints",
+        "target": "plan.estimate",
+        "type": "potentially_affects",
+        "severity": "low",
+        "rationale": "Exclusions and limits can add or remove work.",
+        "active": false
+      },
+      {
+        "id": "timeline.deadline->plan.milestones",
+        "source": "timeline.deadline",
+        "target": "plan.milestones",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Milestones are planned backwards from the launch date.",
+        "active": true
+      },
+      {
+        "id": "timeline.deadline->plan.resources",
+        "source": "timeline.deadline",
+        "target": "plan.resources",
+        "type": "may_delay",
+        "severity": "high",
+        "rationale": "Staffing depends on how much time is available.",
+        "active": true
+      },
+      {
+        "id": "timeline.deadline->delivery.launch",
+        "source": "timeline.deadline",
+        "target": "delivery.launch",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Launch readiness needs a target date.",
+        "active": true
+      },
+      {
+        "id": "timeline.deadline->qa.testplan",
+        "source": "timeline.deadline",
+        "target": "qa.testplan",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Testing time is scheduled against the deadline.",
+        "active": true
+      },
+      {
+        "id": "responsibilities.content->content.population",
+        "source": "responsibilities.content",
+        "target": "content.population",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Pages cannot be filled until someone owns the text.",
+        "active": true
+      },
+      {
+        "id": "responsibilities.content->delivery.launch",
+        "source": "responsibilities.content",
+        "target": "delivery.launch",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Late copy is a common cause of launch slips.",
+        "active": true
+      },
+      {
+        "id": "responsibilities.content->plan.milestones",
+        "source": "responsibilities.content",
+        "target": "plan.milestones",
+        "type": "potentially_affects",
+        "severity": "low",
+        "rationale": "Copywriting and review rounds need time in the plan.",
+        "active": true
+      },
+      {
+        "id": "responsibilities.media->content.assets",
+        "source": "responsibilities.media",
+        "target": "content.assets",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Photos and logo must be supplied before they can be prepared.",
+        "active": false
+      },
+      {
+        "id": "responsibilities.media->qa.visual",
+        "source": "responsibilities.media",
+        "target": "qa.visual",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Visual QA needs final images in place.",
+        "active": false
+      },
+      {
+        "id": "responsibilities.media->build.pages",
+        "source": "responsibilities.media",
+        "target": "build.pages",
+        "type": "may_delay",
+        "severity": "low",
+        "rationale": "Pages may be built with placeholders until assets arrive.",
+        "active": false
+      },
+      {
+        "id": "responsibilities.data->content.data",
+        "source": "responsibilities.data",
+        "target": "content.data",
+        "type": "blocks",
+        "severity": "medium",
+        "rationale": "Prices and product data must come from someone.",
+        "active": false
+      },
+      {
+        "id": "responsibilities.data->build.features",
+        "source": "responsibilities.data",
+        "target": "build.features",
+        "type": "potentially_affects",
+        "severity": "low",
+        "rationale": "Data format can change how catalogue features are built.",
+        "active": false
+      },
+      {
+        "id": "acceptance.criteria->qa.testplan",
+        "source": "acceptance.criteria",
+        "target": "qa.testplan",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Without completion criteria there is nothing to test against.",
+        "active": true
+      },
+      {
+        "id": "acceptance.criteria->delivery.signoff",
+        "source": "acceptance.criteria",
+        "target": "delivery.signoff",
+        "type": "blocks",
+        "severity": "high",
+        "rationale": "Sign-off needs an agreed definition of done.",
+        "active": true
+      },
+      {
+        "id": "acceptance.criteria->plan.estimate",
+        "source": "acceptance.criteria",
+        "target": "plan.estimate",
+        "type": "may_delay",
+        "severity": "medium",
+        "rationale": "Undefined acceptance lets scope grow during sign-off.",
+        "active": true
+      }
+    ],
+    "note": "Dependencies come from a curated map for this project type. They show possible effects of open decisions, not predictions."
+  },
+  "risks": [
+    {
+      "id": "missing-acceptance",
+      "label": "No agreed definition of done",
+      "level": "high",
+      "explanation": "Without completion criteria, testing and client sign-off have no agreed target.",
+      "item_ids": [
+        "acceptance.criteria"
+      ]
+    },
+    {
+      "id": "unconfirmed-deadline",
+      "label": "Unconfirmed deadline",
+      "level": "medium",
+      "explanation": "Milestones and launch readiness cannot be planned against a firm date yet.",
+      "item_ids": [
+        "timeline.deadline"
+      ]
+    },
+    {
+      "id": "unclear-responsibilities",
+      "label": "Unclear responsibilities",
+      "level": "medium",
+      "explanation": "It is not settled who supplies some content, which commonly delays content population and launch.",
+      "item_ids": [
+        "responsibilities.content"
+      ]
+    }
+  ],
+  "profile": {
+    "id": "web-v1",
+    "label": "Website or small web app",
+    "description": "Brochure sites, small shops, booking and portfolio sites, simple web apps.",
+    "checklist_version": "web-v1",
+    "ripple_version": "ripple-web-v1"
+  },
+  "rejected_candidates": 0
 }

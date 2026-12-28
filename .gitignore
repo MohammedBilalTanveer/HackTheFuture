@@ -26,3 +26,9 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/
+*.db
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/

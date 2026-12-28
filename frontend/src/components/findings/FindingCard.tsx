@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 
 import { ITEM_LABEL } from "../../lib/format";
 import type { ClientDocument, Finding } from "../../types/api";
+import { Icon } from "../../design-system/Icon";
 import { StatusBadge } from "../common/StatusBadge";
 
 export interface FindingActions {
@@ -36,15 +37,20 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
   }
 
   return (
-    <li className={`rounded-lg border bg-white p-3 transition-shadow motion-reduce:transition-none ${
-      selected ? "border-navy-900 shadow-md" : "border-slate-200"}`}>
+    <li className={`rounded-xl border bg-white p-3.5 transition-shadow motion-reduce:transition-none ${
+      selected ? "card-selected" : "border-slate-200 hover:shadow-[var(--shadow-soft)]"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={f.status} />
-        <span className="text-xs font-medium text-slate-600">{ITEM_LABEL[f.item_id] ?? f.item_id}</span>
+        <span className="text-xs font-medium text-ink-600">{ITEM_LABEL[f.item_id] ?? f.item_id}</span>
         {f.source_type === "user" && (
           <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800 ring-1 ring-sky-600/30">from you</span>
         )}
-        {!isMissing && <span className="ml-auto text-xs text-slate-500">{REVIEW_LABEL[f.review_state]}</span>}
+        {!isMissing && (
+          <span className={`ml-auto inline-flex items-center gap-1 text-xs ${f.review_state === "accepted" ? "font-semibold text-emerald-800" : "text-ink-600"}`}>
+            {f.review_state === "accepted" && <Icon name="check" className="h-3.5 w-3.5" />}
+            {REVIEW_LABEL[f.review_state]}
+          </span>
+        )}
       </div>
       {editing ? (
         <div className="mt-2 space-y-2">
@@ -63,13 +69,15 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
       )}
       {f.source_quote && (
         <button type="button" onClick={() => actions.onSelect(f.id)} aria-pressed={selected}
-          className="mt-2 block w-full rounded-md border-l-4 border-teal-600 bg-slate-50 px-3 py-1.5 text-left text-sm italic text-slate-800 hover:bg-teal-50">
+          className="mt-2 block w-full rounded-md border-l-4 border-brand-600 bg-lavender-50/70 px-3 py-1.5 text-left text-sm text-ink-800 italic hover:bg-lavender-100">
           <span className="sr-only">Show source phrase in original: </span>“{f.source_quote}”
-          {source && <span className="not-italic text-xs text-slate-500"> — {source}</span>}
-          {!f.evidence_verified && <span className="ml-1 not-italic text-xs font-semibold text-rose-700">(not found in text)</span>}
+          {source && <span className="text-xs text-ink-600 not-italic"> — {source}</span>}
+          {f.evidence_verified
+            ? <span className="ml-1 inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-800 not-italic"><Icon name="shield" className="h-3 w-3" />verified</span>
+            : <span className="ml-1 text-xs font-semibold text-rose-700 not-italic">(not found in text)</span>}
         </button>
       )}
-      <p className="mt-2 text-sm text-slate-600">{f.reason}{f.note ? ` ${f.note}` : ""}</p>
+      <p className="mt-2 text-sm text-ink-600">{f.reason}{f.note ? ` ${f.note}` : ""}</p>
       {f.vague_terms.length > 0 && (
         <p className="mt-1 text-xs text-amber-900">Vague: {f.vague_terms.map((t) => `“${t}”`).join(", ")}</p>
       )}

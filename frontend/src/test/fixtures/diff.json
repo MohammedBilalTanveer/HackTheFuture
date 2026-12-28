@@ -1,0 +1,119 @@
+{
+  "before": {
+    "readiness": 41.7,
+    "findings": 14,
+    "confirmed": 8,
+    "open_decisions": 11,
+    "blockers": 8,
+    "open_questions": 5
+  },
+  "after": {
+    "readiness": 50.0,
+    "findings": 14,
+    "confirmed": 8,
+    "open_decisions": 5,
+    "blockers": 3,
+    "open_questions": 5
+  },
+  "findings_added": [],
+  "findings_removed": [],
+  "findings_changed": [],
+  "decisions_resolved": [
+    {
+      "item_id": "features.core",
+      "label": "Core features",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Confirmed by the client and reviewed.",
+      "activities": [
+        "Feature development",
+        "Effort estimate and quote",
+        "Resource allocation",
+        "Test planning"
+      ]
+    },
+    {
+      "item_id": "features.pages",
+      "label": "Pages or screens",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Confirmed by the client and reviewed.",
+      "activities": [
+        "Page build",
+        "Content population",
+        "Sitemap and information architecture",
+        "Effort estimate and quote"
+      ]
+    },
+    {
+      "item_id": "design.constraints",
+      "label": "Stated limits and exclusions",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Explicitly excluded by the client.",
+      "activities": [
+        "Technical setup and integrations",
+        "Effort estimate and quote"
+      ]
+    },
+    {
+      "item_id": "deliverables.product",
+      "label": "What is being built",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Confirmed by the client and reviewed.",
+      "activities": [
+        "Feature development",
+        "Sitemap and information architecture",
+        "Effort estimate and quote"
+      ]
+    },
+    {
+      "item_id": "deliverables.audience",
+      "label": "Who it is for",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Confirmed by the client and reviewed.",
+      "activities": [
+        "Content population",
+        "Visual design direction"
+      ]
+    },
+    {
+      "item_id": "responsibilities.media",
+      "label": "Who supplies images and logo",
+      "before": "awaiting_review",
+      "after": "resolved",
+      "before_reason": "Stated by the client; awaiting your review.",
+      "after_reason": "Confirmed by the client and reviewed.",
+      "activities": [
+        "Page build",
+        "Asset collection and optimisation",
+        "Visual QA"
+      ]
+    }
+  ],
+  "decisions_reopened": [],
+  "blockers_added": [],
+  "blockers_cleared": [
+    "Core features",
+    "Pages or screens",
+    "What is being built",
+    "Who it is for",
+    "Who supplies images and logo"
+  ],
+  "scope_added": [
+    "Collect orders in store with payment on pickup",
+    "Contact form",
+    "Customers can order cakes online",
+    "Gallery of cakes",
+    "Menu page",
+    "Website for Rosie's Bakes bakery"
+  ],
+  "scope_removed": []
+}
