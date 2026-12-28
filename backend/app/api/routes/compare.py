@@ -48,7 +48,5 @@ async def compare(
 @router.post("/compare/apply", response_model=AnalysisResponse)
 def apply(body: ApplyChangesRequest) -> AnalysisResponse:
     """Apply only accepted proposals, then recalculate. Nothing else changes."""
-    state = apply_changes(
-        body.state, body.reply, body.proposals, set(body.accepted_ids), body.choices
-    )
+    state = apply_changes(body.state, body.reply, body.proposals, body.accepted_ids, body.choices)
     return derive(state, new_request_id())

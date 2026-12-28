@@ -66,7 +66,7 @@ ChangeLabel = Literal[
 class ChangeProposal(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    id: str = Field(max_length=64)
+    id: str = Field(max_length=80)
     label: ChangeLabel
     item_id: str = Field(max_length=64)
     summary: str = Field(max_length=500)

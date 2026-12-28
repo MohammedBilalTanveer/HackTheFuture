@@ -29,7 +29,7 @@ def has_removal_wording(reply: Document, f: Finding) -> bool:
 
 
 def _proposal(
-    n: int,
+    pid: str,
     label: str,
     new: Finding | None,
     old: list[Finding],
@@ -38,7 +38,7 @@ def _proposal(
     alternatives: list[Finding] | None = None,
 ) -> ChangeProposal:
     return ChangeProposal(
-        id=f"chg-{n}",
+        id=pid,
         label=label,
         item_id=item_id,
         summary=summary,
@@ -113,6 +113,7 @@ _SUMMARY = {
 def propose_changes(
     existing: list[Finding], reply: Document, reply_findings: list[Finding]
 ) -> list[ChangeProposal]:
+    """Proposal ids are derived from finding ids, so the server can recompute them on apply."""
     active = [f for f in existing if f.active and f.status != "missing"]
     proposals: list[ChangeProposal] = []
     matched: set[str] = set()
@@ -124,7 +125,7 @@ def propose_changes(
         alternatives = old if label == "ambiguous_mapping" else None
         summary = _SUMMARY[label].format(label=f"“{ITEM_BY_ID[new.item_id].label}”")
         proposals.append(
-            _proposal(len(proposals) + 1, label, new, old, summary, new.item_id, alternatives)
+            _proposal(f"chg-{new.id}", label, new, old, summary, new.item_id, alternatives)
         )
     for f in active:
         if (
@@ -133,6 +134,6 @@ def propose_changes(
             and f.status in ("confirmed", "unclear", "exclusion")
         ):
             proposals.append(
-                _proposal(len(proposals) + 1, "omitted", None, [f], _SUMMARY["omitted"], f.item_id)
+                _proposal(f"omit-{f.id}", "omitted", None, [f], _SUMMARY["omitted"], f.item_id)
             )
     return proposals
