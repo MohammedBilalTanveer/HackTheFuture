@@ -1,9 +1,20 @@
 # Deployment (Render + Vercel)
 
-Status: **deployed 28 Dec 2026.** Frontend https://hack-the-future-alpha.vercel.app (Vercel) · API https://hackthefuture-ds6l.onrender.com (Render).
-Both Gemini and OpenAI are configured; the production smoke test below passed on that deploy.
-After the integrity hardening (signed provenance, CSP), set `WORKSPACE_SIGNING_SECRET` on
-Render if the service was not created from the Blueprint, redeploy both, and repeat section 3.
+Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). Frontend:
+https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
+(Render). Both Gemini and OpenAI are configured.
+
+Production checks after the deploy:
+
+- `scripts/smoke_check.py`: 20/20;
+- live Gemini analysis in the redesigned UI: passed;
+- Decision Ripple 3D view renders under the production CSP, with no console errors.
+
+`/health/ready` reports `"signing":"ephemeral"` and `"collaboration":false`. The Render
+service was created by hand, so the Blueprint values were never applied. **To finish:**
+
+1. Add `WORKSPACE_SIGNING_SECRET` (and `APP_ENV=production`) in Render → Environment.
+2. To enable client sharing, add a PostgreSQL `DATABASE_URL` (step 5 below).
 
 ## 1. Backend on Render
 

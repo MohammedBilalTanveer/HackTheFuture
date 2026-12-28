@@ -76,6 +76,15 @@ Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and Post
 | Live Gemini, upgraded pipeline (sample request) | **Passed**: 8.0 s, 12 findings, all 12 client quotes verified, Ripple and risks returned |
 | Live OpenAI, upgraded pipeline (sample request) | **Passed**: 17.6 s, 14 findings, all 14 client quotes verified, Ripple and risks returned |
 
+Production after the upgrade deploy (29 Dec 2026):
+
+| Check | Result |
+|---|---|
+| `scripts/smoke_check.py` (headers, CSP, CORS, no keys, provenance, forged fact refused) | **Passed**: 20/20 |
+| Live Gemini analysis in the redesigned UI on the deployed site | **Passed** |
+| Decision Ripple 3D view under the production CSP | **Passed**: canvas renders, no console errors |
+| GitHub Actions on `main` (backend, frontend, e2e, audit) | **All four jobs passed** |
+
 Earlier manual checks (28 Dec 2026, before the upgrade; local servers, not CI):
 
 | Check | Result |
