@@ -1,0 +1,61 @@
+"""Environment-driven settings. Secrets are read here and never leave the backend."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ProviderName = Literal["gemini", "openai"]
+
+MAX_REQUEST_CHARS = 3000
+MAX_REPLIES = 5
+MAX_FINDINGS = 200
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-6.2-sol"
+    default_llm_provider: ProviderName = "gemini"
+
+    llm_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
+    llm_max_retries: int = Field(default=1, ge=0, le=1)
+    llm_max_output_tokens: int = Field(default=4000, ge=256, le=16000)
+    llm_max_concurrency: int = Field(default=4, ge=1, le=32)
+
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    rate_limit_per_minute: int = Field(default=10, ge=1)
+    rate_limit_per_day: int = Field(default=100, ge=1)
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+    max_body_bytes: int = Field(default=262_144, ge=4096)
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]
+
+    def key_for(self, provider: ProviderName) -> str | None:
+        secret = self.gemini_api_key if provider == "gemini" else self.openai_api_key
+        value = secret.get_secret_value().strip() if secret else ""
+        return value or None
+
+    def model_for(self, provider: ProviderName) -> str:
+        return self.gemini_model if provider == "gemini" else self.openai_model
+
+    def configured_providers(self) -> list[ProviderName]:
+        names: list[ProviderName] = ["gemini", "openai"]
+        return [p for p in names if self.key_for(p)]
+
+    def resolved_default(self) -> ProviderName | None:
+        configured = self.configured_providers()
+        if self.default_llm_provider in configured:
+            return self.default_llm_provider
+        return configured[0] if configured else None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
