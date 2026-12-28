@@ -6,15 +6,19 @@ review actions never need another AI call.
 
 import uuid
 
+from app.domain.profiles import Profile, get_profile
 from app.schemas.api import AnalysisResponse
 from app.schemas.candidates import CandidateExtraction
 from app.schemas.findings import ORIGINAL_DOC, WorkspaceState
+from app.schemas.intel import ProfileInfo
 from app.services.brief import build_brief, build_checklist
 from app.services.coverage import uncovered_spans
 from app.services.integrity import mark_conflicts, missing_findings, verify
 from app.services.ledger import build_findings, rule_findings
 from app.services.questions import answered_questions, build_questions
 from app.services.readiness import build_readiness, estimate_blockers
+from app.services.ripple import build_ripple, impact_by_item, link_questions
+from app.services.risks import build_risks
 from app.services.vague import scan
 
 
@@ -46,6 +50,12 @@ def derive(state: WorkspaceState, request_id: str, rejected: int = 0) -> Analysi
     all_findings = findings + missing_findings(findings)
     readiness = build_readiness(all_findings, na)
     answered = set(state.answered_question_ids)
+    profile = get_profile(state.profile_id)
+    blockers = estimate_blockers(readiness)
+    ripple = build_ripple(all_findings, readiness, blockers, profile)
+    impact = impact_by_item(ripple)
+    questions = build_questions(all_findings, readiness, answered, impact)
+    ripple = link_questions(ripple, {i: q.id for q in reversed(questions) for i in q.item_ids})
     return AnalysisResponse(
         request_id=request_id,
         mode=state.mode,
@@ -59,11 +69,24 @@ def derive(state: WorkspaceState, request_id: str, rejected: int = 0) -> Analysi
         vague_flags=scan(state.original_text),
         checklist=build_checklist(all_findings, readiness),
         brief=build_brief(all_findings, readiness),
-        questions=build_questions(all_findings, readiness, answered),
-        answered_questions=answered_questions(all_findings, readiness, answered),
+        questions=questions,
+        answered_questions=answered_questions(all_findings, readiness, answered, impact),
         readiness=readiness,
-        estimate_blockers=estimate_blockers(readiness),
+        estimate_blockers=blockers,
+        ripple=ripple,
+        risks=build_risks(all_findings, ripple),
+        profile=profile_info(profile),
         rejected_candidates=rejected,
+    )
+
+
+def profile_info(profile: Profile) -> ProfileInfo:
+    return ProfileInfo(
+        id=profile.id,
+        label=profile.label,
+        description=profile.description,
+        checklist_version=profile.checklist_version,
+        ripple_version=profile.ripple_version,
     )
 
 

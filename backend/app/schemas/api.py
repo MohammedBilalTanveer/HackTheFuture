@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.config import MAX_REQUEST_CHARS, ProviderName
 from app.schemas.findings import Document, Finding, WorkspaceState
+from app.schemas.intel import ProfileInfo, Ripple, RiskIndicator
 from app.schemas.outputs import (
     Brief,
     ChecklistEntry,
@@ -110,6 +111,9 @@ class AnalysisResponse(BaseModel):
     answered_questions: list[Question]
     readiness: Readiness
     estimate_blockers: list[EstimateBlocker]
+    ripple: Ripple
+    risks: list[RiskIndicator]
+    profile: ProfileInfo
     rejected_candidates: int = 0
 
 

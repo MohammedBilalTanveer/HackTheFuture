@@ -18,6 +18,17 @@ jobs:
   backend:
     name: Backend (ruff, mypy, pytest)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: briefready
+          POSTGRES_PASSWORD: briefready # throwaway CI-only database
+          POSTGRES_DB: briefready
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U briefready" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -38,11 +49,17 @@ jobs:
         run: ruff format --check .
       - name: Type check
         run: mypy app
-      - name: Tests (mocked providers, no API keys)
+      - name: Tests (mocked providers, no API keys; SQLite for collaboration)
         run: pytest
         env:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""
+      - name: Collaboration tests and migrations on PostgreSQL
+        run: pytest tests/integration/test_collaboration.py
+        env:
+          GEMINI_API_KEY: ""
+          OPENAI_API_KEY: ""
+          TEST_DATABASE_URL: postgresql://briefready:briefready@localhost:5432/briefready
 
   frontend:
     name: Frontend (eslint, tsc, vitest, build)

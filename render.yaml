@@ -34,3 +34,7 @@ services:
         value: "300"
       - key: WORKSPACE_SIGNING_SECRET
         generateValue: true # random 256-bit value created by Render; never commit one
+      - key: APP_ENV
+        value: production # refuses to start without WORKSPACE_SIGNING_SECRET
+      - key: DATABASE_URL
+        sync: false # optional: Render Postgres internal URL; enables client sharing

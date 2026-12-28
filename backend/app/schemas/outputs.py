@@ -7,6 +7,8 @@ from pydantic import BaseModel
 from app.domain.checklist import FieldId
 
 ItemState = Literal["settled", "open", "missing", "not_applicable"]
+# Why an item is open: owner review is enough for needs_review/unreviewed; the rest need the client.
+OpenKind = Literal["conflict", "needs_review", "unclear", "user_added", "unreviewed"]
 FieldState = Literal["explicit", "partial", "not_stated", "not_applicable"]
 QuestionKind = Literal["missing", "unclear", "conflict"]
 
@@ -17,6 +19,7 @@ class ItemReadiness(BaseModel):
     required: bool
     state: ItemState
     reason: str
+    open_kind: OpenKind | None = None
 
 
 class FieldReadiness(BaseModel):
@@ -57,6 +60,9 @@ class Question(BaseModel):
     item_ids: list[str]
     kind: QuestionKind
     priority: int
+    # Deterministic impact (Decision Ripple factors) and the reasons it ranks where it does.
+    impact_score: int = 0
+    reasons: list[str] = []
 
 
 class ChecklistEntry(BaseModel):

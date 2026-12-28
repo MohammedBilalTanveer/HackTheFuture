@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.core.rate_limit import DailyBudget, RateLimiter, client_ip
+from app.db.session import Database
 from app.providers.base import ExtractionProvider, ProviderError
 from app.providers.registry import ProviderFactory, build_provider
 from app.providers.sample import SampleProvider, is_sample_text
@@ -18,6 +19,8 @@ class Runtime:
     limiter: RateLimiter
     runner: ExtractionRunner
     budget: DailyBudget
+    collab_limiter: RateLimiter
+    db: Database | None = None
 
 
 def get_runtime(request: Request) -> Runtime:
@@ -35,6 +38,33 @@ def enforce_rate_limit(
     runtime: Runtime = Depends(get_runtime),
 ) -> None:
     runtime.limiter.check(client_ip(request, settings.trusted_proxy_hops))
+
+
+def enforce_collab_limit(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+    runtime: Runtime = Depends(get_runtime),
+) -> None:
+    """Separate per-IP budget for collaboration endpoints (no AI cost, but public)."""
+    runtime.collab_limiter.check(client_ip(request, settings.trusted_proxy_hops))
+
+
+def get_db(runtime: Runtime = Depends(get_runtime)) -> Database:
+    if runtime.db is None:
+        raise AppError(
+            503,
+            "collaboration_unavailable",
+            "Client sharing is not configured on this server. Everything else still works.",
+        )
+    return runtime.db
+
+
+def bearer_token(request: Request) -> str | None:
+    """Capability token from `Authorization: Bearer …` (never from cookies or the URL)."""
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer":
+        return None
+    return value.strip() or None
 
 
 def resolve_provider(

@@ -30,8 +30,13 @@ def client_ip(request: Request, trusted_hops: int) -> str:
 
 class RateLimiter:
     def __init__(
-        self, per_minute: int, per_day: int, clock: Callable[[], float] = time.monotonic
+        self,
+        per_minute: int,
+        per_day: int,
+        clock: Callable[[], float] = time.monotonic,
+        message: str = "Too many analyses from this address. Please wait and retry.",
     ) -> None:
+        self._message = message
         self._limits = ((60.0, per_minute), (86_400.0, per_day))
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
@@ -45,11 +50,7 @@ class RateLimiter:
                 hits.popleft()
             for window, limit in self._limits:
                 if sum(1 for t in hits if now - t <= window) >= limit:
-                    raise AppError(
-                        429,
-                        "rate_limited",
-                        "Too many analyses from this address. Please wait and retry.",
-                    )
+                    raise AppError(429, "rate_limited", self._message)
             hits.append(now)
 
 

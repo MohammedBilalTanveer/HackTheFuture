@@ -13,23 +13,24 @@ from app.schemas.outputs import (
     FieldReadiness,
     ItemReadiness,
     ItemState,
+    OpenKind,
     Readiness,
 )
 
 _POINTS = {"explicit": 1.0, "partial": 0.5, "not_stated": 0.0}
 
 
-def _open_reason(found: list[Finding]) -> str | None:
+def _open_reason(found: list[Finding]) -> tuple[OpenKind, str] | None:
     if any(f.conflict_group for f in found):
-        return "Conflicting statements need resolving."
+        return "conflict", "Conflicting statements need resolving."
     if any(f.status == "needs_review" for f in found):
-        return "A finding needs review."
+        return "needs_review", "A finding needs review."
     if any(f.status == "unclear" for f in found if f.source_type == "client"):
-        return "Mentioned, but unclear or conditional."
+        return "unclear", "Mentioned, but unclear or conditional."
     if any(f.source_type == "user" for f in found):
-        return "Added by you; needs client confirmation."
+        return "user_added", "Added by you; needs client confirmation."
     if any(f.review_state == "unreviewed" for f in found):
-        return "Stated by the client; awaiting your review."
+        return "unreviewed", "Stated by the client; awaiting your review."
     return None
 
 
@@ -37,13 +38,14 @@ def item_state(item_id: str, findings: list[Finding], na: bool) -> ItemReadiness
     item = ITEM_BY_ID[item_id]
     found = [f for f in findings if f.item_id == item_id and f.active and f.status != "missing"]
     state: ItemState
+    kind: OpenKind | None = None
     if na:
         state, reason = "not_applicable", "Field marked not applicable."
     elif not found:
         state = "missing" if item.required else "not_applicable"
         reason = "Not stated in the request." if item.required else "Optional; not mentioned."
     elif (why := _open_reason(found)) is not None:
-        state, reason = "open", why
+        state, (kind, reason) = "open", why
     else:
         state = "settled"
         reason = (
@@ -52,7 +54,12 @@ def item_state(item_id: str, findings: list[Finding], na: bool) -> ItemReadiness
             else "Confirmed by the client and reviewed."
         )
     return ItemReadiness(
-        item_id=item_id, label=item.label, required=item.required, state=state, reason=reason
+        item_id=item_id,
+        label=item.label,
+        required=item.required,
+        state=state,
+        reason=reason,
+        open_kind=kind,
     )
 
 

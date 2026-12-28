@@ -8,6 +8,7 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ProviderName = Literal["gemini", "openai"]
+AppEnv = Literal["development", "test", "production"]
 
 MAX_REQUEST_CHARS = 3000
 MAX_REPLIES = 5
@@ -24,6 +25,7 @@ class Settings(BaseSettings):
         env_file=_ENV_FILES, env_file_encoding="utf-8", extra="ignore"
     )
 
+    app_env: AppEnv = "development"
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     openai_api_key: SecretStr | None = None
@@ -45,6 +47,14 @@ class Settings(BaseSettings):
     # HMAC key for finding provenance. Unset → random per-process key (development only).
     workspace_signing_secret: SecretStr | None = None
 
+    # Collaboration persistence. Unset → collaboration is disabled (no silent ephemeral store).
+    database_url: SecretStr | None = None
+    workspace_retention_days: int = Field(default=30, ge=1, le=365)
+    invite_default_days: int = Field(default=7, ge=1, le=30)
+    invite_max_days: int = Field(default=30, ge=1, le=90)
+    collab_rate_per_minute: int = Field(default=60, ge=1)
+    collab_rate_per_day: int = Field(default=2000, ge=1)
+
     @field_validator("workspace_signing_secret")
     @classmethod
     def _strong_secret(cls, value: SecretStr | None) -> SecretStr | None:
@@ -52,6 +62,23 @@ class Settings(BaseSettings):
         if secret and len(secret) < 32:
             raise ValueError("WORKSPACE_SIGNING_SECRET must be at least 32 characters.")
         return SecretStr(secret) if secret else None
+
+    def require_production_secrets(self) -> None:
+        """Fail fast instead of silently using a per-process signing key in production."""
+        if self.app_env == "production" and not self.signing_secret():
+            raise RuntimeError(
+                "APP_ENV=production requires WORKSPACE_SIGNING_SECRET (at least 32 characters)."
+            )
+
+    def database_dsn(self) -> str | None:
+        """SQLAlchemy URL; Render/Heroku-style postgres:// URLs use the psycopg 3 driver."""
+        raw = self.database_url.get_secret_value().strip() if self.database_url else ""
+        if not raw:
+            return None
+        for prefix in ("postgres://", "postgresql://"):
+            if raw.startswith(prefix):
+                return "postgresql+psycopg://" + raw[len(prefix) :]
+        return raw
 
     def signing_secret(self) -> str | None:
         secret = self.workspace_signing_secret

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.config import MAX_FINDINGS, MAX_REPLIES, MAX_REQUEST_CHARS
 from app.domain.checklist import FieldId, ItemId
+from app.domain.profiles import DEFAULT_PROFILE, ProfileId
 from app.schemas.candidates import Modality, Polarity
 
 Status = Literal["confirmed", "unclear", "missing", "exclusion", "needs_review"]
@@ -70,6 +71,7 @@ class WorkspaceState(BaseModel):
     answered_question_ids: list[str] = Field(default_factory=list, max_length=50)
     provider: str | None = Field(default=None, max_length=16)
     mode: Literal["live", "sample"] = "live"
+    profile_id: ProfileId = DEFAULT_PROFILE
 
     @field_validator("replies")
     @classmethod
