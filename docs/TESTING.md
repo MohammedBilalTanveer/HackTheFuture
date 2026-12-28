@@ -10,20 +10,25 @@ cd backend  && ruff check . && ruff format --check . && mypy app && pytest
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-## Backend — 92 tests (`backend/tests/`)
+## Backend — 149 tests (`backend/tests/`)
 
-| File | Covers |
-|---|---|
-| `unit/test_evidence.py` | Exact offsets, Unicode/whitespace normalisation, repeated-phrase occurrence choice, quote not found, unsupported quote, alias/stem support, tampered offsets |
-| `unit/test_classify.py` | No payment gateway → Exclusion; coordinated negation; maybe / if budget allows; "Could you…?"; "no later than"; payment on pickup vs no online payment; card payment conflict; modern website; conflicting deadlines; conflict clearing; vague-term field relevance; wrong field/item |
-| `unit/test_readiness.py` | Fixed counts, 0/50/100 scores, unreviewed = Partial, accepted Unclear stays open, user-origin Partial + blocker, N/A only where allowed, exclusion settles, design never blocks, rejection reopens |
-| `unit/test_questions_brief.py` | Max six, priority order, combined pairs, Missing before Unclear, quote insertion, answered closes and next moves up, confirmed-only brief, "To be confirmed", task/constraint/pending separation |
-| `unit/test_coverage.py` | Not yet classified spans, greetings ignored, dismiss, rule-based vague findings |
-| `unit/test_scope_delta.py` | Examples A–D, omitted kept (zero false removals), removal needs acceptance, conflict shows both quotes, modified supersedes only after acceptance, unverified reply quotes, forged removal/evidence refused |
-| `unit/test_providers.py` | Gemini/OpenAI parse, empty/blocked/refusal/incomplete/malformed output, 429, 5xx, timeout, connection errors, registry not configured, default resolution, retry once / never on 429 |
-| `integration/test_api.py` | Health, providers without secrets, full response contract, byte-exact original text, 400/413/422 validation, provider-not-configured, safe 503 without fail-over, body limit, rate limit, CORS allowlist, security headers, sample restrictions, recalculation, tampered evidence, compare/apply, 404 envelope |
+| File | Tests | Covers |
+|---|---|---|
+| `unit/test_evidence.py` | 9 | Exact offsets, Unicode/whitespace normalisation, repeated-phrase occurrence choice, quote not found, unsupported quote, alias/stem support, dates/weekdays must match exactly, tampered offsets |
+| `unit/test_integrity.py` | 34 | Forged finding with `evidence_verified` but no span; quote without offsets, offsets without quote, one offset, reversed/out-of-range/mismatched offsets; unknown document; quote moved to another document; token bound to document text; remapped field/item; changed reason; missing/forged/old-version/replayed tokens; Unclear → Confirmed; fake conflict restore; user → client; user-origin "confirmed"; user span re-verified; duplicate ids; supported/unsupported edits; text changed without the edit flag; reject/restore; state round trip; another deployment's key; signing-secret validation |
+| `unit/test_classify.py` | 14 | No payment gateway → Exclusion; coordinated negation; maybe / if budget allows; "Could you…?"; "no later than"; payment on pickup vs no online payment; card payment conflict; modern website; conflicting deadlines; conflict clearing; vague-term field relevance; wrong field/item |
+| `unit/test_readiness.py` | 10 | Fixed counts, 0/50/100 scores, unreviewed = Partial, accepted Unclear stays open, user-origin Partial + blocker, N/A only where allowed, exclusion settles, design never blocks, rejection reopens |
+| `unit/test_questions_brief.py` | 8 | Max six, priority order, combined pairs, Missing before Unclear, quote insertion, answered closes and next moves up, confirmed-only brief, "To be confirmed", task/constraint/pending separation |
+| `unit/test_coverage.py` | 6 | Not yet classified spans, greetings ignored, dismiss, rule-based vague findings |
+| `unit/test_scope_delta.py` | 24 | Examples A–D, omitted kept (zero false removals), removal needs acceptance, conflict shows both quotes, modified supersedes only after acceptance, unverified reply quotes; at apply: label/targets/item/alternatives/actionable tampering, removal redirected to another requirement, token from another reply, new finding changed after compare, unknown/duplicate accepted ids, choice outside alternatives, only the intended target changes, reply must be new, applied findings survive recalculation |
+| `unit/test_rate_limit.py` | 2 | Per-minute/per-day windows per address; deployment-wide daily budget fails closed and recovers |
+| `unit/test_providers.py` | 20 | Gemini/OpenAI parse, empty/blocked/refusal/incomplete/malformed output, 429, 5xx, timeout, connection errors, registry not configured, default resolution, retry once / never on 429 |
+| `integration/test_api.py` | 22 | Health, providers without secrets, full response contract, byte-exact original text, 400/413/422 validation, provider-not-configured, safe 503 without fail-over, body limit, rate limit, daily budget across addresses, CORS allowlist, all API security headers, sample restrictions, recalculation, tampered evidence, forged fact and status tampering refused, opaque tokens with no secret leakage, tampered/duplicate apply refused, compare/apply, 404 envelope |
 
-## Frontend — 18 tests (`frontend/src/test/`)
+The four API exploit tests (forged fact, status tampering, provenance, tampered apply) were run
+against the previous `main` (`00c72e0`) and failed there, confirming they cover real gaps.
+
+## Frontend — 19 tests (`frontend/src/test/`)
 
 | File | Covers |
 |---|---|
@@ -33,18 +38,33 @@ cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm ru
 
 Fixtures in `src/test/fixtures/` were generated from the real backend pipeline on the sample.
 
-## Results (28 Dec 2026, local, Windows 11, Python 3.12.5, Node 22.13.0)
+## Results
+
+Automated checks, re-run 28 Dec 2026 after the integrity hardening (local, Linux,
+Python 3.13.18, Node 22.24.0; CI uses Python 3.12 and Node 22):
 
 | Check | Result |
 |---|---|
 | Ruff lint + format | Passed |
-| mypy (`app/`) | Passed (43 files) |
-| pytest | **92 passed** |
+| mypy (`app/`) | Passed (45 source files) |
+| pytest | **149 passed** |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **19 passed** |
 | Vite production build | Passed |
-| Manual browser run (sample walkthrough: analyse → accept → brief → compare → apply → undo; 375 px mobile, no horizontal overflow; no console errors) | Passed |
-| GitHub Actions | Runs on push to `main` — see the Actions tab for the latest status |
+| `pip-audit`, `npm audit --omit=dev` | No known vulnerabilities |
+| GitHub Actions | Runs on push to `main` (backend, frontend, audit jobs) — see the Actions tab |
+
+Manual checks after the hardening (local servers, not CI):
+
+| Check | Result |
+|---|---|
+| Chromium under the exact `vercel.json` headers (API origin swapped for localhost), 1280 px and 375 px: sample analyse → accept all → brief → compare → apply one change → undo | **Passed** — no CSP violations, no horizontal overflow; a fetch to another origin is blocked |
+| `scripts/smoke_check.py` against the local servers | **Passed** — 20/20 |
+
+Earlier live and production runs (28 Dec 2026, before the hardening; repeat after deploying it):
+
+| Check | Result |
+|---|---|
 | Live Gemini smoke test (`gemini-3.5-flash-lite`) | **Passed** — sample + a new request; all quotes verified, ~4–15 s |
 | Live OpenAI smoke test (`gpt-6.2-sol`) | **Passed** — analyse + live Compare reply → apply → Undo, ~20 s |
 | Invalid key | **Passed** — safe 503 `provider_unavailable`, input kept, no key in body or logs |
@@ -57,6 +77,8 @@ Fixtures in `src/test/fixtures/` were generated from the real backend pipeline o
 2. Paste the sample request, choose each configured provider, click **Analyse request**.
 3. Check: findings have verified quotes, statuses look sensible, no key appears in the browser
    Network tab, and an invalid key yields a safe error with the input preserved.
+4. After a deploy, run `python scripts/smoke_check.py --frontend <url> --api <url>` (free
+   sample only) and check the browser console shows no CSP errors.
 
 Live runs found four rule gaps, now fixed with regression tests: one sentence split into two
 deadlines was flagged as a conflict; "I'm" (curly apostrophe) escaped the stopword list; generic

@@ -38,7 +38,8 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 - **AI:** `google-genai` (JSON-schema structured output) and `openai` (Responses API
   `responses.parse`). Default models `gemini-3.5-flash-lite` / `gpt-6.2-sol`, configurable.
 - **Design:** the model only proposes candidates and exact quotes; deterministic services decide
-  status, Missing items, readiness and questions. Stateless server; no database.
+  status, Missing items, readiness and questions. Stateless server; no database. Findings carry
+  an HMAC-signed evidence provenance token, so the browser-held workspace cannot forge facts.
 - **Hosting plan:** Render (API) + Vercel (static frontend). CI: GitHub Actions, pinned actions.
 
 ## Changes from the Round 1 plan
@@ -54,21 +55,24 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 
 | Improvement | Round 2 (done) | Round 3 (planned) |
 |---|---|---|
-| **Evidence Ledger** | IDs, exact quotes, offsets, verification, review state, repeated-phrase mapping, Not yet classified | Two-way highlighting, richer support checks, held-out evaluation set |
+| **Evidence Ledger** | IDs, exact quotes, offsets, verification, server-signed provenance, review state, repeated-phrase mapping, Not yet classified | Two-way highlighting, richer support checks, held-out evaluation set |
 | **Decision Readiness Map** | Deterministic field/item states, score, reasons, estimate blockers, N/A, prioritised questions | Dependency map between decisions, per-project checklist variants |
-| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, omission ≠ removal, undo | Full revised-request mode, saved version history in PostgreSQL |
+| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, server-recomputed apply, omission ≠ removal, undo | Full revised-request mode, saved version history in PostgreSQL |
 
 ## Testing summary
 
-Backend 92 tests passed; frontend 19 tests passed (incl. axe accessibility checks); Ruff,
-mypy, ESLint, tsc and the production build pass. Details: [TESTING.md](TESTING.md).
+Backend 149 tests passed, including tampering tests for the Evidence Ledger and Scope Delta;
+frontend 19 tests passed (incl. axe accessibility checks); Ruff, mypy, ESLint, tsc, the
+production build and dependency audits pass. Details: [TESTING.md](TESTING.md).
 Live smoke tests **passed** on 28 Dec 2026 with real keys: Gemini (`gemini-3.5-flash-lite`) and
 OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error; the same
-checks passed on the deployed site.
+checks passed on the deployed site. The integrity hardening was verified locally in Chromium under
+the production security headers.
 
 ## Known limitations
 
 - LLM output varies between runs; the rules keep statuses tied to verified quotes, but which
   statements a model proposes can differ.
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
-- In-memory rate limiting (single instance); free-tier cold starts on Render.
+- In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render.
+- The checklist is tuned to website and small software project requests.

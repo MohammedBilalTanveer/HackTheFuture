@@ -42,8 +42,16 @@ Response (`AnalysisResponse`): `request_id`, `mode` (`live`/`sample`), `provider
              "answered_question_ids": [], "provider": "gemini", "mode": "live" } }
 ```
 
-The server re-verifies offsets against the documents, rejects unknown item IDs, demotes
-user-origin "confirmed" to Unclear and re-detects conflicts before deriving outputs.
+The browser state is untrusted. Every server-created finding carries `provenance`, an opaque
+HMAC token over its id, source, document (by digest), field/item, status, reason, quote,
+offsets and evidence flag; send it back unchanged. On recalculation the server:
+
+- demotes a client finding to Needs review (no offsets, `evidence_verified: false`) when its
+  token is missing, forged, replayed or no longer matches any of those fields, or when its quote
+  and both offsets do not match that exact document;
+- re-checks edited text against the signed quote (unsupported → user-origin note);
+- keeps user-origin findings Unclear at most, re-verifies their spans, drops duplicate ids and
+  unknown item IDs, and re-detects conflicts before deriving outputs.
 
 ## `POST /api/v1/compare` and `/compare/apply`
 
@@ -53,12 +61,18 @@ user-origin "confirmed" to Unclear and re-detects conflicts before deriving outp
 
 Returns `reply` (`id`, `label`, `text`), `proposals[]` (`id`, `label`, `item_id`, `summary`,
 `actionable`, `new_finding`, `old_finding_ids`, `old_quotes`, `alternatives`) and
-`unverified_count`. Apply:
+`unverified_count`. Proposal ids are `chg-<reply finding id>` or `omit-<finding id>`. Apply:
 
 ```json
 { "state": { … }, "reply": { … }, "proposals": [ … ],
-  "accepted_ids": ["chg-1"], "choices": { "chg-4": "f7" } }
+  "accepted_ids": ["chg-r1-1"], "choices": { "chg-r1-4": "f7" } }
 ```
+
+The submitted proposals are untrusted. The server keeps only reply findings with intact
+provenance for this reply, recomputes the proposals from the verified workspace and applies its
+own copy of each accepted one. An accepted proposal that differs from the recomputed one returns
+409 `stale_proposal` (compare again); unknown or duplicate accepted ids, a choice outside the
+offered alternatives, or a reply already in the workspace return 422 `invalid_change`.
 
 ## Status codes
 
@@ -66,7 +80,8 @@ Returns `reply` (`id`, `label`, `text`), `proposals[]` (`id`, `label`, `item_id`
 |---|---|---|
 | 400 | Empty text, provider not configured, sample with other text | `empty_input`, `provider_not_configured`, `sample_only` |
 | 413 | Text over 3,000 chars or body over `MAX_BODY_BYTES` | `input_too_long`, `body_too_large` |
+| 409 | Accepted change no longer matches the server's recomputation | `stale_proposal` |
 | 422 | Schema/unsupported value, tampered change set | `invalid_request`, `invalid_change` |
 | 429 | Per-IP rate limit | `rate_limited` |
-| 503 | Provider unavailable, timeout, rate-limited/quota, bad output | `provider_unavailable`, `provider_timeout`, `provider_rate_limited`, `invalid_model_output` |
+| 503 | Provider unavailable, timeout, rate-limited/quota, bad output, daily live budget used up | `provider_unavailable`, `provider_timeout`, `provider_rate_limited`, `invalid_model_output`, `daily_budget_reached` |
 | 500 | Unexpected fault (request ID only) | `internal_error` |

@@ -78,6 +78,8 @@ candidates for the built-in sample text and is clearly marked as not an AI resul
 | `CORS_ORIGINS` | localhost:5173 | Comma-separated exact origins |
 | `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | `20` / `1` | Provider timeout, bounded retry |
 | `RATE_LIMIT_PER_MINUTE` / `_PER_DAY` | `10` / `100` | Per-IP limits on AI endpoints |
+| `LIVE_REQUESTS_PER_DAY` | `300` | Deployment-wide cap on live AI requests per rolling 24 h |
+| `WORKSPACE_SIGNING_SECRET` | — | HMAC key (32+ chars) that signs evidence provenance; set in production |
 | `TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front (Render: 1) |
 
 The only frontend variable is `VITE_API_BASE_URL`. **Never** put API keys in frontend variables.
@@ -93,6 +95,8 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs/TESTING.md).
+After a deploy, `python scripts/smoke_check.py --frontend <url> --api <url>` checks headers,
+CORS, provenance and forged-fact refusal using only the free sample.
 
 ## Documentation
 
@@ -110,5 +114,8 @@ Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs
 
 - Live Gemini and OpenAI calls verified locally and in production (28 Dec 2026); tests use mocks.
   Model output varies run to run; statuses always rest on verified quotes.
-- The rate limiter is in-memory (single instance). English-only rules and word lists.
+- Rate limits and the daily budget are in-memory (single instance; reset on restart).
+  English-only rules and word lists.
+- The 12-item checklist is tuned to website and small software project requests; other
+  project types have not been tested.
 - Free-tier hosting: the API sleeps when idle, so the first request can be slow.

@@ -1,7 +1,9 @@
 # Deployment (Render + Vercel)
 
 Status: **deployed 28 Dec 2026.** Frontend https://hack-the-future-alpha.vercel.app (Vercel) · API https://hackthefuture-ds6l.onrender.com (Render).
-Both Gemini and OpenAI are configured; the production smoke test below passed.
+Both Gemini and OpenAI are configured; the production smoke test below passed on that deploy.
+After the integrity hardening (signed provenance, CSP), set `WORKSPACE_SIGNING_SECRET` on
+Render if the service was not created from the Blueprint, redeploy both, and repeat section 3.
 
 ## 1. Backend on Render
 
@@ -12,9 +14,15 @@ Both Gemini and OpenAI are configured; the production smoke test below passed.
    - Health check: `/health/ready`
 2. Set secret environment variables (marked `sync: false`):
    - `GEMINI_API_KEY` and/or `OPENAI_API_KEY`
+   - `WORKSPACE_SIGNING_SECRET`: the Blueprint generates it. For a service created by hand,
+     add one in **Environment** (32+ random characters, e.g. the output of
+     `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Without it the API uses a
+     random key per process, and workspaces must be re-analysed after every restart or sleep.
+     Rotating it has the same effect once.
    - `CORS_ORIGINS` = the exact Vercel URL, e.g. `https://briefready.vercel.app`
      (add preview URLs only if you need them; never `*`).
-3. Confirm `TRUSTED_PROXY_HOPS=1` so rate limits use the real client IP.
+3. Confirm `TRUSTED_PROXY_HOPS=1` so rate limits use the real client IP, and
+   `LIVE_REQUESTS_PER_DAY` (default 300) as the deployment-wide cap on live AI requests.
 4. Open `https://<service>.onrender.com/health/ready` → `{"status":"ok","providers_configured":N}`.
 
 Free instances sleep when idle; the first request can take ~30–60 s. Open the health URL a few
@@ -24,13 +32,26 @@ minutes before a demo. The frontend shows "server may be waking up — retry" on
 
 1. Vercel → **Add New Project** → import the repository → **Root Directory: `frontend`**.
    `frontend/vercel.json` sets Vite, `npm ci`, `npm run build`, output `dist`, SPA rewrite and
-   security headers.
+   security headers, including a Content Security Policy whose `connect-src` names the Render
+   API origin. **If the API URL changes, update `connect-src` in `vercel.json` too**, or the
+   browser will block every API call.
 2. Environment variable (public): `VITE_API_BASE_URL=https://<service>.onrender.com`.
    No API keys here.
 3. Deploy. If you change the variable later, **redeploy** (Vite inlines it at build time).
 4. Put the final Vercel URL into Render's `CORS_ORIGINS` and redeploy the backend.
 
 ## 3. Production smoke test (before submission)
+
+Automated part (free sample only, no provider spend):
+
+```bash
+python scripts/smoke_check.py --frontend https://hack-the-future-alpha.vercel.app \
+  --api https://hackthefuture-ds6l.onrender.com
+```
+
+It checks frontend CSP and headers, API headers, CORS, keys absent from the bundle and
+responses, provenance tokens, and that a forged confirmed finding stays out of the brief.
+Then by hand:
 
 1. Open the frontend URL in an **incognito** window: no login prompt, workspace visible.
 2. Provider selector lists only configured providers.
@@ -39,7 +60,7 @@ minutes before a demo. The frontend shows "server may be waking up — retry" on
 5. `GET /health/live` and `/health/ready` work.
 6. Over-limit input (3,001 chars) is blocked; rapid repeated analyses eventually return 429.
 7. Copy Brief / Checklist / Questions work over HTTPS.
-8. Compare the sample reply; accept one change; apply; undo.
+8. Compare the sample reply; accept one change; apply; undo. DevTools console: no CSP errors.
 9. Check a 375 px mobile width and keyboard-only navigation (Tab, arrow keys in tabs).
 10. Record the URLs in `README.md` and `docs/SUBMISSION.md`.
 

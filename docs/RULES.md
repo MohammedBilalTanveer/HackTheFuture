@@ -18,7 +18,8 @@ Budget and revision rounds are commercial terms and are outside scoring.
 
 Each finding keeps: `id`, `field_id`, `item_id`, `text`, `status`, `source_type` (client/user),
 `document_id` (original or reply-N), exact `source_quote`, `start_offset`/`end_offset`,
-`evidence_verified`, `review_state`, `reason`, `vague_terms`, `polarity`, `modality`.
+`evidence_verified`, `review_state`, `reason`, `vague_terms`, `polarity`, `modality`, and
+`provenance` (a server HMAC over the immutable fields and the document's digest).
 
 - Quotes are matched after normalisation (case, curly quotes, dashes, whitespace) with a map
   back to original offsets. Fuzzy matching is never used to verify.
@@ -26,7 +27,14 @@ Each finding keeps: `id`, `field_id`, `item_id`, `text`, `status`, `source_type`
   already-used occurrences are skipped.
 - Support check: the candidate's meaningful words (minus field-label words) must be at least 50%
   present in the quote, using a small alias/stem map. A quote proves provenance, not meaning.
+- Numbers, month names and weekday names in a finding must appear in its quote ("1 June" is
+  not supported by "1 March").
 - Unverified quote → **Needs review** with no offsets. Never Confirmed, never dropped.
+- Evidence is all-or-nothing on every recalculation: a client finding needs a valid
+  provenance token plus a quote and both offsets matching that exact document; otherwise it
+  becomes Needs review. Edited text must still be supported by the signed quote, or the
+  finding becomes the user's own note. User-origin notes are at most Unclear and never enter
+  the brief as client facts.
 
 ## Status rules (`services/classify.py`)
 
@@ -95,6 +103,7 @@ Reply candidates go through the same verification, then are matched against acti
 | `ambiguous_mapping` | Several equally good matches, or a Needs-review reply statement |
 | `omitted` | Existing client statement not mentioned — **kept**, not actionable |
 
-Nothing changes until the user accepts individual proposals. On apply the server re-verifies the
-reply evidence and re-checks removal wording; modified/conflict proposals retire the old finding
+Nothing changes until the user accepts individual proposals. On apply the server keeps only reply
+findings with intact provenance, recomputes the proposals itself, refuses any accepted proposal
+that differs from its own, and re-checks removal wording; modified/conflict proposals retire the old finding
 (kept in "Rejected or replaced"); the browser keeps the previous version for **Undo**.
