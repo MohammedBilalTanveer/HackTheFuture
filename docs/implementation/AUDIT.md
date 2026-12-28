@@ -13,6 +13,9 @@ Baseline commit `24d0025` on `main` (local checkout fast-forwarded from `00c72e0
 | Production build | JS 263.85 kB (82.11 kB gzip) · CSS 29.28 kB (6.35 kB gzip) |
 | Production `/health/ready` | `{"status":"ok","providers_configured":2}` |
 
+Production after the upgrade and Render settings (29 Dec 2026): `/health/ready` reports
+`"signing":"configured"` and `"collaboration":true` (see [DEPLOYMENT.md](../DEPLOYMENT.md)).
+
 ## Workflow map
 
 `POST /analyse` → provider candidates → `ledger.build_findings` (exact-span evidence, support

@@ -57,7 +57,8 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
   The core workflow is stateless; findings carry an HMAC-signed evidence provenance token, so
   the browser-held workspace cannot forge facts. A database (PostgreSQL) is used only for
   optional client collaboration.
-- **Hosting plan:** Render (API) + Vercel (static frontend). CI: GitHub Actions, pinned actions.
+- **Hosting:** Render (API, with Render PostgreSQL for client sharing) + Vercel (static
+  frontend). CI: GitHub Actions, pinned actions.
 
 ## Changes from the Round 1 plan
 
@@ -88,13 +89,20 @@ After the upgrade (29 Dec 2026):
   critical issues;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
 
-Live Gemini and OpenAI analyses also passed on the upgraded pipeline, with every client quote
-verified. Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
-[PERFORMANCE.md](PERFORMANCE.md).
-Live smoke tests **passed** on 28 Dec 2026 with real keys: Gemini (`gemini-3.5-flash-lite`) and
-OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error; the same
-checks passed on the deployed site. The integrity hardening was verified locally in Chromium under
-the production security headers.
+Live Gemini (8.0 s) and OpenAI (17.6 s) analyses also passed on the upgraded pipeline, with
+every client quote verified.
+
+Production (29 Dec 2026):
+
+- the deployed site passed `scripts/smoke_check.py` (20/20: security headers, CSP, CORS, no keys
+  in the bundle, provenance, forged fact refused), and all four GitHub Actions jobs passed;
+- `/health/ready` reports the signing secret configured, collaboration enabled and both
+  providers set up;
+- client sharing was tested end to end on the live API: share, review link, client answer,
+  owner view and activity log, revoke, delete.
+
+Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
+[PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Known limitations
 
@@ -103,5 +111,7 @@ the production security headers.
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
 - In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render.
 - Only the `web-v1` checklist profile (websites and small web apps) is supported.
-- Collaboration needs `DATABASE_URL`; capability links carry no client identity proof.
+- Collaboration needs `DATABASE_URL`; capability links carry no client identity proof. The
+  deployed demo uses Render's free PostgreSQL, which expires; sharing then switches off until a
+  new database is set.
 - No screen-reader audit by a user yet; accessibility checks are automated in a real browser.

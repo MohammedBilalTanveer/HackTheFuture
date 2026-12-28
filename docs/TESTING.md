@@ -84,6 +84,8 @@ Production after the upgrade deploy (29 Dec 2026):
 | Live Gemini analysis in the redesigned UI on the deployed site | **Passed** |
 | Decision Ripple 3D view under the production CSP | **Passed**: canvas renders, no console errors |
 | GitHub Actions on `main` (backend, frontend, e2e, audit) | **All four jobs passed** |
+| `/health/ready` after adding the signing secret, `APP_ENV` and `DATABASE_URL` | **Passed**: `signing` configured, `collaboration` true, 2 providers |
+| Live client sharing on the deployed API (sample provider, no AI calls) | **Passed**: share, review link, client answer, owner view and activity log, client blocked from owner endpoints, revoke, delete |
 
 Earlier manual checks (28 Dec 2026, before the upgrade; local servers, not CI):
 

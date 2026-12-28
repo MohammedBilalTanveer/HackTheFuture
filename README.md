@@ -148,8 +148,10 @@ CORS, provenance and forged-fact refusal using only the free sample.
   restart). Rules and word lists are English only.
 - Only the `web-v1` checklist profile (websites and small web apps) is supported. The
   profile framework exists, but no other project type is claimed.
-- Collaboration needs `DATABASE_URL`. Capability links have no client identity proof: anyone
-  holding a link can use it until it expires or is revoked.
+- Collaboration needs `DATABASE_URL`. It is enabled on the deployed demo (Render's free
+  PostgreSQL, which expires; sharing then switches off until a new database is set).
+  Capability links have no client identity proof: anyone holding a link can use it until it
+  expires or is revoked.
 - Accessibility is tested automatically in a real browser. A screen-reader audit by a user
   has not been done (see docs/ACCESSIBILITY.md).
 - Free-tier hosting: the API sleeps when idle, so the first request can be slow.

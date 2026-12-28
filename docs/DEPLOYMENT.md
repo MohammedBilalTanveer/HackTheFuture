@@ -10,11 +10,18 @@ Production checks after the deploy:
 - live Gemini analysis in the redesigned UI: passed;
 - Decision Ripple 3D view renders under the production CSP, with no console errors.
 
-`/health/ready` reports `"signing":"ephemeral"` and `"collaboration":false`. The Render
-service was created by hand, so the Blueprint values were never applied. **To finish:**
+- production settings completed on 29 Dec 2026: `WORKSPACE_SIGNING_SECRET`, `APP_ENV=production`
+  and a Render PostgreSQL `DATABASE_URL` were added in Render → Environment (the service was
+  created by hand, so the Blueprint values had not been applied);
+- `/health/ready` now reports
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- live client sharing on the deployed API: share → create review link → client opens it and
+  answers → owner sees the answer and the activity log → revoke (link stops working) → delete
+  (workspace gone). The test workspace was deleted afterwards.
 
-1. Add `WORKSPACE_SIGNING_SECRET` (and `APP_ENV=production`) in Render → Environment.
-2. To enable client sharing, add a PostgreSQL `DATABASE_URL` (step 5 below).
+Render's free PostgreSQL expires after a fixed period. When it does, `/health/ready` shows
+`"collaboration":false` and sharing is switched off (the rest of the app keeps working) until a
+new `DATABASE_URL` is set.
 
 ## 1. Backend on Render
 
