@@ -43,7 +43,8 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]
+        origins = (o.strip().rstrip("/") for o in self.cors_origins.split(","))
+        return [o for o in origins if o and o != "*"]
 
     def key_for(self, provider: ProviderName) -> str | None:
         secret = self.gemini_api_key if provider == "gemini" else self.openai_api_key
