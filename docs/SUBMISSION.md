@@ -45,12 +45,10 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 
 1. **Two selectable providers** (Gemini and OpenAI) instead of Gemini only; the user chooses one
    per analysis and there is no automatic cross-provider fail-over.
-2. **Sole implementation:** Mohammed Bilal Tanveer built Round 2 alone instead of splitting
-   coding across two members.
-3. **Database-free Round 2:** PostgreSQL saved versions remain a Round 3 item; the draft lives in
+2. **Database-free Round 2:** PostgreSQL saved versions remain a Round 3 item; the draft lives in
    the browser tab (sessionStorage).
-4. **Workspace-first UI:** the app opens straight into the analysis tool — no dashboard or login.
-5. **Labelled sample walkthrough** added so the app is usable even when no provider key is set.
+3. **Workspace-first UI:** the app opens straight into the analysis tool — no dashboard or login.
+4. **Labelled sample walkthrough** added so the app is usable even when no provider key is set.
 
 ## Three Round 3 improvements
 
@@ -71,11 +69,6 @@ checks passed on the deployed site.
 ## Known limitations
 
 - LLM output varies between runs; the rules keep statuses tied to verified quotes, but which
-  statements a model proposes can differ.- English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
+  statements a model proposes can differ.
+- English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
 - In-memory rate limiting (single instance); free-tier cold starts on Render.
-
-## Contribution statement
-
-Mohammed Bilal Tanveer is the sole implementer of the Round 2 build (code, tests, design
-implementation, documentation and deployment preparation). A Beebijan remains a member of Team
-Gryffindors; no Round 2 implementation work is attributed to them.

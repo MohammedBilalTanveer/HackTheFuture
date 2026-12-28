@@ -5,8 +5,7 @@ the client actually said from what still needs their answer: Confirmed / Unclear
 findings with source phrases, vague-word flags, a confirmed-only draft brief, a deliverables
 checklist, up to six prioritised client questions, and a consent-gated client-reply comparison.
 
-**Team:** Gryffindors · **Round:** HackTheFuture Round 2 — The Build ·
-**Round 2 implementation:** Mohammed Bilal Tanveer (sole developer)
+**Team:** Gryffindors · **Round:** HackTheFuture Round 2 — The Build
 
 - **Live app: https://hack-the-future-alpha.vercel.app** (no login; API on Render's free tier may take ~30–60 s to wake)
 - API health: https://hackthefuture-ds6l.onrender.com/health/ready
