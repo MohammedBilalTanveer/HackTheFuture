@@ -3,6 +3,8 @@ import { expect, type Page } from "@playwright/test";
 
 /** WCAG 2.0/2.1/2.2 A and AA rules, colour contrast included (a real browser computes it). */
 export async function expectNoSeriousViolations(page: Page, context: string) {
+  // Measure settled colours, not a frame in the middle of a hover/active colour transition.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
