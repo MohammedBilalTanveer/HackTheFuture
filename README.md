@@ -10,6 +10,9 @@ checklist, up to six prioritised client questions, and a consent-gated client-re
 
 - Live app: _not deployed yet — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)_
 - Repository: https://github.com/MohammedBilalTanveer/HackTheFuture (branch `main`)
+- Round 2 report (PDF): [docs/BriefReady_Round2_Report.pdf](docs/BriefReady_Round2_Report.pdf)
+
+![BriefReady workspace: original request with highlighted evidence beside the draft brief](docs/images/workspace.jpg)
 
 ## What it does
 
@@ -101,7 +104,7 @@ Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs
 | [docs/SECURITY.md](docs/SECURITY.md) | Secrets, privacy, abuse and cost controls |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage map, results |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Render + Vercel steps and smoke tests |
-| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Round 2 submission pack |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Round 2 submission pack (source of the PDF report) |
 
 ## Known limitations
 
