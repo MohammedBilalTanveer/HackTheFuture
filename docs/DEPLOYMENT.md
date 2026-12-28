@@ -23,7 +23,18 @@ Render if the service was not created from the Blueprint, redeploy both, and rep
      (add preview URLs only if you need them; never `*`).
 3. Confirm `TRUSTED_PROXY_HOPS=1` so rate limits use the real client IP, and
    `LIVE_REQUESTS_PER_DAY` (default 300) as the deployment-wide cap on live AI requests.
-4. Open `https://<service>.onrender.com/health/ready` → `{"status":"ok","providers_configured":N}`.
+4. `APP_ENV=production` (set by the Blueprint). With it, the API **refuses to start** without
+   `WORKSPACE_SIGNING_SECRET`, so a missing key is caught at deploy time.
+5. **Client collaboration (optional).** Create a PostgreSQL database (Render → New →
+   PostgreSQL, or any managed Postgres) and set `DATABASE_URL` to its connection string
+   (`postgres://…` is accepted). Migrations (`alembic`, revision `0001_collaboration`) run
+   automatically at startup and are idempotent; no manual step. Optional:
+   `WORKSPACE_RETENTION_DAYS` (30), `INVITE_MAX_DAYS` (30), `COLLAB_RATE_PER_MINUTE` (60).
+   Without `DATABASE_URL`, everything else works and the Client review page explains that
+   sharing is not enabled. Render's free PostgreSQL expires after a fixed period; use a paid
+   or external database for anything longer than a demo.
+6. Open `https://<service>.onrender.com/health/ready` →
+   `{"status":"ok","providers_configured":N,"signing":"configured","collaboration":true|false}`.
 
 Free instances sleep when idle; the first request can take ~30–60 s. Open the health URL a few
 minutes before a demo. The frontend shows "server may be waking up — retry" on network errors.
@@ -57,14 +68,18 @@ Then by hand:
 2. Provider selector lists only configured providers.
 3. Analyse the sample request with each configured provider; findings show verified quotes.
 4. Browser DevTools → Network: no API key in any request, response or JS asset.
-5. `GET /health/live` and `/health/ready` work.
+5. `GET /health/live` and `/health/ready` work; `signing` is `configured`.
 6. Over-limit input (3,001 chars) is blocked; rapid repeated analyses eventually return 429.
 7. Copy Brief / Checklist / Questions work over HTTPS.
 8. Compare the sample reply; accept one change; apply; undo. DevTools console: no CSP errors.
 9. Check a 375 px mobile width and keyboard-only navigation (Tab, arrow keys in tabs).
-10. Record the URLs in `README.md` and `docs/SUBMISSION.md`.
+10. Open Decision Ripple (2D, Table, 3D) and Version history; if `DATABASE_URL` is set, share,
+    create an invite, open it in another browser, answer, then revoke it.
+11. Record the URLs in `README.md` and `docs/SUBMISSION.md`.
 
 ## Rollback
 
 Render and Vercel both keep previous deploys: use **Rollback / Promote previous deployment**.
-No database means no migrations to undo.
+The only migration (`0001_collaboration`) creates new tables and never alters existing data,
+so rolling the API back simply leaves those tables unused. To remove all collaboration data,
+delete the database (or drop its five tables and `alembic_version`).

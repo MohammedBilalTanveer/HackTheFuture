@@ -1,45 +1,63 @@
 # BriefReady
 
-**Evidence-linked project brief review.** Paste one client request and BriefReady separates what
-the client actually said from what still needs their answer: Confirmed / Unclear / Missing
-findings with source phrases, vague-word flags, a confirmed-only draft brief, a deliverables
-checklist, up to six prioritised client questions, and a consent-gated client-reply comparison.
+**Evidence-backed project decision intelligence and client collaboration.** Paste one vague
+client request. BriefReady shows what the client actually agreed, what is unclear or missing,
+how each open decision ripples into delivery, and which question to ask first. Your client
+can then answer and approve changes through a secure review link. Nothing becomes a confirmed
+requirement without a verified quote and your consent.
 
 **Team:** Gryffindors · **Round:** HackTheFuture Round 2 — The Build
 
-- **Live app: https://hack-the-future-alpha.vercel.app** (no login; API on Render's free tier may take ~30–60 s to wake)
+- **Live app: https://hack-the-future-alpha.vercel.app** (no login; the API on Render's free tier may take ~30–60 s to wake)
 - API health: https://hackthefuture-ds6l.onrender.com/health/ready
 - Repository: https://github.com/MohammedBilalTanveer/HackTheFuture (branch `main`)
 - Round 2 report (PDF): [docs/BriefReady_Round2_Report.pdf](docs/BriefReady_Round2_Report.pdf)
 
-![BriefReady workspace: original request with highlighted evidence beside the draft brief](docs/images/workspace.jpg)
+![BriefReady workspace: readiness summary, the unchanged request with highlighted evidence, and filterable findings](docs/images/workspace.jpg)
 
 ## What it does
 
-1. **Paste** one request (max 3,000 characters). The original wording is kept unchanged.
-2. **Analyse** with the AI provider you choose — Gemini or OpenAI. The model returns candidate
-   statements and exact quotes only; deterministic Python rules decide every status.
-3. **Review** findings beside the original text. Selecting a finding highlights its verified
-   phrase. Accept, edit or reject findings; assign or dismiss text no finding covers.
-4. **Readiness** (brief completeness) and ready-to-estimate blockers recalculate after every action.
-5. **Copy** the confirmed-only brief, the checklist and the questions — separately.
-6. **Compare a client reply**: proposed changes (added, modified, exclusion, removal, omitted,
-   conflict, ambiguous) are applied only when you accept them. Omission is never removal.
+1. **Analyse** one request (up to 3,000 characters) with Gemini or OpenAI, whichever you
+   choose. The model only proposes statements and exact quotes; deterministic rules decide
+   Confirmed / Unclear / Missing / Exclusion / Needs review.
+2. **Review** findings beside the unchanged original. Every quote is highlighted, and each
+   finding can be accepted, edited or rejected. Readiness (a completeness measure, not AI
+   confidence) recalculates instantly with no AI call.
+3. **Decision Ripple:** a curated dependency map shows which open decisions block the
+   estimate, milestones, testing or launch, and why. It comes as a 2D map, a table, and an
+   optional 3D view.
+4. **Ask the right questions:** up to six client questions ranked by impact, each with the
+   reasons it ranks where it does. Rule-based risk signals flag unconfirmed deadlines,
+   missing acceptance criteria and unclear responsibilities.
+5. **Compare a client reply:** each proposed change is applied only if you accept it, and the
+   whole set can be undone. Omission is never treated as removal.
+6. **Collaborate:** share a read-only review link that expires and can be revoked. The client
+   answers questions, approves or questions requirements, and adds details. Their words come
+   back to you through the same consent-gated Compare step.
+7. **Version history:** every analysis and accepted change is snapshotted. You can compare
+   any two versions (decisions resolved, blockers cleared, scope added or removed) and
+   restore safely.
 
-No accounts, no database, no server-side storage. The draft lives in your browser tab only.
+![Decision Ripple 3D view: the open launch deadline blocks the milestone plan, test planning and launch readiness](docs/images/ripple-3d.jpg)
+
+Full feature status: [docs/FEATURES.md](docs/FEATURES.md).
+
+**Try it in 2 minutes:** Use sample request → Run sample walkthrough → Accept all verified →
+open **Decision Ripple** → back to **Compare reply** → Use sample reply → Compare → accept one
+change → Apply → see the Ripple update → Undo.
 
 ## Architecture
 
 ```text
-React + TypeScript + Vite + Tailwind  (frontend/, Vercel)
-        │  HTTPS — provider name + text only, never keys
+React 19 + TypeScript + Vite + Tailwind 4 (frontend/, Vercel)   three.js only in a lazy chunk
+        │  HTTPS: provider name + text; Bearer capability tokens for sharing; never API keys
         ▼
-FastAPI + Pydantic  (backend/, Render)
-        ├── Gemini adapter (google-genai)  ── GEMINI_API_KEY
-        ├── OpenAI adapter (openai, Responses API) ── OPENAI_API_KEY
-        ├── evidence ledger · classification · coverage
-        ├── readiness · questions · brief/checklist
-        └── consent-gated scope delta
+FastAPI + Pydantic 2 (backend/, Render)
+        ├── Gemini / OpenAI adapters (one provider per request, no fail-over)
+        ├── evidence ledger · HMAC provenance · classification · coverage
+        ├── readiness · Decision Ripple · impact-ranked questions · risk signals
+        ├── consent-gated Scope Delta · version diff
+        └── collaboration (optional): SQLAlchemy + Alembic → PostgreSQL (SQLite locally)
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · rules: [docs/RULES.md](docs/RULES.md) ·
@@ -56,6 +74,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 cp .env.example .env          # Windows: copy .env.example .env — then add your key(s)
 uvicorn app.main:app --reload # http://localhost:8000  (docs at /docs)
+# optional client sharing: set DATABASE_URL=sqlite:///./briefready.db in .env (migrations run on start)
 
 # Frontend (from frontend/, second terminal)
 npm ci
@@ -81,6 +100,10 @@ candidates for the built-in sample text and is clearly marked as not an AI resul
 | `LIVE_REQUESTS_PER_DAY` | `300` | Deployment-wide cap on live AI requests per rolling 24 h |
 | `WORKSPACE_SIGNING_SECRET` | — | HMAC key (32+ chars) that signs evidence provenance; set in production |
 | `TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front (Render: 1) |
+| `APP_ENV` | `development` | `production` refuses to start without `WORKSPACE_SIGNING_SECRET` |
+| `DATABASE_URL` | — | Enables client collaboration (PostgreSQL in production, SQLite locally) |
+| `WORKSPACE_RETENTION_DAYS` / `INVITE_MAX_DAYS` | `30` / `30` | Shared-workspace retention; longest invitation |
+| `COLLAB_RATE_PER_MINUTE` / `_PER_DAY` | `60` / `2000` | Per-IP limits on collaboration endpoints |
 
 The only frontend variable is `VITE_API_BASE_URL`. **Never** put API keys in frontend variables.
 Model IDs are defaults from the build kit — verify access on your account before deploying.
@@ -92,9 +115,12 @@ Model IDs are defaults from the build kit — verify access on your account befo
 ruff check . && ruff format --check . && mypy app && pytest
 # frontend/
 npm ci && npm run lint && npm run typecheck && npm test && npm run build
+npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs/TESTING.md).
+**Current results:** 179 backend, 32 frontend and 13 browser tests pass. axe finds no
+serious or critical issues, and both audits are clean. Tests never need real API keys.
+See [docs/TESTING.md](docs/TESTING.md).
 After a deploy, `python scripts/smoke_check.py --frontend <url> --api <url>` checks headers,
 CORS, provenance and forged-fact refusal using only the free sample.
 
@@ -105,17 +131,25 @@ CORS, provenance and forged-fact refusal using only the free sample.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, folders, data flow, decisions |
 | [docs/RULES.md](docs/RULES.md) | Evidence, classification, readiness, questions, scope delta |
 | [docs/API.md](docs/API.md) | Endpoints, payloads, error codes |
-| [docs/SECURITY.md](docs/SECURITY.md) | Secrets, privacy, abuse and cost controls |
+| [docs/FEATURES.md](docs/FEATURES.md) | Every feature, its status and where it is tested |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model: secrets, integrity, collaboration, abuse, cost |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage map, results |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA criteria tested and not yet verified |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured bundle sizes and latencies |
+| [docs/implementation/](docs/implementation/) | Decision Ripple, collaboration, version history, design system, audit |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Render + Vercel steps and smoke tests |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Round 2 submission pack (source of the PDF report) |
 
 ## Known limitations
 
-- Live Gemini and OpenAI calls verified locally and in production (28 Dec 2026); tests use mocks.
-  Model output varies run to run; statuses always rest on verified quotes.
-- Rate limits and the daily budget are in-memory (single instance; reset on restart).
-  English-only rules and word lists.
-- The 12-item checklist is tuned to website and small software project requests; other
-  project types have not been tested.
+- Live Gemini and OpenAI analysis was verified on 29 Dec 2026 with the upgraded pipeline.
+  Model output varies from run to run, but statuses always rest on verified quotes.
+- Rate limits and the daily budget are held in memory (single instance; they reset on
+  restart). Rules and word lists are English only.
+- Only the `web-v1` checklist profile (websites and small web apps) is supported. The
+  profile framework exists, but no other project type is claimed.
+- Collaboration needs `DATABASE_URL`. Capability links have no client identity proof: anyone
+  holding a link can use it until it expires or is revoked.
+- Accessibility is tested automatically in a real browser. A screen-reader audit by a user
+  has not been done (see docs/ACCESSIBILITY.md).
 - Free-tier hosting: the API sleeps when idle, so the first request can be slow.

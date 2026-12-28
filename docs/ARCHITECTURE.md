@@ -3,19 +3,23 @@
 ## Runtime
 
 ```text
-Browser (React state + sessionStorage for this tab only)
-  │  GET /api/v1/providers · POST /api/v1/analyse · /recalculate · /compare · /compare/apply
+Browser (React state + sessionStorage for this tab; routes /, /ripple, /history, /share, /review)
+  │  analyse · recalculate · compare · compare/apply · versions/diff · profiles
+  │  workspaces/* (owner Bearer token) · review/* (invite Bearer token)
   ▼
 FastAPI
   middleware: request ID · body-size cap · security headers · CORS allowlist
-  deps: per-IP rate limit + daily live budget (AI endpoints) · provider registry (one provider per call)
-  ├── providers/   SDK calls only → shared CandidateExtraction schema
-  └── services/    deterministic rules (no SDK imports)
+  deps: per-IP rate limit + daily live budget (AI) · collaboration limit · provider registry
+  ├── providers/     SDK calls only → shared CandidateExtraction schema
+  ├── services/      deterministic rules (no SDK imports): evidence → readiness → ripple → questions → risks
+  ├── repositories/  workspace-scoped SQL (collaboration only)
+  └── db/            SQLAlchemy models + Alembic migrations (enabled only when DATABASE_URL is set)
 ```
 
-No database and no server-side copy of request text. The browser holds the `WorkspaceState`
-(original text, replies, findings, review decisions, N/A reasons, answered questions) and sends
-it back for every recalculation. The server re-verifies everything it receives.
+The core workflow is stateless. The browser holds the `WorkspaceState` (original text,
+replies, findings, review decisions, N/A reasons, answered questions, profile id) and sends it
+back for every recalculation, and the server re-verifies everything it receives. Persistence
+is used only for client collaboration, and only after the owner chooses to share.
 
 ## Analysis pipeline (`services/pipeline.py`)
 
@@ -26,8 +30,10 @@ it back for every recalculation. The server re-verifies everything it receives.
    Each finding is sealed with an HMAC provenance token (`provenance.seal`).
 4. `ledger.rule_findings` — deterministic Unclear findings for vague style/timing words.
 5. `derive()` — shared by analyse, recalculate and compare/apply:
-   `integrity.verify` (token + exact span, else Needs review) → `mark_conflicts` → `missing_findings` → readiness → questions →
-   checklist → brief → coverage (`Not yet classified`) → vague flags.
+   `integrity.verify` (token + exact span, else Needs review) → `mark_conflicts` →
+   `missing_findings` → readiness → **ripple** (curated dependency map, impact scores) →
+   **impact-ranked questions** → **risk signals** → checklist → brief → coverage
+   (`Not yet classified`) → vague flags.
 
 ## Backend layout (`backend/app/`)
 
@@ -38,11 +44,13 @@ it back for every recalculation. The server re-verifies everything it receives.
 | `core/errors.py` | `AppError`, safe JSON error envelope, status mapping |
 | `core/middleware.py`, `core/rate_limit.py` | Request ID, body cap, headers; per-IP limiter, daily budget |
 | `domain/checklist.py` | Fixed, versioned checklist (`web-v1`), priorities |
+| `domain/profiles.py`, `domain/ripple_web_v1.py` | Profile registry (only `web-v1` supported); curated activities and dependency edges |
 | `domain/lexicon.py`, `domain/aliases.py` | Vague terms, negation/condition/removal cues; word aliases |
 | `schemas/` | Candidate (model output), Finding/WorkspaceState, outputs, HTTP contracts |
 | `providers/` | `gemini_adapter`, `openai_adapter`, `sample`, `registry`, shared `prompt` |
-| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity`, `coverage`, `readiness`, `questions`, `brief`, `scope_delta`, `scope_apply`, `extract`, `pipeline` |
-| `api/routes/` | `health`, `analysis` (providers/analyse/recalculate), `compare` |
+| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity`, `coverage`, `readiness`, `ripple`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, client view), `extract`, `pipeline` |
+| `db/`, `repositories/collab.py` | Models, session, migrations; every query scoped by workspace |
+| `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `workspaces` (owner), `review` (invited client) |
 
 ## Frontend layout (`frontend/src/`)
 
@@ -50,11 +58,15 @@ it back for every recalculation. The server re-verifies everything it receives.
 |---|---|
 | `lib/api.ts` | The only API client (timeouts, cancel, typed errors) |
 | `lib/format.ts`, `lib/clipboard.ts`, `lib/session.ts` | Copy text, clipboard fallback, tab storage |
-| `features/useWorkspace.ts` | Input, analysis, recalculation, undo, reset |
+| `lib/router.ts` | Tiny history-API router (`useRoute`, `navigate`, fragment reading) |
+| `features/useWorkspace.ts` | Input, analysis, recalculation, undo, restore, reset |
 | `features/reviewActions.ts` | Pure state transitions for review actions |
 | `features/useCompare.ts`, `useProviders.ts` | Scope Delta flow; provider status |
-| `components/` | `layout`, `request`, `findings`, `readiness`, `output`, `compare`, `common` |
-| `types/api.ts` | Typed mirror of backend contracts |
+| `features/useHistory.ts`, `useShare.ts` | Tab version history; owner collaboration state |
+| `design-system/` | Icon, ProgressRing/Meter, Dialog, EmptyState, Stat, Toast, PageHeader |
+| `pages/` | `StartPage`, `RipplePage`, `HistoryPage`, `SharePage`, `ReviewPage` (all but Start lazy-loaded) |
+| `components/` | `layout`, `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D), `history`, `share`, `common` |
+| `types/api.ts`, `intel.ts`, `collab.ts` | Typed mirror of backend contracts |
 
 ## Key decisions
 
@@ -69,6 +81,12 @@ it back for every recalculation. The server re-verifies everything it receives.
   create Confirmed findings. Review state stays unsigned so the user can change it freely.
 - **Scope Delta apply recomputes.** The server re-derives proposals from verified reply
   findings and applies its own copy; the browser's proposal list is only a selection.
+- **Dependencies are curated, not generated.** The Ripple, question ranking and risk signals
+  come from a reviewed map and fixed weights, so the same state always gives the same answer.
+- **Collaboration = capability links + small persistence.** Accounts and email would add
+  personal data and cost; hashed, expiring, revocable tokens with an audit log are the
+  smallest design that is still safe. See implementation/CLIENT_COLLABORATION.md.
 - **Sample texts served by the API** (`/providers`) so the frontend and fixtures never drift.
-- File-size guideline: ~100–150 lines. Exceptions: `domain/lexicon.py` and `types/api.ts` are
-  data/type listings that would lose cohesion if split.
+- File-size guideline: ~100–200 lines. Exceptions: `domain/lexicon.py`,
+  `domain/ripple_web_v1.py` and `types/api.ts` are data/type listings that would lose cohesion
+  if split.

@@ -19,6 +19,32 @@ Every response carries an `X-Request-ID` header. Request text is never echoed in
 | POST | `/api/v1/recalculate` | Rebuild all outputs from the current state — no AI call |
 | POST | `/api/v1/compare` | Propose changes from a client reply — nothing applied (rate-limited) |
 | POST | `/api/v1/compare/apply` | Apply only accepted proposals, then recalculate |
+| GET | `/api/v1/profiles` | Supported checklist profiles (only `web-v1`) |
+| POST | `/api/v1/versions/diff` | `{before, after}` states → re-derived diff (no AI call) |
+
+Every `AnalysisResponse` also carries `ripple` (decisions, activities, edges, summary), `risks`
+(rule-based signals) and `profile`. Each question carries `impact_score` and `reasons`.
+
+## Collaboration (only when `DATABASE_URL` is set; otherwise 503 `collaboration_unavailable`)
+
+Owner endpoints need `Authorization: Bearer bro_…`, client endpoints `Bearer bri_…`. All are
+rate-limited per IP. Owner failures are always 404; client failures are 401 (invalid) or 410
+(revoked/expired).
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/api/v1/workspaces` | anyone | Share a state → `{workspace_id, owner_token, version, expires_at}` (token shown once) |
+| GET | `/api/v1/workspaces/{id}` | owner | Current result, versions, invitations, responses, audit |
+| POST | `/api/v1/workspaces/{id}/versions` | owner | Save a new version |
+| GET | `/api/v1/workspaces/{id}/versions/{n}` | owner | One version, re-derived |
+| POST | `/api/v1/workspaces/{id}/versions/{n}/restore` | owner | Copy version n forward as a new version |
+| GET | `/api/v1/workspaces/{id}/diff?base=&target=` | owner | Diff two stored versions |
+| POST | `/api/v1/workspaces/{id}/invitations` | owner | `{label, expires_in_days}` → `{token, invitation}` (token shown once) |
+| POST | `/api/v1/workspaces/{id}/invitations/{inv}/revoke` | owner | Revoke immediately |
+| POST | `/api/v1/workspaces/{id}/responses/{r}/resolve` | owner | `accepted` / `rejected` / `needs_discussion` (records intent only) |
+| POST | `/api/v1/workspaces/{id}/delete` | owner | Delete workspace and everything under it |
+| GET | `/api/v1/review` | client | Least-privilege client view of the newest version |
+| POST | `/api/v1/review/responses` | client | `{kind: answer\|comment\|scope_decision\|additional, target_id, decision, body}`; `decision` (`accept` / `request_change` / `needs_discussion`) only for `scope_decision`, and anything but `accept` needs a body |
 
 ## `POST /api/v1/analyse`
 

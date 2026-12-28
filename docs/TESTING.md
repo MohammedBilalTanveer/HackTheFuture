@@ -8,53 +8,75 @@ are replaced with fakes, and the frontend talks to a mocked `fetch`.
 ```bash
 cd backend  && ruff check . && ruff format --check . && mypy app && pytest
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
+cd frontend && npm run test:e2e      # Playwright: starts the real API (sample provider, SQLite) + a production build
 ```
 
-## Backend — 149 tests (`backend/tests/`)
+CI jobs: `backend` (also re-runs the collaboration tests on **PostgreSQL 17**), `frontend`,
+`e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
+
+## Backend — 179 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
 | `unit/test_evidence.py` | 9 | Exact offsets, Unicode/whitespace normalisation, repeated-phrase occurrence choice, quote not found, unsupported quote, alias/stem support, dates/weekdays must match exactly, tampered offsets |
-| `unit/test_integrity.py` | 34 | Forged finding with `evidence_verified` but no span; quote without offsets, offsets without quote, one offset, reversed/out-of-range/mismatched offsets; unknown document; quote moved to another document; token bound to document text; remapped field/item; changed reason; missing/forged/old-version/replayed tokens; Unclear → Confirmed; fake conflict restore; user → client; user-origin "confirmed"; user span re-verified; duplicate ids; supported/unsupported edits; text changed without the edit flag; reject/restore; state round trip; another deployment's key; signing-secret validation |
-| `unit/test_classify.py` | 14 | No payment gateway → Exclusion; coordinated negation; maybe / if budget allows; "Could you…?"; "no later than"; payment on pickup vs no online payment; card payment conflict; modern website; conflicting deadlines; conflict clearing; vague-term field relevance; wrong field/item |
-| `unit/test_readiness.py` | 10 | Fixed counts, 0/50/100 scores, unreviewed = Partial, accepted Unclear stays open, user-origin Partial + blocker, N/A only where allowed, exclusion settles, design never blocks, rejection reopens |
-| `unit/test_questions_brief.py` | 8 | Max six, priority order, combined pairs, Missing before Unclear, quote insertion, answered closes and next moves up, confirmed-only brief, "To be confirmed", task/constraint/pending separation |
-| `unit/test_coverage.py` | 6 | Not yet classified spans, greetings ignored, dismiss, rule-based vague findings |
-| `unit/test_scope_delta.py` | 24 | Examples A–D, omitted kept (zero false removals), removal needs acceptance, conflict shows both quotes, modified supersedes only after acceptance, unverified reply quotes; at apply: label/targets/item/alternatives/actionable tampering, removal redirected to another requirement, token from another reply, new finding changed after compare, unknown/duplicate accepted ids, choice outside alternatives, only the intended target changes, reply must be new, applied findings survive recalculation |
-| `unit/test_rate_limit.py` | 2 | Per-minute/per-day windows per address; deployment-wide daily budget fails closed and recovers |
-| `unit/test_providers.py` | 20 | Gemini/OpenAI parse, empty/blocked/refusal/incomplete/malformed output, 429, 5xx, timeout, connection errors, registry not configured, default resolution, retry once / never on 429 |
-| `integration/test_api.py` | 22 | Health, providers without secrets, full response contract, byte-exact original text, 400/413/422 validation, provider-not-configured, safe 503 without fail-over, body limit, rate limit, daily budget across addresses, CORS allowlist, all API security headers, sample restrictions, recalculation, tampered evidence, forged fact and status tampering refused, opaque tokens with no secret leakage, tampered/duplicate apply refused, compare/apply, 404 envelope |
+| `unit/test_integrity.py` | 34 | Forged/partial/mismatched evidence, unknown document, token bound to document text, remapped item, changed reason, missing/forged/replayed tokens, Unclear → Confirmed, user → client, duplicate ids, supported/unsupported edits, another deployment's key, signing-secret validation |
+| `unit/test_classify.py` | 14 | Exclusions, negation, conditional wording, questions, deadlines, payment conflicts, vague terms, wrong field/item |
+| `unit/test_readiness.py` | 10 | Counts, scores, unreviewed = Partial, user-origin Partial + blocker, N/A rules, exclusions, rejection reopens |
+| `unit/test_questions_brief.py` | 8 | Max six, combined pairs, quote insertion, answered closes, confirmed-only brief, "To be confirmed" |
+| `unit/test_coverage.py` | 6 | Not yet classified spans, dismiss, rule-based vague findings |
+| `unit/test_scope_delta.py` | 24 | Omission ≠ removal, removal needs acceptance, conflicts, and every apply-time tampering case |
+| `unit/test_ripple.py` | 9 | Curated map validity (bipartite, every item mapped, explained edges); missing deadline blocks milestones and launch; resolving clears downstream effects; awaiting review vs needs client input; conflicts raise impact; impact-ranked questions with reasons; rule-based risk signals; **Hypothesis property test** over random finding mixes |
+| `unit/test_rate_limit.py` | 2 | Per-address windows; deployment-wide budget fails closed |
+| `unit/test_providers.py` | 20 | Gemini/OpenAI parsing and every failure mode; retry once, never on 429 |
+| `integration/test_api.py` | 22 | Contracts, validation, limits, CORS, headers, sample restrictions, forged facts, tampered apply |
+| `integration/test_intel_api.py` | 8 | Ripple/risks/profile in every response; Ripple updates after accepting; only `web-v1` listed; unsupported profile → 422; version diff (resolved decisions, scope) and re-verification of both sides; health reports signing and collaboration; production refuses to start without a signing secret |
+| `integration/test_collaboration.py` | 13 | Disabled without a database; tokens stored only as hashes; owner token must match the workspace (no cross-project access); client view is least-privilege; responses validated and scoped; revocation and expiry (401/410); invitations never outlive the workspace; versions/restore/diff never rewrite history; stored versions re-verified; owner resolution and cascade delete; expired workspaces hidden and purged; collaboration rate limit; CORS allows `Authorization` |
 
-The four API exploit tests (forged fact, status tampering, provenance, tampered apply) were run
-against the previous `main` (`00c72e0`) and failed there, confirming they cover real gaps.
+`test_collaboration.py` runs on SQLite by default, and on PostgreSQL when `TEST_DATABASE_URL`
+is set (CI does both). Alembic migrations run in every case.
 
-## Frontend — 19 tests (`frontend/src/test/`)
+## Frontend — 32 unit/integration tests (`frontend/src/test/`)
 
 | File | Covers |
 |---|---|
-| `App.test.tsx` | Opens on the workspace, live counter, over-limit validation, provider error keeps input + Retry, grouped findings + sample label, quote selection highlights the exact phrase, accept-all → recalculate → brief, reject sends state, copy questions with feedback, keyboard tab navigation, compare → accept one → apply sends only that ID + Undo |
-| `units.test.ts` | Pure review actions, user-origin labelling, N/A/answered toggles, checklist/questions copy text |
-| `a11y.test.tsx` | axe-core: no serious/critical violations on input and results screens (contrast reviewed manually; jsdom cannot compute it) |
+| `App.test.tsx` | Start screen, counter, validation, provider error, findings, quote highlighting, accept-all → brief, reject, copy, keyboard tabs, compare → apply one → undo |
+| `features.test.tsx` | Ripple: highest-impact decision explained, keyboard list selection, filters, table equivalence, WebGL fallback, recalculation without an AI call; question reasons and readiness explanation; history save/compare (server diff) and confirmed restore; sharing unavailable state, workspace creation with Bearer owner token, one-time invite link, "Bring into Compare"; client review reads the key from the fragment and removes it, sends answers with the invite token, requires a comment for change requests, explains withdrawn links |
+| `units.test.ts` | Pure review actions, user-origin labelling, copy text |
+| `a11y.test.tsx` | axe-core in jsdom (contrast is checked in the browser suite) |
 
-Fixtures in `src/test/fixtures/` were generated from the real backend pipeline on the sample.
+Fixtures in `src/test/fixtures/` come from the real backend (`scripts/make_fixtures.py`).
+
+## Browser end-to-end — 13 tests (`frontend/e2e/`, Playwright)
+
+Real FastAPI backend (sample provider, empty API keys, throwaway SQLite) + production build.
+
+| Spec | Covers |
+|---|---|
+| `journey.spec.ts` | Sample → evidence highlight → accept → readiness → brief → checklist → questions → Ripple → compare → accept **one** change → Ripple recalculated (fewer open decisions, before/after card) → undo restores the exact previous state; version compare through the server |
+| `collaboration.spec.ts` | Owner shares → one-time invite link → client in a **separate browser context** opens it (fragment removed), answers; invite token refused on owner endpoints; owner sees the answer and brings it into Compare; revocation → client sees "withdrawn"; forged link refused |
+| `a11y-responsive.spec.ts` | No horizontal overflow on every view at 320, 375, 768, 1024, 1280 and 1440 px, with page titles; axe on mobile views; keyboard-only flow (skip link, arrow-key tabs, dialog Escape and focus return, visible focus); 3D view under reduced motion, with list selection and the 2D map |
+
+Every journey runs axe (WCAG 2.0–2.2 A/AA, contrast included) and fails on any serious or
+critical violation. See ACCESSIBILITY.md.
 
 ## Results
 
-Automated checks, re-run 28 Dec 2026 after the integrity hardening (local, Linux,
-Python 3.13.18, Node 22.24.0; CI uses Python 3.12 and Node 22):
+Automated checks re-run on 29 Dec 2026 after the upgrade (local Windows 11, Python 3.12,
+Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and PostgreSQL 17.
 
 | Check | Result |
 |---|---|
-| Ruff lint + format | Passed |
-| mypy (`app/`) | Passed (45 source files) |
-| pytest | **149 passed** |
-| ESLint, `tsc --noEmit` | Passed |
-| Vitest | **19 passed** |
-| Vite production build | Passed |
-| `pip-audit`, `npm audit --omit=dev` | No known vulnerabilities |
-| GitHub Actions | Runs on push to `main` (backend, frontend, audit jobs) — see the Actions tab |
+| Ruff lint + format, mypy (`app/`) | Passed |
+| pytest | **179 passed** (149 before the upgrade) |
+| ESLint, `tsc --noEmit` (includes e2e) | Passed |
+| Vitest | **32 passed** (19 before) |
+| Playwright + axe | **13 passed**, no serious/critical violations |
+| Vite production build | Passed (sizes in PERFORMANCE.md) |
+| `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
+| Live Gemini, upgraded pipeline (sample request) | **Passed**: 8.0 s, 12 findings, all 12 client quotes verified, Ripple and risks returned |
+| Live OpenAI, upgraded pipeline (sample request) | **Passed**: 17.6 s, 14 findings, all 14 client quotes verified, Ripple and risks returned |
 
-Manual checks after the hardening (local servers, not CI):
+Earlier manual checks (28 Dec 2026, before the upgrade; local servers, not CI):
 
 | Check | Result |
 |---|---|

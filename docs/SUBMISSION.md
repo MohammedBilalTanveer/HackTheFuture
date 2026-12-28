@@ -31,6 +31,21 @@ stated from what still needs their answer — without inventing facts.
 Extra Round 2 slices: accept/edit/reject/assign/dismiss, N/A with reason, mark answered,
 deterministic readiness score, consent-gated client-reply comparison with undo.
 
+## Product upgrade (29 Dec 2026)
+
+BriefReady is now an evidence-backed **project decision intelligence and client collaboration**
+platform. Each item is implemented end to end and tested; see [FEATURES.md](FEATURES.md).
+
+| Upgrade | What it does |
+|---|---|
+| Redesigned UI | Light design system with restrained gradients; one natural page scroll; summary row; findings filters and search; expandable readiness explanation |
+| Decision Ripple | A curated, deterministic map (15 activities, 35 explained edges) shows which open decisions block or may delay delivery. Includes a 2D map, a table and an optional lazy-loaded 3D view with a WebGL fallback |
+| Impact-ranked questions | At most six; each shows its impact score and the reasons behind it |
+| Risk intelligence | Rule-based signals (not predictions): high-impact scope, conflicts, acceptance criteria, deadline, responsibilities, pending approvals |
+| Version history | Snapshots, server-side diffs (decisions resolved, blockers, scope) and confirmed restore; history is never rewritten |
+| Client collaboration | Hashed, expiring, revocable capability links; least-privilege client view; answers, comments and scope decisions return through consent-gated Compare; audit log; 30-day retention; PostgreSQL with Alembic migrations |
+| Accessibility | Playwright + axe in a real browser (WCAG 2.0–2.2 A/AA, contrast included), keyboard-only flow, reflow at 320–1440 px, reduced motion |
+
 ## Technology and implementation
 
 - **Frontend:** React 19, TypeScript 6 (strict), Vite 8, Tailwind CSS 4, Vitest + Testing Library + axe-core.
@@ -38,16 +53,19 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 - **AI:** `google-genai` (JSON-schema structured output) and `openai` (Responses API
   `responses.parse`). Default models `gemini-3.5-flash-lite` / `gpt-6.2-sol`, configurable.
 - **Design:** the model only proposes candidates and exact quotes; deterministic services decide
-  status, Missing items, readiness and questions. Stateless server; no database. Findings carry
-  an HMAC-signed evidence provenance token, so the browser-held workspace cannot forge facts.
+  status, Missing items, readiness, the Decision Ripple, question ranking and risk signals.
+  The core workflow is stateless; findings carry an HMAC-signed evidence provenance token, so
+  the browser-held workspace cannot forge facts. A database (PostgreSQL) is used only for
+  optional client collaboration.
 - **Hosting plan:** Render (API) + Vercel (static frontend). CI: GitHub Actions, pinned actions.
 
 ## Changes from the Round 1 plan
 
 1. **Two selectable providers** (Gemini and OpenAI) instead of Gemini only; the user chooses one
    per analysis and there is no automatic cross-provider fail-over.
-2. **Database-free Round 2:** PostgreSQL saved versions remain a Round 3 item; the draft lives in
-   the browser tab (sessionStorage).
+2. **Persistence only where it is needed:** the draft and its version history live in the
+   browser tab. PostgreSQL (with Alembic migrations) stores a workspace only when the owner
+   shares it with the client.
 3. **Workspace-first UI:** the app opens straight into the analysis tool — no dashboard or login.
 4. **Labelled sample walkthrough** added so the app is usable even when no provider key is set.
 
@@ -56,14 +74,23 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 | Improvement | Round 2 (done) | Round 3 (planned) |
 |---|---|---|
 | **Evidence Ledger** | IDs, exact quotes, offsets, verification, server-signed provenance, review state, repeated-phrase mapping, Not yet classified | Two-way highlighting, richer support checks, held-out evaluation set |
-| **Decision Readiness Map** | Deterministic field/item states, score, reasons, estimate blockers, N/A, prioritised questions | Dependency map between decisions, per-project checklist variants |
-| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, server-recomputed apply, omission ≠ removal, undo | Full revised-request mode, saved version history in PostgreSQL |
+| **Decision Readiness Map** | Deterministic field/item states, score, reasons, estimate blockers, N/A, impact-ranked questions, **Decision Ripple dependency map**, risk signals, profile framework | Additional tested checklist profiles (mobile app, e-commerce) |
+| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, server-recomputed apply, omission ≠ removal, undo, **client collaboration and saved versions in PostgreSQL** | Full revised-request mode, optional verified client identity |
 
 ## Testing summary
 
-Backend 149 tests passed, including tampering tests for the Evidence Ledger and Scope Delta;
-frontend 19 tests passed (incl. axe accessibility checks); Ruff, mypy, ESLint, tsc, the
-production build and dependency audits pass. Details: [TESTING.md](TESTING.md).
+After the upgrade (29 Dec 2026):
+
+- backend: **179 tests passed**, including tampering, collaboration-permission and Ripple
+  property tests (the collaboration tests also run on PostgreSQL in CI);
+- frontend: **32 tests passed**;
+- browser end-to-end: **13 Playwright tests passed**, with axe reporting no serious or
+  critical issues;
+- Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
+
+Live Gemini and OpenAI analyses also passed on the upgraded pipeline, with every client quote
+verified. Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
+[PERFORMANCE.md](PERFORMANCE.md).
 Live smoke tests **passed** on 28 Dec 2026 with real keys: Gemini (`gemini-3.5-flash-lite`) and
 OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error; the same
 checks passed on the deployed site. The integrity hardening was verified locally in Chromium under
@@ -75,4 +102,6 @@ the production security headers.
   statements a model proposes can differ.
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
 - In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render.
-- The checklist is tuned to website and small software project requests.
+- Only the `web-v1` checklist profile (websites and small web apps) is supported.
+- Collaboration needs `DATABASE_URL`; capability links carry no client identity proof.
+- No screen-reader audit by a user yet; accessibility checks are automated in a real browser.
