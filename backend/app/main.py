@@ -11,12 +11,14 @@ from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.middleware import install_middleware
 from app.core.rate_limit import RateLimiter
+from app.services import provenance
 from app.services.extract import ExtractionRunner
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    provenance.configure(settings.signing_secret())
     app = FastAPI(title="BriefReady API", version="0.2.0", docs_url="/docs", redoc_url=None)
     app.state.runtime = Runtime(
         limiter=RateLimiter(settings.rate_limit_per_minute, settings.rate_limit_per_day),

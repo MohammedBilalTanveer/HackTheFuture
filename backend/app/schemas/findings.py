@@ -1,8 +1,9 @@
 """Evidence Ledger records and the client-held workspace state."""
 
+import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.config import MAX_FINDINGS, MAX_REPLIES, MAX_REQUEST_CHARS
 from app.domain.checklist import FieldId, ItemId
@@ -13,6 +14,7 @@ SourceType = Literal["client", "user"]
 ReviewState = Literal["unreviewed", "accepted", "edited", "rejected"]
 
 ORIGINAL_DOC = "original"
+REPLY_ID = re.compile(r"reply-[1-9][0-9]{0,2}")
 
 
 class Finding(BaseModel):
@@ -37,6 +39,8 @@ class Finding(BaseModel):
     conflict_group: str | None = Field(default=None, max_length=64)
     pre_conflict_status: Status | None = None
     note: str | None = Field(default=None, max_length=300)
+    # Opaque server signature over immutable evidence provenance (see services/provenance.py).
+    provenance: str | None = Field(default=None, max_length=128)
 
     @property
     def active(self) -> bool:
@@ -66,6 +70,14 @@ class WorkspaceState(BaseModel):
     answered_question_ids: list[str] = Field(default_factory=list, max_length=50)
     provider: str | None = Field(default=None, max_length=16)
     mode: Literal["live", "sample"] = "live"
+
+    @field_validator("replies")
+    @classmethod
+    def _reply_ids(cls, replies: list[Document]) -> list[Document]:
+        ids = [d.id for d in replies]
+        if len(set(ids)) != len(ids) or not all(REPLY_ID.fullmatch(i) for i in ids):
+            raise ValueError("Reply ids must be unique and look like reply-N.")
+        return replies
 
     def document_text(self, document_id: str) -> str | None:
         if document_id == ORIGINAL_DOC:

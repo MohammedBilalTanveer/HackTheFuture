@@ -5,6 +5,7 @@ from app.schemas.candidates import MAX_CANDIDATES, Candidate
 from app.schemas.findings import Finding
 from app.services.classify import classify
 from app.services.evidence import choose_occurrence, find_occurrences, is_supported
+from app.services.provenance import seal
 from app.services.vague import scan, terms_in_quote
 
 
@@ -14,6 +15,7 @@ def build_findings(
     """Verify each candidate's quote against `document` and derive its status.
 
     Unverifiable quotes become Needs review with no offsets: never Confirmed, never dropped.
+    Every finding is sealed with its server-signed provenance.
     """
     findings: list[Finding] = []
     used: set[tuple[int, int]] = set()
@@ -31,12 +33,15 @@ def build_findings(
         span = choose_occurrence(document, spans, cand.text, used)
         if span is None:
             findings.append(
-                Finding(
-                    **base,
-                    status="needs_review",
-                    source_quote=cand.source_quote[:1000],
-                    evidence_verified=False,
-                    reason="The quoted words were not found in the client's text.",
+                seal(
+                    Finding(
+                        **base,
+                        status="needs_review",
+                        source_quote=cand.source_quote[:1000],
+                        evidence_verified=False,
+                        reason="The quoted words were not found in the client's text.",
+                    ),
+                    document,
                 )
             )
             continue
@@ -56,15 +61,18 @@ def build_findings(
             supported=is_supported(cand.text, quote),
         )
         findings.append(
-            Finding(
-                **base,
-                status=verdict.status,
-                source_quote=quote,
-                start_offset=start,
-                end_offset=end,
-                evidence_verified=True,
-                reason=verdict.reason,
-                vague_terms=terms,
+            seal(
+                Finding(
+                    **base,
+                    status=verdict.status,
+                    source_quote=quote,
+                    start_offset=start,
+                    end_offset=end,
+                    evidence_verified=True,
+                    reason=verdict.reason,
+                    vague_terms=terms,
+                ),
+                document,
             )
         )
     return findings
@@ -97,19 +105,22 @@ def rule_findings(document: str, existing: list[Finding]) -> list[Finding]:
             continue
         start, end = _phrase_around(document, flag.start_offset, flag.end_offset)
         added.append(
-            Finding(
-                id=f"rule-{target[1]}",
-                field_id=target[0],
-                item_id=target[1],
-                text=f'Described as "{flag.term}" without specifics',
-                status="unclear",
-                source_quote=document[start:end],
-                start_offset=start,
-                end_offset=end,
-                evidence_verified=True,
-                vague_terms=[flag.term.casefold()],
-                modality="vague",
-                reason=f'Vague wording detected by rule: "{flag.term}".',
+            seal(
+                Finding(
+                    id=f"rule-{target[1]}",
+                    field_id=target[0],
+                    item_id=target[1],
+                    text=f'Described as "{flag.term}" without specifics',
+                    status="unclear",
+                    source_quote=document[start:end],
+                    start_offset=start,
+                    end_offset=end,
+                    evidence_verified=True,
+                    vague_terms=[flag.term.casefold()],
+                    modality="vague",
+                    reason=f'Vague wording detected by rule: "{flag.term}".',
+                ),
+                document,
             )
         )
         covered.add(target[1])

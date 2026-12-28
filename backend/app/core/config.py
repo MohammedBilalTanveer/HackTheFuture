@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ProviderName = Literal["gemini", "openai"]
@@ -40,6 +40,20 @@ class Settings(BaseSettings):
     rate_limit_per_day: int = Field(default=100, ge=1)
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     max_body_bytes: int = Field(default=262_144, ge=4096)
+    # HMAC key for finding provenance. Unset → random per-process key (development only).
+    workspace_signing_secret: SecretStr | None = None
+
+    @field_validator("workspace_signing_secret")
+    @classmethod
+    def _strong_secret(cls, value: SecretStr | None) -> SecretStr | None:
+        secret = value.get_secret_value().strip() if value else ""
+        if secret and len(secret) < 32:
+            raise ValueError("WORKSPACE_SIGNING_SECRET must be at least 32 characters.")
+        return SecretStr(secret) if secret else None
+
+    def signing_secret(self) -> str | None:
+        secret = self.workspace_signing_secret
+        return secret.get_secret_value() if secret else None
 
     @property
     def cors_origin_list(self) -> list[str]:

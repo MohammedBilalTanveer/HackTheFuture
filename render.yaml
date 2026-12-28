@@ -30,3 +30,5 @@ services:
         value: "10"
       - key: RATE_LIMIT_PER_DAY
         value: "100"
+      - key: WORKSPACE_SIGNING_SECRET
+        generateValue: true # random 256-bit value created by Render; never commit one

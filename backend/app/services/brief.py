@@ -42,6 +42,7 @@ def is_boundary(f: Finding) -> bool:
         and f.source_type == "client"
         and f.status == "exclusion"
         and f.review_state in ("accepted", "edited")
+        and f.evidence_verified
     )
 
 

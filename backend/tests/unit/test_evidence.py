@@ -84,6 +84,14 @@ def test_support_uses_aliases_and_stems() -> None:
     )
 
 
+def test_dates_and_days_must_match_the_quote_exactly() -> None:
+    assert not is_supported("Launch by 1 June", "Launch by 1 March")
+    assert not is_supported("Delivery on Friday", "delivery on Monday")
+    assert not is_supported("Launch in Sept", "Launch in October")
+    assert is_supported("Launch by 1 March", "launch by 1 March")
+    assert is_supported("We may add a blog", "maybe a blog")  # "may" is not a month here
+
+
 def test_span_matches_rejects_tampered_offsets() -> None:
     text = "We need a menu page."
     assert span_matches(text, "a menu page", 8, 19)

@@ -32,6 +32,8 @@ export interface Finding {
   conflict_group: string | null;
   pre_conflict_status: Status | null;
   note: string | null;
+  /** Opaque server signature over the finding's evidence. Sent back unchanged; never edited. */
+  provenance?: string | null;
 }
 
 export interface ClientDocument {
