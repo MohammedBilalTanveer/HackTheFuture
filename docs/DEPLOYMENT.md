@@ -1,7 +1,7 @@
 # Deployment (Render + Vercel)
 
-Status: **configuration ready, not yet deployed.** Deploying needs the team's Render and
-Vercel accounts and at least one provider key.
+Status: **deployed 28 Dec 2026.** Frontend https://hack-the-future-alpha.vercel.app (Vercel) · API https://hackthefuture-ds6l.onrender.com (Render).
+Both Gemini and OpenAI are configured; the production smoke test below passed.
 
 ## 1. Backend on Render
 

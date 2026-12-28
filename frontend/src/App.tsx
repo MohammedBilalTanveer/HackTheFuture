@@ -58,7 +58,7 @@ export default function App() {
             <RequestPanel input={ws.input} setInput={ws.setInput} phase={ws.phase}
               onAnalyse={() => analyseProvider && ws.analyse(analyseProvider)}
               onSample={() => sampleRequest && ws.setInput(sampleRequest)} onCancel={ws.cancel}
-              canAnalyse={Boolean(analyseProvider)} liveAvailable={providers.anyConfigured} sampleText={sampleRequest} />
+              canAnalyse={Boolean(analyseProvider)} liveAvailable={providers.info || providers.error ? providers.anyConfigured : null} sampleText={sampleRequest} />
             <HowItWorks />
           </div>
         )}

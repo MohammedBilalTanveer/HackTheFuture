@@ -10,7 +10,8 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
   onCancel: () => void;
   phase: Phase;
   canAnalyse: boolean;
-  liveAvailable: boolean;
+  /** null while the provider list is still loading (e.g. a sleeping server waking up). */
+  liveAvailable: boolean | null;
   sampleText: string | null;
 }) {
   const count = input.length;
@@ -61,10 +62,15 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
             </>
           ) : (
             <button type="submit" className="btn-primary" disabled={!canAnalyse || empty || over}>
-              {isSample && !liveAvailable ? "Run sample walkthrough" : "Analyse request"}
+              {isSample && liveAvailable === false ? "Run sample walkthrough" : "Analyse request"}
             </button>
           )}
-          {!liveAvailable && !busy && (
+          {liveAvailable === null && !busy && (
+            <span role="status" className="text-sm text-slate-600">
+              Connecting to the BriefReady server… a sleeping free server can take up to a minute.
+            </span>
+          )}
+          {liveAvailable === false && !busy && (
             <span className="text-sm text-slate-600">
               No live AI provider is configured on this server. The labelled sample walkthrough still works.
             </span>

@@ -84,8 +84,8 @@ CONDITIONAL_CUES = re.compile(
 )
 REMOVAL_CUES = re.compile(
     r"\b(remove|removing|cancel|cancelled|canceled|drop|dropping|scrap|take out|"
-    r"get rid of|no longer (need|want|require)|don't need .{0,40}anymore|"
-    r"do not need .{0,40}anymore|forget (about )?the)\b",
+    r"get rid of|no longer (need|want|require)|don't need .{0,40}any ?more|"
+    r"do not need .{0,40}any ?more|forget (about )?the)\b",
     re.IGNORECASE,
 )
 GREETING = re.compile(
@@ -108,7 +108,8 @@ STOPWORDS = _words(
     about over after before up down out off again once which who whom what when where
     why how am im ive id ill youre lets let s t
     longer needed required wanted anymore definitely give
-    unclear unsure uncertain sure clear yet maybe perhaps ideally"""
+    unclear unsure uncertain sure clear yet maybe perhaps ideally
+    entirely completely altogether idea"""
 )
 
 # Words that label a field rather than state client content; ignored by support checks.
@@ -123,70 +124,3 @@ LABEL_WORDS = _words(
 GENERIC_MODIFIERS = _words(
     "online new custom full simple main basic small big extra mobile digital"
 )
-
-# Canonical aliases used for support checks and Scope Delta matching.
-ALIASES: dict[str, str] = {
-    "pay": "payment",
-    "payments": "payment",
-    "paying": "payment",
-    "checkout": "payment",
-    "card": "payment",
-    "cards": "payment",
-    "gateway": "payment",
-    "stripe": "payment",
-    "paypal": "payment",
-    "blog": "blog",
-    "blogs": "blog",
-    "article": "blog",
-    "articles": "blog",
-    "news": "blog",
-    "posts": "blog",
-    "login": "account",
-    "logins": "account",
-    "signin": "account",
-    "signup": "account",
-    "accounts": "account",
-    "register": "account",
-    "registration": "account",
-    "booking": "booking",
-    "bookings": "booking",
-    "book": "booking",
-    "reservation": "booking",
-    "reservations": "booking",
-    "appointment": "booking",
-    "appointments": "booking",
-    "order": "order",
-    "orders": "order",
-    "ordering": "order",
-    "buy": "order",
-    "purchase": "order",
-    "purchases": "order",
-    "cart": "order",
-    "gallery": "gallery",
-    "portfolio": "gallery",
-    "photos": "photo",
-    "photo": "photo",
-    "pictures": "photo",
-    "picture": "photo",
-    "images": "photo",
-    "image": "photo",
-    "contact": "contact",
-    "enquiry": "contact",
-    "inquiry": "contact",
-    "enquiries": "contact",
-    "phones": "mobile",
-    "phone": "mobile",
-    "smartphone": "mobile",
-    "text": "copy",
-    "copywriting": "copy",
-    "wording": "copy",
-    "write": "copy",
-    "writing": "copy",
-    "content": "copy",
-    "pickup": "pick",
-    "asap": "asap",
-    "soon": "asap",
-    "possible": "asap",
-    "quickly": "asap",
-    "urgent": "asap",
-}

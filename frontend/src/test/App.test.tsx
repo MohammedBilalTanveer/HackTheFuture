@@ -17,6 +17,15 @@ async function analyseSample() {
 }
 
 describe("request input", () => {
+  it("says it is connecting, not 'no provider', while the server wakes up", async () => {
+    mockBackend();
+    render(<App />);
+    expect(screen.getByText(/Connecting to the BriefReady server/)).toBeInTheDocument();
+    expect(screen.queryByText(/No live AI provider/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/No live AI provider/)).toBeInTheDocument();
+    expect(screen.queryByText(/Connecting to the BriefReady server/)).not.toBeInTheDocument();
+  });
+
   it("opens directly on the workspace with counter and validation", async () => {
     mockBackend();
     const user = userEvent.setup();

@@ -55,7 +55,12 @@ def _classify(new: Finding, existing: list[Finding], reply: Document) -> tuple[s
     included = [f for f in existing if f.status in ("confirmed", "unclear")]
     exclusions = [f for f in existing if f.status == "exclusion"]
     if new.status == "needs_review":
-        return "ambiguous_mapping", [f for f in existing if f.item_id == new.item_id]
+        related = [
+            f
+            for f in existing
+            if f.item_id == new.item_id or overlap(new.text, f.text) >= MATCH_THRESHOLD
+        ]
+        return "ambiguous_mapping", related
     if has_removal_wording(reply, new):
         targets = [f for f in included if overlap(new.text, f.text) >= MATCH_THRESHOLD]
         if len(targets) == 1:

@@ -3,7 +3,8 @@
 import re
 from dataclasses import dataclass
 
-from app.domain.lexicon import ALIASES, LABEL_WORDS, STOPWORDS
+from app.domain.aliases import ALIASES
+from app.domain.lexicon import LABEL_WORDS, STOPWORDS
 
 _CHAR_MAP = {
     "\u2018": "'",

@@ -8,7 +8,8 @@ checklist, up to six prioritised client questions, and a consent-gated client-re
 **Team:** Gryffindors · **Round:** HackTheFuture Round 2 — The Build ·
 **Round 2 implementation:** Mohammed Bilal Tanveer (sole developer)
 
-- Live app: _not deployed yet — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)_
+- **Live app: https://hack-the-future-alpha.vercel.app** (no login; API on Render's free tier may take ~30–60 s to wake)
+- API health: https://hackthefuture-ds6l.onrender.com/health/ready
 - Repository: https://github.com/MohammedBilalTanveer/HackTheFuture (branch `main`)
 - Round 2 report (PDF): [docs/BriefReady_Round2_Report.pdf](docs/BriefReady_Round2_Report.pdf)
 
@@ -108,7 +109,7 @@ Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs
 
 ## Known limitations
 
-- Live Gemini and OpenAI calls verified locally with real keys (28 Dec 2026); tests use mocks.
+- Live Gemini and OpenAI calls verified locally and in production (28 Dec 2026); tests use mocks.
   Model output varies run to run; statuses always rest on verified quotes.
 - The rate limiter is in-memory (single instance). English-only rules and word lists.
-- Not deployed yet; deployment config is ready (`render.yaml`, `frontend/vercel.json`).
+- Free-tier hosting: the API sleeps when idle, so the first request can be slow.

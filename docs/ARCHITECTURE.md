@@ -37,7 +37,7 @@ it back for every recalculation. The server re-verifies everything it receives.
 | `core/errors.py` | `AppError`, safe JSON error envelope, status mapping |
 | `core/middleware.py`, `core/rate_limit.py` | Request ID, body cap, headers; per-IP limiter |
 | `domain/checklist.py` | Fixed, versioned checklist (`web-v1`), priorities |
-| `domain/lexicon.py` | Vague terms, negation/condition/removal cues, aliases |
+| `domain/lexicon.py`, `domain/aliases.py` | Vague terms, negation/condition/removal cues; word aliases |
 | `schemas/` | Candidate (model output), Finding/WorkspaceState, outputs, HTTP contracts |
 | `providers/` | `gemini_adapter`, `openai_adapter`, `sample`, `registry`, shared `prompt` |
 | `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `integrity`, `coverage`, `readiness`, `questions`, `brief`, `scope_delta`, `scope_apply`, `extract`, `pipeline` |

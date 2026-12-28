@@ -111,3 +111,32 @@ def test_tampered_evidence_is_refused() -> None:
     forged = props[0].model_copy(update={"new_finding": bad})
     with pytest.raises(AppError):
         apply_changes(state(), reply, [forged], {forged.id}, {})
+
+
+def test_removal_paraphrased_by_the_model_targets_the_right_item() -> None:
+    # Live OpenAI output: the reply's removal mapped to constraints, worded differently.
+    _, props = compare(
+        "Let's drop the blog idea completely.",
+        cand(
+            "design.constraints",
+            "Exclude the blog entirely.",
+            "drop the blog idea completely",
+            "excluded",
+        ),
+    )
+    removal = next(p for p in props if p.new_finding is not None)
+    assert removal.label == "explicit_removal"
+    assert removal.old_quotes == ["Maybe a blog"]
+
+
+def test_two_word_any_more_is_removal_wording() -> None:
+    _, props = compare(
+        "We don't need online card payment any more.",
+        cand(
+            "features.core",
+            "No online card payment",
+            "don't need online card payment any more",
+            "excluded",
+        ),
+    )
+    assert labels(props).get("explicit_removal") == "features.core"

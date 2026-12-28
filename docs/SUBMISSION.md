@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Project link | _To be added after deployment (see DEPLOYMENT.md)_ |
+| Project link | https://hack-the-future-alpha.vercel.app |
 | Source repository | https://github.com/MohammedBilalTanveer/HackTheFuture (branch `main`) |
 | Deadline | 31 Dec 2026, 10:00 IST — submitted once by the team leader |
 
@@ -62,10 +62,11 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 
 ## Testing summary
 
-Backend 90 tests passed; frontend 18 tests passed (incl. axe accessibility checks); Ruff,
+Backend 92 tests passed; frontend 19 tests passed (incl. axe accessibility checks); Ruff,
 mypy, ESLint, tsc and the production build pass. Details: [TESTING.md](TESTING.md).
 Live smoke tests **passed** on 28 Dec 2026 with real keys: Gemini (`gemini-3.5-flash-lite`) and
-OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error.
+OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error; the same
+checks passed on the deployed site.
 
 ## Known limitations
 

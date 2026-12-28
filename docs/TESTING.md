@@ -10,7 +10,7 @@ cd backend  && ruff check . && ruff format --check . && mypy app && pytest
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-## Backend — 90 tests (`backend/tests/`)
+## Backend — 92 tests (`backend/tests/`)
 
 | File | Covers |
 |---|---|
@@ -39,15 +39,16 @@ Fixtures in `src/test/fixtures/` were generated from the real backend pipeline o
 |---|---|
 | Ruff lint + format | Passed |
 | mypy (`app/`) | Passed (43 files) |
-| pytest | **90 passed** |
+| pytest | **92 passed** |
 | ESLint, `tsc --noEmit` | Passed |
-| Vitest | **18 passed** |
+| Vitest | **19 passed** |
 | Vite production build | Passed |
 | Manual browser run (sample walkthrough: analyse → accept → brief → compare → apply → undo; 375 px mobile, no horizontal overflow; no console errors) | Passed |
 | GitHub Actions | Runs on push to `main` — see the Actions tab for the latest status |
 | Live Gemini smoke test (`gemini-3.5-flash-lite`) | **Passed** — sample + a new request; all quotes verified, ~4–15 s |
 | Live OpenAI smoke test (`gpt-6.2-sol`) | **Passed** — analyse + live Compare reply → apply → Undo, ~20 s |
 | Invalid key | **Passed** — safe 503 `provider_unavailable`, input kept, no key in body or logs |
+| Production smoke test (Vercel + Render) | **Passed** — fresh browser, no login; live Gemini analyse, OpenAI Compare → apply → Undo; copy over HTTPS; 375 px no overflow; 3,001 chars → 413; 11th request/min → 429; CORS allows only the Vercel origin; JS bundle has no keys; security headers present |
 
 ## Manual live smoke test (repeat after deploying)
 
@@ -63,3 +64,6 @@ words (build, style, look, content/text, pickup) failed support; and a model-inf
 ("before 1 March" quoted as "before that") was Confirmed. Numbers in a finding must now appear in
 its quote, otherwise it goes to Needs review. Model output varies run to run; statuses do not
 depend on it beyond the quoted words.
+The production run also found a Compare gap: a model paraphrase ("Exclude the blog entirely" for
+"drop the blog idea completely") failed support, so the removal was mis-mapped. Removal verbs now
+share an alias and "any more" counts as removal wording; regression tests cover both.
