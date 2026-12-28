@@ -33,7 +33,9 @@ async def compare(
     n = len(body.state.replies) + 1
     if n > MAX_REPLIES:
         raise AppError(400, "too_many_replies", f"At most {MAX_REPLIES} replies per session.")
-    adapter, _mode = resolve_provider(body.provider, body.reply_text, settings, factory)
+    adapter, _mode = resolve_provider(
+        body.provider, body.reply_text, settings, factory, runtime.budget
+    )
     request_id = new_request_id()
     extraction = await runtime.runner.run(adapter, body.reply_text, request_id)
     reply = Document(id=f"reply-{n}", label=f"client reply {n}", text=body.reply_text)

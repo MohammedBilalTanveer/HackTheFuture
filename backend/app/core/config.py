@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     rate_limit_per_minute: int = Field(default=10, ge=1)
     rate_limit_per_day: int = Field(default=100, ge=1)
+    # Deployment-wide cap on live analyse/compare requests per rolling 24 h (all IPs together).
+    live_requests_per_day: int = Field(default=300, ge=1)
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     max_body_bytes: int = Field(default=262_144, ge=4096)
     # HMAC key for finding provenance. Unset → random per-process key (development only).

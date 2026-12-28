@@ -37,7 +37,9 @@ async def analyse_request(
     runtime: Runtime = Depends(get_runtime),
     factory: ProviderFactory = Depends(get_provider_factory),
 ) -> AnalysisResponse:
-    adapter, mode = resolve_provider(body.provider, body.request_text, settings, factory)
+    adapter, mode = resolve_provider(
+        body.provider, body.request_text, settings, factory, runtime.budget
+    )
     extraction = await runtime.runner.run(adapter, body.request_text, new_request_id())
     return analyse(body.request_text, extraction, adapter.name, mode)
 

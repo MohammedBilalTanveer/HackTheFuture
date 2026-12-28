@@ -6,7 +6,7 @@ from fastapi import Depends, Request
 
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
-from app.core.rate_limit import RateLimiter, client_ip
+from app.core.rate_limit import DailyBudget, RateLimiter, client_ip
 from app.providers.base import ExtractionProvider, ProviderError
 from app.providers.registry import ProviderFactory, build_provider
 from app.providers.sample import SampleProvider, is_sample_text
@@ -17,6 +17,7 @@ from app.services.extract import ExtractionRunner
 class Runtime:
     limiter: RateLimiter
     runner: ExtractionRunner
+    budget: DailyBudget
 
 
 def get_runtime(request: Request) -> Runtime:
@@ -37,9 +38,16 @@ def enforce_rate_limit(
 
 
 def resolve_provider(
-    requested: str | None, text: str, settings: Settings, factory: ProviderFactory
+    requested: str | None,
+    text: str,
+    settings: Settings,
+    factory: ProviderFactory,
+    budget: DailyBudget | None = None,
 ) -> tuple[ExtractionProvider, str]:
-    """Return (adapter, mode). Exactly one provider; never a silent fallback to another."""
+    """Return (adapter, mode). Exactly one provider; never a silent fallback to another.
+
+    A live request also spends one unit of the deployment-wide daily budget.
+    """
     if requested == "sample":
         if not is_sample_text(text):
             raise AppError(
@@ -53,4 +61,7 @@ def resolve_provider(
         raise ProviderError("provider_not_configured", "none configured")
     if name not in ("gemini", "openai"):
         raise AppError(422, "invalid_request", "Unsupported provider.")
-    return factory(name, settings), "live"  # type: ignore[arg-type]
+    adapter = factory(name, settings)  # type: ignore[arg-type]
+    if budget is not None:
+        budget.consume()
+    return adapter, "live"
