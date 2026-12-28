@@ -11,6 +11,7 @@ from app.api.deps import (
 )
 from app.core.config import Settings, get_settings
 from app.providers.registry import ProviderFactory, provider_infos
+from app.providers.sample import SAMPLE_REPLY, SAMPLE_REQUEST
 from app.schemas.api import AnalyseRequest, AnalysisResponse, ProvidersResponse, RecalculateRequest
 from app.services.pipeline import analyse, derive, new_request_id
 
@@ -20,7 +21,10 @@ router = APIRouter(prefix="/api/v1", tags=["analysis"])
 @router.get("/providers", response_model=ProvidersResponse)
 def providers(settings: Settings = Depends(get_settings)) -> ProvidersResponse:
     return ProvidersResponse(
-        providers=provider_infos(settings), default=settings.resolved_default()
+        providers=provider_infos(settings),
+        default=settings.resolved_default(),
+        sample_request=SAMPLE_REQUEST,
+        sample_reply=SAMPLE_REPLY,
     )
 
 

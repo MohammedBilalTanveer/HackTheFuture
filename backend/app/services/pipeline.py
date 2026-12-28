@@ -13,7 +13,7 @@ from app.services.brief import build_brief, build_checklist
 from app.services.coverage import uncovered_spans
 from app.services.integrity import mark_conflicts, missing_findings, verify
 from app.services.ledger import build_findings, rule_findings
-from app.services.questions import build_questions
+from app.services.questions import answered_questions, build_questions
 from app.services.readiness import build_readiness, estimate_blockers
 from app.services.vague import scan
 
@@ -60,6 +60,7 @@ def derive(state: WorkspaceState, request_id: str, rejected: int = 0) -> Analysi
         checklist=build_checklist(all_findings, readiness),
         brief=build_brief(all_findings, readiness),
         questions=build_questions(all_findings, readiness, answered),
+        answered_questions=answered_questions(all_findings, readiness, answered),
         readiness=readiness,
         estimate_blockers=estimate_blockers(readiness),
         rejected_candidates=rejected,

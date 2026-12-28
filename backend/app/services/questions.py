@@ -51,9 +51,8 @@ def _short(quote: str | None, limit: int = 80) -> str:
     return q if len(q) <= limit else q[: limit - 1].rstrip() + "…"
 
 
-def build_questions(
-    findings: list[Finding], readiness: Readiness, answered: set[str]
-) -> list[Question]:
+def _ranked(findings: list[Finding], readiness: Readiness) -> list[Question]:
+    """Every eligible question in deterministic priority order (uncapped)."""
     open_items = {
         i.item_id: i.state
         for f in readiness.fields
@@ -113,5 +112,19 @@ def build_questions(
             text = template.format(quote=_short(unclear[0].source_quote), label=item.label.lower())
             add("unclear", 2, [item_id], text, f"q-unclear-{item_id}")
 
-    ordered = [q for *_, q in sorted(candidates, key=lambda c: c[:3]) if q.id not in answered]
-    return [q.model_copy(update={"priority": n}) for n, q in enumerate(ordered[:MAX_QUESTIONS], 1)]
+    return [q for *_, q in sorted(candidates, key=lambda c: c[:3])]
+
+
+def build_questions(
+    findings: list[Finding], readiness: Readiness, answered: set[str]
+) -> list[Question]:
+    """Open questions: answered ones are skipped and the next eligible one moves up."""
+    open_qs = [q for q in _ranked(findings, readiness) if q.id not in answered][:MAX_QUESTIONS]
+    return [q.model_copy(update={"priority": n}) for n, q in enumerate(open_qs, 1)]
+
+
+def answered_questions(
+    findings: list[Finding], readiness: Readiness, answered: set[str]
+) -> list[Question]:
+    """Questions marked answered whose items are still open, so the user can reopen them."""
+    return [q for q in _ranked(findings, readiness) if q.id in answered]

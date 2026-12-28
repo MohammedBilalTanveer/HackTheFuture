@@ -4,7 +4,7 @@ Omitted is not removed. Only explicit removal wording (remove/cancel/drop/no lon
 can propose a removal, and the user must still accept it.
 """
 
-from app.domain.checklist import SINGLE_VALUED_ITEMS
+from app.domain.checklist import ITEM_BY_ID, SINGLE_VALUED_ITEMS
 from app.domain.lexicon import REMOVAL_CUES
 from app.schemas.api import ChangeProposal
 from app.schemas.findings import Document, Finding
@@ -95,7 +95,7 @@ def _classify(new: Finding, existing: list[Finding], reply: Document) -> tuple[s
 
 _SUMMARY = {
     "added": "New client statement for {label}.",
-    "modified": "The reply changes an existing {label} statement.",
+    "modified": "The reply updates {label}.",
     "explicit_exclusion": "The client says this is not required (recorded as a constraint).",
     "explicit_removal": "The client explicitly removes an earlier requirement.",
     "possible_conflict": "The reply contradicts an earlier statement; choose which applies.",
@@ -117,7 +117,7 @@ def propose_changes(
         label, old = _classify(new, active, reply)
         matched.update(f.id for f in old)
         alternatives = old if label == "ambiguous_mapping" else None
-        summary = _SUMMARY[label].format(label=new.item_id)
+        summary = _SUMMARY[label].format(label=f"“{ITEM_BY_ID[new.item_id].label}”")
         proposals.append(
             _proposal(len(proposals) + 1, label, new, old, summary, new.item_id, alternatives)
         )

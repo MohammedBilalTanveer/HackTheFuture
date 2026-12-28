@@ -107,6 +107,7 @@ class AnalysisResponse(BaseModel):
     checklist: list[ChecklistEntry]
     brief: Brief
     questions: list[Question]
+    answered_questions: list[Question]
     readiness: Readiness
     estimate_blockers: list[EstimateBlocker]
     rejected_candidates: int = 0
@@ -123,3 +124,6 @@ class ProvidersResponse(BaseModel):
     providers: list[ProviderInfo]
     default: ProviderName | None
     sample_available: bool = True
+    # Built-in sample texts for the labelled walkthrough (single source of truth).
+    sample_request: str
+    sample_reply: str
