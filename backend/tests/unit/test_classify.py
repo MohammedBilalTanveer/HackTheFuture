@@ -14,7 +14,7 @@ def status_of(text: str, *candidates: object) -> list[str]:
 def with_conflicts(text: str, *candidates: object) -> list[Finding]:
     findings = build_findings(text, ORIGINAL_DOC, list(candidates), "f")  # type: ignore[arg-type]
     state = WorkspaceState(original_text=text, findings=findings)
-    return mark_conflicts(verify(state))
+    return mark_conflicts(verify(state), state)
 
 
 def test_no_payment_gateway_is_exclusion() -> None:
@@ -93,6 +93,16 @@ def test_conflicting_deadlines_both_need_review() -> None:
     )
     assert [f.status for f in findings] == ["needs_review", "needs_review"]
     assert findings[0].conflict_group == findings[1].conflict_group
+
+
+def test_one_sentence_split_into_two_deadlines_is_not_a_conflict() -> None:
+    text = "I'd like it live ASAP, ideally before 14 February."
+    findings = with_conflicts(
+        text,
+        cand("timeline.deadline", "Launch as soon as possible", "I'd like it live ASAP"),
+        cand("timeline.deadline", "Launch before 14 February", "ideally before 14 February"),
+    )
+    assert all(f.conflict_group is None for f in findings)
 
 
 def test_conflict_clears_when_one_side_is_rejected() -> None:

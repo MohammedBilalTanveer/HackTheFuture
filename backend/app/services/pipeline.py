@@ -38,7 +38,7 @@ def initial_state(
 
 
 def derive(state: WorkspaceState, request_id: str, rejected: int = 0) -> AnalysisResponse:
-    findings = mark_conflicts(verify(state))
+    findings = mark_conflicts(verify(state), state)
     na: dict[str, str] = {
         k: v for k, v in state.na_fields.items() if k in ("design", "responsibilities")
     }

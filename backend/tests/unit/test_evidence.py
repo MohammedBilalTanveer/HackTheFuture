@@ -70,6 +70,18 @@ def test_support_uses_aliases_and_stems() -> None:
     assert is_supported("Customers can order cakes online", "online ordering for cakes")
     assert is_supported("Card payments", "pay by card")
     assert not is_supported("Customer login and blog", "a gallery of cakes")
+    # Wordings seen in live Gemini/OpenAI output.
+    assert is_supported("Build a website", "need a website")
+    assert not is_supported("Live a week before 1 March", "live a week before that")
+    assert is_supported("Launch by 15 March", "live by the 15th of March")
+    assert is_supported(
+        "Unclear who will write text content", "I’m not sure who will write the text"
+    )
+    assert is_supported("Customers pay when they pick up orders", "with payment on pickup")
+    assert is_supported("Give the website a modern look", "a modern website")
+    assert is_supported(
+        "It is not yet clear who will write the text", "I'm not sure who will write the text"
+    )
 
 
 def test_span_matches_rejects_tampered_offsets() -> None:

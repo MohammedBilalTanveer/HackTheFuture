@@ -62,14 +62,15 @@ deterministic readiness score, consent-gated client-reply comparison with undo.
 
 ## Testing summary
 
-Backend 89 tests passed; frontend 18 tests passed (incl. axe accessibility checks); Ruff,
+Backend 90 tests passed; frontend 18 tests passed (incl. axe accessibility checks); Ruff,
 mypy, ESLint, tsc and the production build pass. Details: [TESTING.md](TESTING.md).
-Live provider smoke tests: **not yet run** (no keys at build time).
+Live smoke tests **passed** on 28 Dec 2026 with real keys: Gemini (`gemini-3.5-flash-lite`) and
+OpenAI (`gpt-6.2-sol`) analyse, live Compare → apply → Undo, invalid-key safe error.
 
 ## Known limitations
 
-- Live Gemini/OpenAI integration not yet verified with real keys; model IDs must be confirmed.
-- English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
+- LLM output varies between runs; the rules keep statuses tied to verified quotes, but which
+  statements a model proposes can differ.- English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
 - In-memory rate limiting (single instance); free-tier cold starts on Render.
 
 ## Contribution statement

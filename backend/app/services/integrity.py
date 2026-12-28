@@ -1,5 +1,7 @@
 """Re-verify client-held findings and detect conflicts on every recalculation."""
 
+import re
+
 from app.domain.checklist import ITEMS, SINGLE_VALUED_ITEMS, is_known_item
 from app.domain.lexicon import GENERIC_MODIFIERS
 from app.schemas.findings import Finding, WorkspaceState
@@ -59,10 +61,23 @@ def verify(state: WorkspaceState) -> list[Finding]:
     return checked
 
 
-def mark_conflicts(findings: list[Finding]) -> list[Finding]:
+def _same_sentence(state: WorkspaceState | None, a: Finding, b: Finding) -> bool:
+    """Two quotes from one sentence are one statement split in two, not a contradiction."""
+    if state is None or a.document_id != b.document_id:
+        return False
+    doc = state.document_text(a.document_id)
+    spans = [(f.start_offset, f.end_offset) for f in (a, b)]
+    if doc is None or any(s is None or e is None for s, e in spans):
+        return False
+    (_, e1), (s2, _) = sorted((s or 0, e or 0) for s, e in spans)
+    return not re.search(r"[.!?\n]", doc[min(e1, s2) : max(e1, s2)])
+
+
+def mark_conflicts(findings: list[Finding], state: WorkspaceState | None = None) -> list[Finding]:
     """Flag contradictory client statements as Needs review (both sides).
 
-    - Two different active statements for a single-valued item (e.g. two deadlines).
+    - Two different active statements for a single-valued item (e.g. two deadlines),
+      unless both are quoted from the same sentence.
     - An exclusion and an included statement that share a specific key word.
     """
     active = [
@@ -80,6 +95,7 @@ def mark_conflicts(findings: list[Finding]) -> list[Finding]:
                     a.status != "exclusion"
                     and b.status != "exclusion"
                     and key_words(a.text) != key_words(b.text)
+                    and not _same_sentence(state, a, b)
                 ):
                     groups.append((a, b))
             elif (

@@ -116,7 +116,7 @@ def words(text: str) -> list[str]:
 def content_words(text: str, *, drop_labels: bool = False) -> set[str]:
     result: set[str] = set()
     for w in words(text):
-        if w in STOPWORDS or (len(w) < 3 and not w.isdigit()):
+        if w.replace("'", "") in STOPWORDS or (len(w) < 3 and not w.isdigit()):
             continue
         if drop_labels and w in LABEL_WORDS:
             continue
@@ -129,6 +129,6 @@ def word_spans(text: str) -> list[tuple[int, int, str]]:
     spans = []
     for m in re.finditer(r"[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*", text):
         w = m.group().casefold()
-        if w not in STOPWORDS and (len(w) >= 3 or w.isdigit()):
+        if re.sub("['\u2019]", "", w) not in STOPWORDS and (len(w) >= 3 or w.isdigit()):
             spans.append((m.start(), m.end(), w))
     return spans

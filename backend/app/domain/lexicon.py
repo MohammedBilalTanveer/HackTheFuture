@@ -107,7 +107,8 @@ STOPWORDS = _words(
     like get got make made some any all each other more most such only own same into
     about over after before up down out off again once which who whom what when where
     why how am im ive id ill youre lets let s t
-    longer needed required wanted anymore definitely"""
+    longer needed required wanted anymore definitely give
+    unclear unsure uncertain sure clear yet maybe perhaps ideally"""
 )
 
 # Words that label a field rather than state client content; ignored by support checks.
@@ -115,7 +116,7 @@ LABEL_WORDS = _words(
     """website site web page pages feature features deadline launch date client
     customer customers user users include includes including included provide provides
     supply supplies able allow allows business project requirement requirements should
-    support"""
+    support design style look feel build create develop"""
 )
 
 # Modifiers too generic to prove two statements refer to the same thing.
@@ -181,6 +182,8 @@ ALIASES: dict[str, str] = {
     "wording": "copy",
     "write": "copy",
     "writing": "copy",
+    "content": "copy",
+    "pickup": "pick",
     "asap": "asap",
     "soon": "asap",
     "possible": "asap",

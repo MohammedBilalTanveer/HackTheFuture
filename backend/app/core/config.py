@@ -1,6 +1,7 @@
 """Environment-driven settings. Secrets are read here and never leave the backend."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -13,8 +14,15 @@ MAX_REPLIES = 5
 MAX_FINDINGS = 200
 
 
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+# backend/.env wins over a repository-root .env; real environment variables win over both.
+_ENV_FILES = (_BACKEND_DIR.parent / ".env", _BACKEND_DIR / ".env")
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=_ENV_FILES, env_file_encoding="utf-8", extra="ignore"
+    )
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

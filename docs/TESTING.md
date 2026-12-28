@@ -10,7 +10,7 @@ cd backend  && ruff check . && ruff format --check . && mypy app && pytest
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-## Backend — 89 tests (`backend/tests/`)
+## Backend — 90 tests (`backend/tests/`)
 
 | File | Covers |
 |---|---|
@@ -39,17 +39,27 @@ Fixtures in `src/test/fixtures/` were generated from the real backend pipeline o
 |---|---|
 | Ruff lint + format | Passed |
 | mypy (`app/`) | Passed (43 files) |
-| pytest | **89 passed** |
+| pytest | **90 passed** |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **18 passed** |
 | Vite production build | Passed |
 | Manual browser run (sample walkthrough: analyse → accept → brief → compare → apply → undo; 375 px mobile, no horizontal overflow; no console errors) | Passed |
 | GitHub Actions | Runs on push to `main` — see the Actions tab for the latest status |
-| Live Gemini / OpenAI smoke test | **Not run** — no API keys available at build time |
+| Live Gemini smoke test (`gemini-3.5-flash-lite`) | **Passed** — sample + a new request; all quotes verified, ~4–15 s |
+| Live OpenAI smoke test (`gpt-6.2-sol`) | **Passed** — analyse + live Compare reply → apply → Undo, ~20 s |
+| Invalid key | **Passed** — safe 503 `provider_unavailable`, input kept, no key in body or logs |
 
-## Manual live smoke test (release step, needs keys)
+## Manual live smoke test (repeat after deploying)
 
-1. Set `GEMINI_API_KEY` (and/or `OPENAI_API_KEY`) in `backend/.env`; start both servers.
+1. Set `GEMINI_API_KEY` and/or `OPENAI_API_KEY` in `backend/.env` (a repo-root `.env` also
+   works); start both servers.
 2. Paste the sample request, choose each configured provider, click **Analyse request**.
 3. Check: findings have verified quotes, statuses look sensible, no key appears in the browser
    Network tab, and an invalid key yields a safe error with the input preserved.
+
+Live runs found four rule gaps, now fixed with regression tests: one sentence split into two
+deadlines was flagged as a conflict; "I'm" (curly apostrophe) escaped the stopword list; generic
+words (build, style, look, content/text, pickup) failed support; and a model-inferred date
+("before 1 March" quoted as "before that") was Confirmed. Numbers in a finding must now appear in
+its quote, otherwise it goes to Needs review. Model output varies run to run; statuses do not
+depend on it beyond the quoted words.

@@ -108,7 +108,7 @@ Tests never need real API keys: providers are mocked. See [docs/TESTING.md](docs
 
 ## Known limitations
 
-- Live Gemini/OpenAI calls have not yet been verified with real keys (adapters are unit-tested
-  with mocked SDK responses). Model IDs must be confirmed against your accounts.
+- Live Gemini and OpenAI calls verified locally with real keys (28 Dec 2026); tests use mocks.
+  Model output varies run to run; statuses always rest on verified quotes.
 - The rate limiter is in-memory (single instance). English-only rules and word lists.
 - Not deployed yet; deployment config is ready (`render.yaml`, `frontend/vercel.json`).

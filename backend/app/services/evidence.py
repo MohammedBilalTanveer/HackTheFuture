@@ -58,6 +58,9 @@ def support_ratio(candidate_text: str, quote: str) -> float:
 
 def is_supported(candidate_text: str, quote: str, threshold: float = 0.5) -> bool:
     claimed = content_words(candidate_text, drop_labels=True)
+    numbers = {w for w in claimed if w[:1].isdigit()}
+    if numbers - content_words(quote):
+        return False  # a date, price or quantity the client did not write is never supported
     if not claimed:
         # Nothing but label words (e.g. "Website"): require the label to appear verbatim.
         return bool(content_words(candidate_text) & content_words(quote))

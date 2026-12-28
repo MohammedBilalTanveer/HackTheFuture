@@ -40,6 +40,7 @@ class GeminiProvider:
             response_json_schema=CandidateExtraction.model_json_schema(),
             temperature=0,
             max_output_tokens=self._max_tokens,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
         try:
             response = self._client.models.generate_content(
