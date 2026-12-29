@@ -129,6 +129,8 @@ Checks on the deployed site and API (29 Dec 2026):
 | GitHub Actions on `main` at `8231a90` (start screen, page scrollbar, Ripple table panel) | **All four jobs passed** (22 browser tests) |
 | GitHub Actions on `main` at `87654f1` (file-size refactor) | **All four jobs passed** (collaboration tests from `tests/integration/collab` on PostgreSQL) |
 | Live sharing after that deploy (sample provider) | **Passed 5/5**: owner view, save version, version diff, client view, delete |
+| GitHub Actions on `main` at `4e744eb` (third review) | **All four jobs passed** |
+| Live API after that deploy | **Passed**: HSTS header present (new in this build), health ok, sharing check 5/5 (sample only) |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in
