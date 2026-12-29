@@ -4,7 +4,18 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `3671fa1`, the comprehensive upgrade (benchmark, collaboration hardening,
+Latest deploy: commit `8231a90` (start-screen polish, styled page scrollbar, Decision Ripple
+table in its own scroll panel), deployed on 29 Dec 2026. Frontend-only change. Checks on that
+deploy:
+
+- GitHub Actions on `main`: all four jobs passed (22 browser tests, including the new table
+  panel test); Vercel: deployment succeeded;
+- the live API is unchanged: `/health/ready` still reports
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- the new layout was checked locally in Chromium at 375–1920 px before the merge, not yet by
+  hand on the deployed site.
+
+Earlier deploy: commit `3671fa1`, the comprehensive upgrade (benchmark, collaboration hardening,
 project backup, accessibility fixes), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed, including the collaboration and hardening tests

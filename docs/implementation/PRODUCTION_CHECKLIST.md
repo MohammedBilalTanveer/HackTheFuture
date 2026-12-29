@@ -67,3 +67,4 @@ test.
 | Date | Commit | Result | By |
 |---|---|---|---|
 | 29 Dec 2026 | `3671fa1` | CI 4/4, health ok, live API checks 13/13 (sample only); browser, live-AI and smoke-script items not yet run | Claude Code session |
+| 29 Dec 2026 | `8231a90` | Frontend-only: CI 4/4 (22 browser tests), Vercel deployed, health unchanged; browser checks on the live site not yet run | Claude Code session |

@@ -100,6 +100,8 @@ Checks on the deployed site and API (29 Dec 2026):
 | GitHub Actions on `main` at `3671fa1` (comprehensive upgrade) | **All four jobs passed** (PostgreSQL hardening tests included) |
 | `/health/ready` after that deploy | **Passed**: database connected and migrated, signing configured, 2 providers |
 | New features on the live API (sample provider, no AI calls) | **Passed 13/13**: notices; import verifies and demotes a forged token; passcode required, wrong one refused, right one opens, failure audited; stale reply 409; current reply accepted; CORS allows the passcode header; workspace deleted |
+| GitHub Actions on `main` at `8231a90` (start screen, page scrollbar, Ripple table panel) | **All four jobs passed** (22 browser tests) |
+| `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in
 `docs/implementation/PRODUCTION_CHECKLIST.md`.

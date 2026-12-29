@@ -48,6 +48,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Workspace scroll panels | From 1024 px the original request and the review panel each scroll on their own, so long findings lists never stretch the page; the tab bar and filters stay pinned; styled scrollbar, fade edges and Back to top. Phones keep one page scroll |
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
 | Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
+| Start screen and Ripple table polish | Hero aligned with the request form; the AI provider choice above a full-width privacy strip with a "Privacy details" disclosure; clearer copy; a styled page scrollbar; the Decision Ripple table scrolls in its own panel with pinned headings from 1024 px |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -131,9 +132,13 @@ Production (29 Dec 2026):
 - `53a6365` deploy: fixes from a second review (a slow-AI timeout keeps its error,
   screen-reader announcement order, no extra CORS preflight on GET requests); all four GitHub
   Actions jobs passed and the live API health check is unchanged;
-- latest deploy (commit `3671fa1`, the comprehensive upgrade): all four GitHub Actions jobs
-  passed; the database connected and migrated; 13 checks of the new features on the live API
-  passed (notices, verified import, passcode links, stale-reply guard, CORS).
+- `3671fa1` deploy (the comprehensive upgrade): all four GitHub Actions jobs passed; the
+  database connected and migrated; 13 checks of the new features on the live API passed
+  (notices, verified import, passcode links, stale-reply guard, CORS);
+- latest deploy (commit `8231a90`): start-screen polish (hero aligned with the form, provider
+  choice above a full-width privacy strip, new copy), a styled page scrollbar, and the Decision
+  Ripple table in its own scroll panel; all four GitHub Actions jobs passed and the live API
+  health check is unchanged.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
