@@ -235,3 +235,15 @@ def test_migration_0002_keeps_existing_invitations(tmp_path: Path) -> None:
     with Database(dsn).session() as s:
         inv = s.get(Invitation, "i1")
         assert inv is not None and inv.passcode_hash is None and inv.passcode_failures == 0
+
+
+def test_unreachable_database_leaves_analysis_working(
+    make_client: Callable[..., TestClient],
+) -> None:
+    # An expired free database must not take the whole API down.
+    client = make_client(database_url="postgresql://u:p@127.0.0.1:1/nodb")
+    ready = client.get("/health/ready").json()
+    assert ready["collaboration"] is False
+    assert client.post("/api/v1/analyse", json={"request_text": "a site"}).status_code == 200
+    shared = client.post("/api/v1/workspaces", json={"state": {}})
+    assert shared.status_code in (422, 503)

@@ -20,6 +20,8 @@ from app.db.session import Database
 from app.services import provenance, retention
 from app.services.extract import ExtractionRunner
 
+log = logging.getLogger(__name__)
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
@@ -82,12 +84,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 def _database(settings: Settings) -> Database | None:
-    """Collaboration is enabled only with a configured database (migrated at startup)."""
+    """Collaboration is enabled only with a configured, reachable database (migrated at startup).
+
+    An unreachable or expired database must not take analysis down with it: the API starts with
+    collaboration off (`/health/ready` shows it) and the in-memory AI budget applies.
+    """
     dsn = settings.database_dsn()
     if dsn is None:
         return None
     db = Database(dsn)
-    db.migrate()
+    try:
+        db.migrate()
+    except Exception:
+        log.exception("database unavailable at startup; collaboration is off until restart")
+        db.engine.dispose()
+        return None
     retention.run_once(db)
     return db
 
