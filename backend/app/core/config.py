@@ -80,6 +80,15 @@ class Settings(BaseSettings):
                 "APP_ENV=production requires WORKSPACE_SIGNING_SECRET (at least 32 characters)."
             )
 
+    def production_warnings(self) -> list[str]:
+        """Settings that are allowed but probably wrong in production (logged at startup)."""
+        if self.app_env == "production" and self.trusted_proxy_hops == 0:
+            return [
+                "TRUSTED_PROXY_HOPS=0 in production: behind a proxy every visitor may share one "
+                "rate-limit allowance. Set TRUSTED_PROXY_HOPS=1 on Render."
+            ]
+        return []
+
     def database_dsn(self) -> str | None:
         """SQLAlchemy URL; Render/Heroku-style postgres:// URLs use the psycopg 3 driver."""
         raw = self.database_url.get_secret_value().strip() if self.database_url else ""

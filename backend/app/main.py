@@ -36,6 +36,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     settings.require_production_secrets()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    for warning in settings.production_warnings():
+        log.warning(warning)
     provenance.configure(settings.signing_secret())
     db = _database(settings)
 

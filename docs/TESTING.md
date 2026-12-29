@@ -17,7 +17,7 @@ python scripts/measure_backend.py                 # server-side latency (PERFORM
 CI jobs: `backend` (also runs the collaboration and hardening tests on **PostgreSQL 17**),
 `frontend`, `e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
 
-## Backend — 261 tests (`backend/tests/`)
+## Backend — 262 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -41,7 +41,7 @@ The collaboration files run on SQLite by default and on PostgreSQL when `TEST_DA
 set. On PostgreSQL 16 locally, removing the workspace row lock lets 7 of 5 replies in, so the
 concurrency test does catch the race.
 
-## Frontend — 55 unit/integration tests (`frontend/src/test/`)
+## Frontend — 58 unit/integration tests (`frontend/src/test/`)
 
 | File | Covers |
 |---|---|
@@ -51,6 +51,7 @@ concurrency test does catch the race.
 | `project.test.tsx` | Project file build/parse, size and format limits, import preview, server re-verification, damaged history skipped |
 | `wake.test.tsx` | Sleeping server: waking-up dialog, minimise, never-wakes, awake server shows nothing |
 | `units.test.ts`, `a11y.test.tsx` | Pure review actions; axe in jsdom |
+| `stale-storage.test.tsx` | Old or damaged saved drafts, history and owner access are dropped, not rendered; the error boundary shows a message and keeps a client's review key |
 
 ## Browser end-to-end — 22 tests (`frontend/e2e/`, Playwright + axe)
 
@@ -69,6 +70,25 @@ Every source, style, test and script file is now at most 150 lines (largest: 150
 `frontend/src` and `backend/app`). Splits follow responsibilities; behaviour is unchanged:
 the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
 the PDF text are identical, and the built CSS is byte-identical.
+
+## Fifth review (29 Dec 2026)
+
+All checks clean again. Reading the code found:
+
+- **Code quality / reliability (crash):** saved drafts, history and owner access were read back
+  from `sessionStorage` with an unchecked cast. A draft saved by an older version of the app (each
+  redeploy can change the shape) crashed the page: `Cannot read properties of undefined`, and with
+  no error boundary that meant a **blank screen**. Saved data is now shape-checked
+  (`lib/guards.ts`) and anything unrecognised is dropped; an error boundary
+  (`components/common/ErrorBoundary.tsx`) shows "This page could not be shown" with a
+  "Start again" button that clears the owner's saved draft data (not a client's review key) and
+  reloads. The stale-draft test failed before the fix;
+- **Security / operations:** `TRUSTED_PROXY_HOPS` exists only in `render.yaml`, and the Render
+  service was created by hand. If it is unset, every visitor may share one rate-limit allowance.
+  The API now logs a warning at startup in production when it is 0. Not verified on Render from
+  here; see the production checklist.
+
+Main bundle 97.6 → 98.1 kB compressed; 22 browser tests with axe pass.
 
 ## Fourth review (29 Dec 2026)
 
@@ -109,10 +129,10 @@ no clickable non-buttons, no positive `tabIndex`.
 | Check | Result |
 |---|---|
 | Ruff lint + format, mypy (`app`, `evaluation`) | Passed |
-| pytest | **261 passed** (188 at `53a6365`) |
+| pytest | **262 passed** (188 at `53a6365`) |
 | Collaboration + hardening on PostgreSQL 16 | **30 passed**, three runs in a row (after the fourth review) |
 | ESLint, `tsc --noEmit` | Passed |
-| Vitest | **55 passed** (40 at `53a6365`) |
+| Vitest | **58 passed** (40 at `53a6365`) |
 | Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |

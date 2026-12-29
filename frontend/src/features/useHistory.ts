@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { isObject, isState } from "../lib/guards";
 import type { AnalysisResponse, VersionSummary, WorkspaceState } from "../types/api";
 
 /** A browser-held version. State is re-verified by the server whenever it is used again. */
@@ -26,10 +27,15 @@ export function summarise(r: AnalysisResponse): VersionSummary {
   };
 }
 
+const isSnapshot = (v: unknown): v is Snapshot =>
+  isObject(v) && typeof v.id === "string" && typeof v.label === "string" && typeof v.at === "string"
+  && isState(v.state) && isObject(v.summary);
+
 function load(): Snapshot[] {
   try {
     const raw = sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Snapshot[]) : [];
+    const data: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data.filter(isSnapshot) : [];
   } catch {
     return [];
   }

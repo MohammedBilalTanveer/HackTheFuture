@@ -64,7 +64,7 @@ time** go to Needs review before any rule can confirm them.
 | Path | Responsibility |
 |---|---|
 | `lib/api.ts`, `lib/http.ts` | The only API client (endpoints; ids encoded in paths) and its fetch wrapper (timeouts, cancel, typed errors) |
-| `lib/format.ts`, `lib/clipboard.ts`, `lib/session.ts` | Copy text, clipboard fallback, tab storage |
+| `lib/format.ts`, `lib/clipboard.ts`, `lib/session.ts`, `lib/guards.ts` | Copy text, clipboard fallback, tab storage; shape checks for saved data and files |
 | `lib/router.ts` | Tiny history-API router (`useRoute`, `navigate`, fragment reading) |
 | `lib/projectFile.ts`, `features/useProjectImport.ts` | Versioned project file (build, parse, limits); server re-verification on import |
 | `features/useWorkspace.ts` | Input, analysis, recalculation, undo, restore, reset |
@@ -73,7 +73,7 @@ time** go to Needs review before any rule can confirm them.
 | `features/useHistory.ts`, `useShare.ts`, `useProjectActions.ts`, `useClientReview.ts` | Tab version history; owner collaboration state; save/restore/import; the invited client's data |
 | `design-system/` | Icon, ProgressRing/Meter, Dialog, EmptyState, Stat, Toast, PageHeader |
 | `pages/` | `StartPage`, `RipplePage`, `HistoryPage`, `SharePage`, `ReviewPage` (all but Start lazy-loaded) |
-| `components/` | `layout` (shell, workspace, summary), `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D split into layout, nodes and controls), `history`, `share`, `common` |
+| `components/` | `common` includes the app-wide `ErrorBoundary`; `layout` (shell, workspace, summary), `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D split into layout, nodes and controls), `history`, `share`, `common` |
 | `index.css`, `styles/` | Tokens and base; component styles in cascade order (surfaces, scroll, controls) and accessibility modes |
 | `types/api.ts`, `outputs.ts`, `intel.ts`, `collab.ts` | Typed mirror of backend contracts |
 

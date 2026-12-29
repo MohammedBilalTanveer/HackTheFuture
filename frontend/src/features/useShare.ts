@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { ApiError, owner } from "../lib/api";
+import { isObject } from "../lib/guards";
 import type { WorkspaceState } from "../types/api";
 import type { OwnerStatus, OwnerWorkspace } from "../types/collab";
 
@@ -15,7 +16,12 @@ const KEY = "briefready.share.v1";
 function loadAccess(): OwnerAccess | null {
   try {
     const raw = sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as OwnerAccess) : null;
+    const data: unknown = raw ? JSON.parse(raw) : null;
+    if (!isObject(data)) return null;
+    const { workspaceId, token } = data;
+    // Same format check as a pasted owner link; anything else is ignored.
+    return typeof workspaceId === "string" && typeof token === "string"
+      ? parseOwnerFragment(`owner=${workspaceId}.${token}`) : null;
   } catch {
     return null;
   }

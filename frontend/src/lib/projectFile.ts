@@ -5,6 +5,7 @@
  */
 import type { Snapshot } from "../features/useHistory";
 import type { AnalysisResponse, WorkspaceState } from "../types/api";
+import { isObject, isState } from "./guards";
 
 export const PROJECT_FORMAT = "briefready.project";
 export const FORMAT_VERSION = 1;
@@ -48,9 +49,6 @@ export function projectFileName(now = new Date()): string {
 
 export class ProjectFileError extends Error {}
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isState = (v: unknown): v is WorkspaceState =>
-  isObject(v) && typeof v.original_text === "string" && Array.isArray(v.findings);
 
 /** Check the envelope only. The server validates and re-verifies every state in it. */
 export function parseProjectFile(text: string): ProjectFile {

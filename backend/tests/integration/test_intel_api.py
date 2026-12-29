@@ -95,3 +95,15 @@ def test_production_requires_signing_secret() -> None:
     app = create_app(settings)
     app.dependency_overrides[get_settings] = lambda: settings
     assert TestClient(app).get("/health/ready").json()["signing"] == "configured"
+
+
+def test_production_warns_when_proxy_hops_are_not_set(caplog: pytest.LogCaptureFixture) -> None:
+    base = {"_env_file": None, "workspace_signing_secret": "x" * 40}
+    with caplog.at_level("WARNING"):
+        create_app(Settings(**base, app_env="production"))  # type: ignore[arg-type]
+    assert "TRUSTED_PROXY_HOPS=0" in caplog.text
+    caplog.clear()
+    with caplog.at_level("WARNING"):
+        create_app(Settings(**base, app_env="production", trusted_proxy_hops=1))  # type: ignore[arg-type]
+        create_app(Settings(**base, app_env="development"))  # type: ignore[arg-type]
+    assert "TRUSTED_PROXY_HOPS" not in caplog.text

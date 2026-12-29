@@ -26,6 +26,9 @@ test.
 
 - [x] `GET /health/ready` → `status ok`, `providers_configured: 2`, `signing: configured`,
       `collaboration: true`.
+- [ ] Render → Environment has `TRUSTED_PROXY_HOPS=1` (the service was created by hand, so
+      `render.yaml` values were not applied). Without it the startup log shows a
+      `TRUSTED_PROXY_HOPS=0 in production` warning.
 - [ ] Render logs show `0002_hardening` applied, with no errors.
 - [ ] `python scripts/smoke_check.py --frontend https://hack-the-future-alpha.vercel.app --api
       https://hackthefuture-ds6l.onrender.com` → 20/20 (sample only, no AI cost).

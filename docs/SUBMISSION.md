@@ -52,6 +52,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | File-size refactor and review | Every code, style, test and script file is now 150 lines or fewer, split by responsibility with no behaviour change (same tests, identical benchmark numbers and CSS); review fixes: ids URL-encoded in request paths, the last backend `type: ignore` removed, duplicated helpers and a duplicated test fixture removed |
 | Third review | HTTPS-only header (HSTS) on the API and the site; the owner page no longer reads every saved version's full brief (only the current one); remaining script type-ignore removed |
 | Fourth review | Passcode lockout made race-safe: 24 parallel wrong guesses were all checked before (limit 10), now exactly 10 are; the owner-link box no longer goes into browser form history or spell-check |
+| Fifth review | A draft saved by an older app version crashed the page (blank screen): saved data is now shape-checked, and an error boundary shows a message with "Start again" instead of a blank page; the API warns at startup if `TRUSTED_PROXY_HOPS` is unset in production |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -104,9 +105,9 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 After the comprehensive upgrade (29 Dec 2026):
 
-- backend: **261 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
+- backend: **262 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
   and Ripple property tests; the 30 collaboration tests also pass on PostgreSQL 16;
-- frontend: **55 tests passed**;
+- frontend: **58 tests passed**;
 - browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or
   critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.

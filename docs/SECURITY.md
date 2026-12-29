@@ -85,7 +85,7 @@ Residual risks:
 | Per-IP limit on the AI-free but CPU-bound endpoints (`/recalculate`, `/compare/apply`, `/versions/diff`): 120/min, 5000/day (`COMPUTE_RATE_PER_MINUTE`, `COMPUTE_RATE_PER_DAY`) | `api/deps.py` |
 | Limiter memory is bounded: addresses idle for a day are swept; window counts use binary search | `core/rate_limit.py` |
 | Deployment-wide cap on live AI requests, 300 per UTC day, plus the per-IP AI limits. With a database these are **durable and shared**: counters in `usage_counters`, so a restart does not reset them and every instance sees the same count. IPs are stored only as keyed hashes. If the counter store fails, live AI requests are refused (503 `budget_unavailable`), never allowed | `core/durable_budget.py`, `test_daily_ai_budget_survives_a_restart`, `test_per_address_minute_limit_is_shared_between_instances`, `test_budget_fails_closed_when_the_database_is_unavailable` |
-| Trusted proxy hops for client IP (`TRUSTED_PROXY_HOPS`). If `X-Forwarded-For` has fewer entries than trusted hops, the connecting peer is used, never the client-controlled left-most entry | `core/rate_limit.py` |
+| Trusted proxy hops for client IP (`TRUSTED_PROXY_HOPS`). If `X-Forwarded-For` has fewer entries than trusted hops, the connecting peer is used, never the client-controlled left-most entry. In production the API logs a startup warning if it is 0 | `core/rate_limit.py`, `core/config.py` |
 | Concurrency cap on provider calls (`LLM_MAX_CONCURRENCY`) | `services/extract.py` |
 | Provider timeout and max output tokens | adapters |
 | One bounded retry (timeouts/5xx/invalid output; never on 429/quota) | `services/extract.py` |
