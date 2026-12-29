@@ -1,7 +1,8 @@
 """Profiles and version comparison. Deterministic; no AI call."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.deps import enforce_compute_limit
 from app.domain.profiles import PROFILES
 from app.schemas.intel import ProfileInfo
 from app.schemas.versions import DiffRequest, VersionDiff
@@ -17,7 +18,9 @@ def profiles() -> list[ProfileInfo]:
     return [profile_info(p) for p in PROFILES.values() if p.supported]
 
 
-@router.post("/versions/diff", response_model=VersionDiff)
+@router.post(
+    "/versions/diff", response_model=VersionDiff, dependencies=[Depends(enforce_compute_limit)]
+)
 def versions_diff(body: DiffRequest) -> VersionDiff:
     """Compare two browser-held versions. Both are re-verified before comparing."""
     request_id = new_request_id()

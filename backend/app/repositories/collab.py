@@ -139,6 +139,17 @@ def list_responses(
     return list(db.scalars(query.order_by(ClientResponse.created_at.desc())))
 
 
+def count_versions(db: Session, workspace_id: str) -> int:
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(WorkspaceVersion)
+            .where(WorkspaceVersion.workspace_id == workspace_id)
+        )
+        or 0
+    )
+
+
 def count_responses(db: Session, workspace_id: str) -> int:
     return (
         db.scalar(

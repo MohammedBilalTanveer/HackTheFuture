@@ -32,6 +32,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings.collab_rate_per_day,
             message="Too many sharing requests from this address. Please wait and retry.",
         ),
+        compute_limiter=RateLimiter(
+            settings.compute_rate_per_minute,
+            settings.compute_rate_per_day,
+            message="Too many updates from this address. Please wait a moment and retry.",
+        ),
         db=_database(settings),
     )
     install_error_handlers(app)

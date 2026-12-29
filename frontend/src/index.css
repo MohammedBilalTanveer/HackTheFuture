@@ -108,6 +108,44 @@
     color: transparent;
   }
 
+  /*
+   * Independent scroll panels (workspace, 1024 px and up). Thin indigo thumb (#7177d1, 4:1 on
+   * white), a transparent track, and a reserved gutter so content never jumps when it appears.
+   */
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: #7177d1 transparent;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: contain;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 6px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: linear-gradient(#7177d1, #4f6bd8) padding-box;
+  }
+  .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(#4f46e5, #1d4ed8) padding-box;
+  }
+  .scroll-fade-top,
+  .scroll-fade-bottom {
+    @apply pointer-events-none absolute inset-x-0 h-8 transition-opacity duration-200 motion-reduce:transition-none;
+  }
+  .scroll-fade-top {
+    top: 0;
+    background: linear-gradient(#fff, rgb(255 255 255 / 0));
+  }
+  .scroll-fade-bottom {
+    bottom: 0;
+    background: linear-gradient(rgb(255 255 255 / 0), #fff);
+  }
+
   /* Buttons */
   .btn-primary {
     @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[var(--shadow-lift)] disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 disabled:hover:brightness-100 disabled:hover:shadow-[var(--shadow-soft)] motion-reduce:transition-none;
@@ -153,6 +191,15 @@
   }
   .kbd {
     @apply rounded border border-slate-300 bg-slate-50 px-1 text-[11px] font-medium text-ink-700;
+  }
+}
+
+/* aria-disabled keeps a button focusable (so focus is not lost mid-update) but looks disabled. */
+@layer components {
+  [aria-disabled="true"].btn-secondary,
+  [aria-disabled="true"].btn-accept,
+  [aria-disabled="true"].btn-quiet-danger {
+    @apply cursor-not-allowed opacity-50;
   }
 }
 

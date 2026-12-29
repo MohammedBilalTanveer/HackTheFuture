@@ -39,7 +39,8 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | 2.1.1 / 2.1.2 Keyboard, no trap | Every action is a native button, link or input. Tabs follow the ARIA pattern (arrows, Home, End). Native `<dialog>` closes on Escape | Playwright keyboard test, Vitest |
 | 2.4.1 Bypass blocks | "Skip to content" link | Playwright |
 | 2.4.2 Page titled | Each route sets `document.title` | Playwright |
-| 2.4.3 Focus order, 2.4.11 Focus not obscured | DOM order follows the visual order. The header is short, and sticky regions never cover focused controls | manual review |
+| 2.4.3 Focus order, 2.4.11 Focus not obscured | DOM order follows the visual order. The header is short, and sticky regions never cover focused controls. After Accept, Edit or Restore, focus returns to the same finding card (its buttons are `aria-disabled` during the update rather than `disabled`, which would drop focus); after Reject, focus moves to the findings panel. Only the selected tab sets `aria-controls` | manual review; Vitest `keeps focus on the same finding card after Accept` |
+| 2.1.1 Keyboard (scroll panels) | From 1024 px the original request and review panels scroll on their own; both are focusable so the arrow keys scroll them | Playwright `wide workspace: the review panel scrolls on its own` (axe included) |
 | 2.4.7 Focus visible | A global `:focus-visible` 2 px ring, kept under forced colours | Playwright (outline is not `none`) |
 | 2.5.3 Label in name | Shortened navigation labels at tablet width keep the full label as the accessible name | Playwright (accessible names match) |
 | 2.5.8 Target size (minimum) | Buttons and chips are at least 24 × 24 px | manual review |

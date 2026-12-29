@@ -31,6 +31,22 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+test("wide workspace: the review panel scrolls on its own and the page stays short", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await analyseSample(page);
+  const panel = page.locator("#panel-findings");
+  const m = await panel.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight, oy: getComputedStyle(el).overflowY }));
+  expect(m.oy).toBe("auto");
+  expect(m.scroll).toBeGreaterThan(m.client); // the long findings list scrolls inside the panel…
+  const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(pageHeight).toBeLessThan(900 * 1.6); // …instead of stretching the page
+  await expect(page.getByRole("tablist", { name: "Review sections" })).toBeVisible();
+  await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.getByRole("button", { name: "Back to top" }).click();
+  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBe(0);
+  await expectNoSeriousViolations(page, "wide workspace with scroll panels");
+});
+
 test("mobile workspace and ripple pass axe", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await analyseSample(page);

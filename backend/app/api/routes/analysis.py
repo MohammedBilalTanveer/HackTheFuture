@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.deps import (
     Runtime,
+    enforce_compute_limit,
     enforce_rate_limit,
     get_provider_factory,
     get_runtime,
@@ -44,7 +45,9 @@ async def analyse_request(
     return analyse(body.request_text, extraction, adapter.name, mode)
 
 
-@router.post("/recalculate", response_model=AnalysisResponse)
+@router.post(
+    "/recalculate", response_model=AnalysisResponse, dependencies=[Depends(enforce_compute_limit)]
+)
 def recalculate(body: RecalculateRequest) -> AnalysisResponse:
     """Rebuild every derived output from the current findings. No AI call."""
     return derive(body.state, new_request_id())

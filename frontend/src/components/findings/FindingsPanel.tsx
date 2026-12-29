@@ -58,7 +58,7 @@ export function FindingsPanel({ result, selectedId, disabled, actions, onAcceptA
           <Icon name="check" /> Accept all verified ({pendingConfirmed})
         </button>
       </div>
-      <div className="flex flex-col-reverse gap-3 @3xl:flex-row-reverse @3xl:items-center @3xl:justify-between">
+      <div className="z-[5] -mx-1 flex flex-col-reverse gap-3 bg-white px-1 py-2 @3xl:flex-row-reverse @3xl:items-center @3xl:justify-between lg:sticky lg:-top-4 lg:border-b lg:border-slate-100">
         <div role="group" aria-label="Filter findings by status" className="flex flex-wrap gap-1.5">
           {chips.map(([id, label, n]) => (
             <button key={id} type="button" className="chip" aria-pressed={filter === id} onClick={() => setFilter(id)}>

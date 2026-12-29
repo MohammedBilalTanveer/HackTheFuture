@@ -52,18 +52,20 @@ does not prove a client said it, because the user pastes the text.
 | Token leaks via logs, referrers or history | Tokens travel in `Authorization: Bearer`; links carry them in the URL fragment (never sent to servers), which the app strips from the address bar; `Referrer-Policy: no-referrer`; logs hold method/path/status only | `useShare.ts`, `ReviewPage.tsx`, E2E |
 | Cross-project access | Every query is scoped by workspace id; owner lookup needs id **and** token hash; an invite resolves to one workspace | `test_owner_access_requires_the_matching_token`, E2E (invite token refused on owner API) |
 | Enumeration | Every owner failure returns the same 404 | `owner_workspace` |
-| Client exceeding their role | Separate token prefixes and dependencies; client endpoints are read-only plus responses; the client view omits user notes, Needs review findings, provenance and provider details | `test_client_review_is_least_privilege` |
+| Client exceeding their role | Separate token prefixes and dependencies; client endpoints are read-only plus responses; the client view omits user notes (the client brief is re-rendered without the owner's notes section), Needs review findings, provenance and provider details | `test_client_review_is_least_privilege`, `test_owner_notes_never_reach_the_client` |
 | Client silently changing the brief | Responses never edit findings. Owner acceptance only records intent; changes go through server-recomputed, consent-gated Scope Delta | `test_owner_resolution_and_deletion_cascade`, E2E |
 | Stale or forwarded links | Expiry (1–30 days, capped by workspace expiry), instant revocation (410), last-opened time, audit log | `test_revocation_and_expiry`, `test_invitation_never_outlives_workspace` |
 | Tampered stored state | Every stored version is re-derived on read, so provenance and spans are re-checked | `test_saved_versions_are_reverified` |
 | History rewriting | Versions are append-only; restore copies forward; audit events are insert-only | `test_versions_restore_and_diff_never_rewrite_history` |
-| Spam and storage abuse | Per-IP collaboration limit (60/min, 2000/day); response body ≤ 1,000 chars; ≤ 200 responses per workspace; 256 KB body cap | `test_collaboration_rate_limit` |
+| Spam and storage abuse | Per-IP collaboration limit (60/min, 2000/day); response body ≤ 1,000 chars; ≤ 200 responses and ≤ 100 saved versions per workspace (429 `version_limit`); 256 KB body cap | `test_collaboration_rate_limit`, `test_saved_versions_are_capped` |
 | Data kept too long | 30-day retention, purge at startup and on share; owner delete cascades | `test_expired_workspaces_are_hidden_and_purged` |
 | Silent ephemeral storage | Without `DATABASE_URL` the endpoints return 503 `collaboration_unavailable`; there is no in-memory fallback | `test_disabled_without_database` |
 | Production started without a signing key | `APP_ENV=production` refuses to start without `WORKSPACE_SIGNING_SECRET` | `test_production_requires_signing_secret` |
 
 Residual risks: anyone holding a link has its rights until it expires or is revoked; there is
-no client identity proof; the collaboration rate limiter is per instance. Render's free
+no client identity proof; the collaboration rate limiter is per instance. The response cap is
+checked before insert without a row lock, so parallel posts can overshoot 200 by a few (bounded by
+the rate limit). Render's free
 PostgreSQL expires after a fixed period, so production collaboration needs a paid or
 external database for long-term use.
 
@@ -72,17 +74,20 @@ external database for long-term use.
 | Control | Where |
 |---|---|
 | 3,000-character limit (request and reply) | Pydantic schemas, UI counter |
-| Request body cap (`MAX_BODY_BYTES`, default 256 KB) | `core/middleware.py` |
+| Request body cap (`MAX_BODY_BYTES`, default 256 KB). Checked on `Content-Length` and also counted as bytes arrive, so a chunked upload is stopped at the cap instead of being buffered whole | `core/middleware.py` (`BodyLimit`) |
 | Per-IP rate limit, 10/min and 100/day on AI endpoints | `core/rate_limit.py` |
+| Per-IP limit on the AI-free but CPU-bound endpoints (`/recalculate`, `/compare/apply`, `/versions/diff`): 120/min, 5000/day (`COMPUTE_RATE_PER_MINUTE`, `COMPUTE_RATE_PER_DAY`) | `api/deps.py` |
+| Limiter memory is bounded: addresses idle for a day are swept; window counts use binary search | `core/rate_limit.py` |
 | Deployment-wide cap on live AI requests, 300 per rolling 24 h; fails closed with 503 (`LIVE_REQUESTS_PER_DAY`) | `core/rate_limit.py` |
-| Trusted proxy hops for client IP (`TRUSTED_PROXY_HOPS`) | `core/rate_limit.py` |
+| Trusted proxy hops for client IP (`TRUSTED_PROXY_HOPS`). If `X-Forwarded-For` has fewer entries than trusted hops, the connecting peer is used, never the client-controlled left-most entry | `core/rate_limit.py` |
 | Concurrency cap on provider calls (`LLM_MAX_CONCURRENCY`) | `services/extract.py` |
 | Provider timeout and max output tokens | adapters |
 | One bounded retry (timeouts/5xx/invalid output; never on 429/quota) | `services/extract.py` |
 | CORS allowlist of exact origins; `*` is ignored; no cookies (`Authorization` header allowed for collaboration only) | `main.py` |
 | API headers: `default-src 'none'; frame-ancestors 'none'` CSP, `Cache-Control: no-store` (responses hold client text), nosniff, DENY framing, no-referrer, Permissions-Policy | `core/middleware.py` |
 | Frontend headers: CSP (`self` only for scripts, styles, fonts, images (+ `data:`); `connect-src` = self + the Render API; no objects, base, forms or framing), COOP, nosniff, DENY framing, no-referrer, Permissions-Policy. Static assets keep Vercel's normal caching | `frontend/vercel.json` |
-| Generic error messages with a request ID | `core/errors.py` |
+| Generic error messages with a request ID. Unexpected errors are caught inside the request guard, so a 500 still carries the security headers, CORS headers and the log line | `core/errors.py`, `core/middleware.py` |
+| Provenance tokens are compared as bytes, so a malformed (non-ASCII) token is rejected as invalid instead of crashing the request | `services/provenance.py` |
 
 The rate limiter and daily budget are in-memory: fine for one Render instance, but they reset
 on restart, and several instances would each keep their own counts (use a shared store if

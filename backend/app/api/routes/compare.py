@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.deps import (
     Runtime,
+    enforce_compute_limit,
     enforce_rate_limit,
     get_provider_factory,
     get_runtime,
@@ -47,7 +48,9 @@ async def compare(
     )
 
 
-@router.post("/compare/apply", response_model=AnalysisResponse)
+@router.post(
+    "/compare/apply", response_model=AnalysisResponse, dependencies=[Depends(enforce_compute_limit)]
+)
 def apply(body: ApplyChangesRequest) -> AnalysisResponse:
     """Apply only accepted proposals, then recalculate. Nothing else changes."""
     state = apply_changes(body.state, body.reply, body.proposals, body.accepted_ids, body.choices)

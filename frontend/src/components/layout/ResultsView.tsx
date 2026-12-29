@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
 import { Icon } from "../../design-system/Icon";
 import { ProgressRing } from "../../design-system/ProgressRing";
@@ -17,25 +17,6 @@ import { ReadinessCard } from "../readiness/ReadinessCard";
 import { OriginalText } from "../request/OriginalText";
 
 export type WorkspaceTab = "findings" | "readiness" | "brief" | "checklist" | "questions" | "changes";
-
-/**
- * Sticky only when the whole panel fits on screen, so the original text stays beside the findings
- * without ever creating a second scroll area.
- */
-function useFitsViewport(offset: number) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
-  const [fits, setFits] = useState(false);
-  useEffect(() => {
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const check = () => setFits(el.offsetHeight + offset + 16 <= window.innerHeight);
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    window.addEventListener("resize", check);
-    check();
-    return () => { ro.disconnect(); window.removeEventListener("resize", check); };
-  }, [el, offset]);
-  return { attach: setEl, fits };
-}
 
 function SummaryRow({ result, onTab }: { result: AnalysisResponse; onTab: (t: WorkspaceTab) => void }) {
   const r = result.readiness;
@@ -87,14 +68,28 @@ export function ResultsView({ result, ws, flow, canCompare, sampleReply, onCompa
   providerSlot: React.ReactNode;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { attach: stickyRef, fits: stickyFits } = useFitsViewport(88);
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const busy = ws.phase !== "idle";
+  /** Summary tiles open a tab; on wide screens also bring the two panels fully into view. */
+  const openTab = (t: WorkspaceTab) => {
+    setTab(t);
+    if (window.matchMedia?.("(min-width: 64rem)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gridRef.current?.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }
+  };
   const spanById = (id: string) => result.not_yet_classified.find((s) => s.id === id);
 
   const actions = {
     onSelect: (id: string) => setSelectedId((cur) => (cur === id ? null : id)),
     onAccept: (id: string) => ws.update((s) => review.accept(s, id), "Finding accepted."),
-    onReject: (id: string) => ws.update((s) => review.reject(s, id), "Finding rejected."),
+    onReject: async (id: string) => {
+      await ws.update((s) => review.reject(s, id), "Finding rejected.");
+      // The rejected card moves to the collapsed "Rejected" list; keep focus inside the panel.
+      if (!document.activeElement || document.activeElement === document.body) {
+        document.getElementById("panel-findings")?.focus({ preventScroll: true });
+      }
+    },
     onRestore: (id: string) => ws.update((s) => review.restore(s, id), "Finding restored."),
     onEdit: (id: string, text: string) => ws.update((s) => review.edit(s, id, text), "Finding edited."),
     onAddNote: (item: string, text: string) => ws.update((s) => review.addNote(s, item, text), "Note added."),
@@ -128,17 +123,20 @@ export function ResultsView({ result, ws, flow, canCompare, sampleReply, onCompa
           <Link to="/ripple" className="btn-secondary"><Icon name="ripple" /> Decision Ripple</Link>
         </div>
       </div>
-      <SummaryRow result={result} onTab={setTab} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div ref={stickyRef} className={stickyFits ? "lg:sticky lg:top-22" : ""}>
-          <OriginalText text={result.original_text} findings={result.findings} unclassified={result.not_yet_classified}
-            vague={result.vague_flags} selectedId={selectedId} onSelect={actions.onSelect} />
-        </div>
-        <section aria-label="Review" className="card @container min-w-0 p-4 sm:p-6">
+      <SummaryRow result={result} onTab={openTab} />
+      {/*
+        From 1024 px both columns get a fixed, viewport-sized height and scroll on their own, so a
+        long findings list never stretches the page. Below that they stack and scroll with the page.
+      */}
+      <div ref={gridRef} className="grid scroll-mt-20 gap-5 lg:h-[max(34rem,calc(100dvh-6.5rem))] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <OriginalText text={result.original_text} findings={result.findings} unclassified={result.not_yet_classified}
+          vague={result.vague_flags} selectedId={selectedId} onSelect={actions.onSelect}
+          className="scroll-area relative lg:min-h-0 lg:overflow-y-auto" />
+        <section aria-label="Review" className="card @container min-w-0 p-4 sm:p-6 lg:flex lg:min-h-0 lg:flex-col lg:pb-0">
           {ws.phase === "updating" && (
             <p role="status" className="mb-2 text-sm text-ink-600">Recalculating brief, checklist, questions, readiness and ripple…</p>
           )}
-          <Tabs tabs={tabs} active={tab} onChange={(id) => setTab(id as WorkspaceTab)}>
+          <Tabs tabs={tabs} active={tab} onChange={(id) => setTab(id as WorkspaceTab)} scrollable>
             {tab === "findings" && (
               <FindingsPanel result={result} selectedId={selectedId} disabled={busy} actions={actions}
                 onAcceptAll={() => ws.update(review.acceptAllVerified, "All verified findings accepted.")}

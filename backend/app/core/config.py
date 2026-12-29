@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     invite_max_days: int = Field(default=30, ge=1, le=90)
     collab_rate_per_minute: int = Field(default=60, ge=1)
     collab_rate_per_day: int = Field(default=2000, ge=1)
+    # Recalculate / apply / version diff: no AI cost, but each re-derives a full workspace.
+    compute_rate_per_minute: int = Field(default=120, ge=1)
+    compute_rate_per_day: int = Field(default=5000, ge=1)
 
     @field_validator("workspace_signing_secret")
     @classmethod

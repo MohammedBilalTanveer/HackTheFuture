@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { ITEM_LABEL } from "../../lib/format";
 import type { ClientDocument, Finding } from "../../types/api";
@@ -28,6 +28,34 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
   const inputId = useId();
   const source = f.document_id === "original" ? null : replies.find((r) => r.id === f.document_id)?.label;
   const isMissing = f.status === "missing";
+  const cardRef = useRef<HTMLLIElement | null>(null);
+  const refocus = useRef(false);
+
+  /*
+   * Keep the keyboard position. While an update runs the actions are aria-disabled (not
+   * disabled, which would drop focus to <body>), and when it finishes focus returns to this
+   * card's first action — even if the button that was pressed (e.g. Accept) is gone.
+   */
+  const act = (fn: () => void) => () => {
+    if (disabled) return;
+    refocus.current = true;
+    fn();
+  };
+  useEffect(() => {
+    if (!refocus.current || disabled) return;
+    refocus.current = false;
+    const target = cardRef.current?.querySelector<HTMLElement>("[data-action]") ?? cardRef.current;
+    target?.focus({ preventScroll: true });
+  }, [disabled, f.review_state, editing]);
+
+  // Selecting a highlight in the original text brings its card into view in the review panel.
+  // Only where the two panels scroll separately (1024 px+); on one shared page scroll it would
+  // undo OriginalText scrolling the highlight into view.
+  useEffect(() => {
+    if (!selected || !window.matchMedia?.("(min-width: 64rem)").matches) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    cardRef.current?.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [selected]);
 
   function save() {
     if (!draft.trim()) return;
@@ -37,7 +65,7 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
   }
 
   return (
-    <li className={`rounded-xl border bg-white px-4 py-3.5 transition-shadow motion-reduce:transition-none ${
+    <li ref={cardRef} tabIndex={-1} className={`scroll-my-20 rounded-xl border bg-white px-4 py-3.5 transition-shadow motion-reduce:transition-none ${
       selected ? "card-selected" : "border-slate-200 hover:shadow-[var(--shadow-soft)]"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={f.status} />
@@ -60,7 +88,7 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
           <textarea id={inputId} className="input" rows={2} value={draft} maxLength={500}
             onChange={(e) => setDraft(e.target.value)} />
           <div className="flex gap-2">
-            <button type="button" className="btn-primary" onClick={save} disabled={disabled || !draft.trim()}>Save</button>
+            <button type="button" className="btn-primary" onClick={() => { refocus.current = true; save(); }} disabled={disabled || !draft.trim()}>Save</button>
             <button type="button" className="btn-secondary" onClick={() => { setEditing(false); setDraft(f.text); }}>Cancel</button>
           </div>
         </div>
@@ -87,20 +115,20 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
       {!editing && (
         <div className="flex flex-wrap gap-1.5">
           {isMissing ? (
-            <button type="button" className="btn-secondary" disabled={disabled} onClick={() => { setDraft(""); setEditing(true); }}>
+            <button type="button" data-action className="btn-secondary" aria-disabled={disabled || undefined} onClick={act(() => { setDraft(""); setEditing(true); })}>
               Add detail from you
             </button>
           ) : f.review_state === "rejected" ? (
-            <button type="button" className="btn-secondary" disabled={disabled} onClick={() => actions.onRestore(f.id)}>Restore</button>
+            <button type="button" data-action className="btn-secondary" aria-disabled={disabled || undefined} onClick={act(() => actions.onRestore(f.id))}>Restore</button>
           ) : (
             <>
               {f.review_state !== "accepted" && (
-                <button type="button" className="btn-accept" disabled={disabled} onClick={() => actions.onAccept(f.id)}>
+                <button type="button" data-action className="btn-accept" aria-disabled={disabled || undefined} onClick={act(() => actions.onAccept(f.id))}>
                   <Icon name="check" className="h-3.5 w-3.5" />Accept
                 </button>
               )}
-              <button type="button" className="btn-secondary" disabled={disabled} onClick={() => setEditing(true)}>Edit</button>
-              <button type="button" className="btn-quiet-danger" disabled={disabled} onClick={() => actions.onReject(f.id)}>Reject</button>
+              <button type="button" data-action className="btn-secondary" aria-disabled={disabled || undefined} onClick={act(() => setEditing(true))}>Edit</button>
+              <button type="button" data-action className="btn-quiet-danger" aria-disabled={disabled || undefined} onClick={act(() => actions.onReject(f.id))}>Reject</button>
             </>
           )}
         </div>

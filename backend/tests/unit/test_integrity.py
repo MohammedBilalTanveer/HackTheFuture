@@ -247,3 +247,8 @@ def test_signing_secret_must_be_strong() -> None:
     assert ok.signing_secret() == "z" * 32
     blank = Settings(_env_file=None, workspace_signing_secret="  ")  # type: ignore[call-arg]
     assert blank.signing_secret() is None
+
+
+def test_non_ascii_provenance_is_rejected_not_a_crash() -> None:
+    resp = recalc(tamper("f1", provenance="v1.é.x"))  # raised TypeError (HTTP 500) before
+    assert by_id(resp, "f1").status == "needs_review"

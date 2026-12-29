@@ -7,7 +7,8 @@ is why the deployment-wide budget exists. Round 2 runs a single Render instance.
 
 import threading
 import time
-from collections import defaultdict, deque
+from bisect import bisect_right
+from collections import deque
 from collections.abc import Callable
 
 from fastapi import Request
@@ -25,7 +26,9 @@ def client_ip(request: Request, trusted_hops: int) -> str:
     ]
     if len(forwarded) >= trusted_hops:
         return forwarded[-trusted_hops]
-    return forwarded[0] if forwarded else peer
+    # Fewer entries than trusted proxies: the header is incomplete or forged. Never key on the
+    # client-controlled left-most entry; fall back to the connecting peer.
+    return peer
 
 
 class RateLimiter:
@@ -38,20 +41,33 @@ class RateLimiter:
     ) -> None:
         self._message = message
         self._limits = ((60.0, per_minute), (86_400.0, per_day))
-        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._hits: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
         self._clock = clock
+        self._calls = 0
 
     def check(self, key: str) -> None:
         now = self._clock()
         with self._lock:
-            hits = self._hits[key]
+            self._calls += 1
+            if self._calls % 1024 == 0:
+                self._sweep(now)
+            hits = self._hits.setdefault(key, deque())
             while hits and now - hits[0] > 86_400.0:
                 hits.popleft()
             for window, limit in self._limits:
-                if sum(1 for t in hits if now - t <= window) >= limit:
+                # Timestamps are appended in order, so the window count is a binary search.
+                if len(hits) - bisect_right(hits, now - window) >= limit:
                     raise AppError(429, "rate_limited", self._message)
             hits.append(now)
+
+    def _sweep(self, now: float) -> None:
+        """Forget addresses with no hit in the last day, so memory stays bounded."""
+        for key in [k for k, h in self._hits.items() if not h or now - h[-1] > 86_400.0]:
+            del self._hits[key]
+
+    def tracked(self) -> int:
+        return len(self._hits)
 
 
 class DailyBudget:

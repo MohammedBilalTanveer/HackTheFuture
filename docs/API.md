@@ -16,11 +16,11 @@ Every response carries an `X-Request-ID` header. Request text is never echoed in
 | GET | `/health/ready` | Config loaded; number of configured providers (no paid calls) |
 | GET | `/api/v1/providers` | Provider names, labels, configured flag, model ID if configured, default, sample texts |
 | POST | `/api/v1/analyse` | Analyse one request with one provider (rate-limited) |
-| POST | `/api/v1/recalculate` | Rebuild all outputs from the current state — no AI call |
+| POST | `/api/v1/recalculate` | Rebuild all outputs from the current state — no AI call (per-IP compute limit) |
 | POST | `/api/v1/compare` | Propose changes from a client reply — nothing applied (rate-limited) |
-| POST | `/api/v1/compare/apply` | Apply only accepted proposals, then recalculate |
+| POST | `/api/v1/compare/apply` | Apply only accepted proposals, then recalculate (per-IP compute limit) |
 | GET | `/api/v1/profiles` | Supported checklist profiles (only `web-v1`) |
-| POST | `/api/v1/versions/diff` | `{before, after}` states → re-derived diff (no AI call) |
+| POST | `/api/v1/versions/diff` | `{before, after}` states → re-derived diff (no AI call; per-IP compute limit) |
 
 Every `AnalysisResponse` also carries `ripple` (decisions, activities, edges, summary), `risks`
 (rule-based signals) and `profile`. Each question carries `impact_score` and `reasons`.
@@ -108,6 +108,6 @@ offered alternatives, or a reply already in the workspace return 422 `invalid_ch
 | 413 | Text over 3,000 chars or body over `MAX_BODY_BYTES` | `input_too_long`, `body_too_large` |
 | 409 | Accepted change no longer matches the server's recomputation | `stale_proposal` |
 | 422 | Schema/unsupported value, tampered change set | `invalid_request`, `invalid_change` |
-| 429 | Per-IP rate limit | `rate_limited` |
+| 429 | Per-IP rate limit; shared-workspace caps | `rate_limited`, `response_limit`, `version_limit` |
 | 503 | Provider unavailable, timeout, rate-limited/quota, bad output, daily live budget used up | `provider_unavailable`, `provider_timeout`, `provider_rate_limited`, `invalid_model_output`, `daily_budget_reached` |
 | 500 | Unexpected fault (request ID only) | `internal_error` |

@@ -20,6 +20,7 @@ class Runtime:
     runner: ExtractionRunner
     budget: DailyBudget
     collab_limiter: RateLimiter
+    compute_limiter: RateLimiter
     db: Database | None = None
 
 
@@ -47,6 +48,15 @@ def enforce_collab_limit(
 ) -> None:
     """Separate per-IP budget for collaboration endpoints (no AI cost, but public)."""
     runtime.collab_limiter.check(client_ip(request, settings.trusted_proxy_hops))
+
+
+def enforce_compute_limit(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+    runtime: Runtime = Depends(get_runtime),
+) -> None:
+    """Per-IP cap for recalculate, apply and version diff (CPU-bound, no AI call)."""
+    runtime.compute_limiter.check(client_ip(request, settings.trusted_proxy_hops))
 
 
 def get_db(runtime: Runtime = Depends(get_runtime)) -> Database:

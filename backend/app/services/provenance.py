@@ -94,9 +94,10 @@ def check(f: Finding, document: str | None) -> Check:
     if document is None or not f.provenance:
         return "invalid"
     parts = f.provenance.split(".")
-    if len(parts) != 3 or parts[0] != _VERSION:
+    # Tokens are client-supplied: compare bytes, because compare_digest raises on non-ASCII str.
+    if len(parts) != 3 or parts[0] != _VERSION or not f.provenance.isascii():
         return "invalid"
     core, text = _token_parts(f, document)
-    if not hmac.compare_digest(parts[1], core):
+    if not hmac.compare_digest(parts[1].encode(), core.encode()):
         return "invalid"
-    return "valid" if hmac.compare_digest(parts[2], text) else "text_changed"
+    return "valid" if hmac.compare_digest(parts[2].encode(), text.encode()) else "text_changed"

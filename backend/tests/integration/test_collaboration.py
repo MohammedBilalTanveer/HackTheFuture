@@ -12,6 +12,7 @@ from sqlalchemy import create_engine, select, text
 from app.db.models import AuditEvent, Invitation, Workspace
 from app.db.session import Database, utcnow
 from app.providers.sample import SAMPLE_REQUEST
+from app.schemas.findings import Finding
 from app.services.collaboration import token_hash
 
 Json = dict  # type: ignore[type-arg]
@@ -117,6 +118,30 @@ def test_client_review_is_least_privilege(collab: TestClient) -> None:
         ("get", f"/api/v1/workspaces/{ws}/versions/1"),
     ):
         assert getattr(collab, method)(path, headers=auth(token)).status_code in (404, 422)
+
+
+def test_owner_notes_never_reach_the_client(collab: TestClient) -> None:
+    state = sample_state(collab)
+    note = Finding(
+        id="user-note-1",
+        field_id="features",
+        item_id="features.core",
+        text="INTERNAL: pad the estimate by 30%",
+        status="unclear",
+        source_type="user",
+    )
+    state["findings"].append(note.model_dump(mode="json"))
+    resp = collab.post("/api/v1/workspaces", json={"state": state, "title": "Bakery site"})
+    assert resp.status_code == 201
+    ws, owner = resp.json()["workspace_id"], resp.json()["owner_token"]
+    # The owner still sees the note in their own brief...
+    owner_view = collab.get(f"/api/v1/workspaces/{ws}", headers=auth(owner)).json()
+    assert "pad the estimate" in owner_view["result"]["brief"]["text"]
+    # ...but nothing of it reaches the invited client.
+    _, token = invite(collab, ws, owner)
+    view = collab.get("/api/v1/review", headers=auth(token))
+    assert view.status_code == 200
+    assert "pad the estimate" not in view.text and "Notes added by you" not in view.text
 
 
 def test_client_responses_are_validated_and_scoped(collab: TestClient) -> None:
@@ -276,3 +301,15 @@ def test_cors_allows_authorization_header(collab: TestClient) -> None:
         },
     )
     assert "authorization" in resp.headers.get("access-control-allow-headers", "").lower()
+
+
+def test_saved_versions_are_capped(collab: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import collaboration
+
+    monkeypatch.setattr(collaboration, "MAX_VERSIONS", 2)
+    ws, owner = share(collab)  # version 1
+    state = sample_state(collab)
+    url = f"/api/v1/workspaces/{ws}/versions"
+    assert collab.post(url, json={"state": state}, headers=auth(owner)).status_code == 201
+    resp = collab.post(url, json={"state": state}, headers=auth(owner))
+    assert resp.status_code == 429 and resp.json()["error"]["code"] == "version_limit"

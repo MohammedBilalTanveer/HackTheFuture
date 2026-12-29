@@ -14,7 +14,7 @@ cd frontend && npm run test:e2e      # Playwright: starts the real API (sample p
 CI jobs: `backend` (also re-runs the collaboration tests on **PostgreSQL 17**), `frontend`,
 `e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
 
-## Backend — 179 tests (`backend/tests/`)
+## Backend — 188 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -67,14 +67,30 @@ Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and Post
 | Check | Result |
 |---|---|
 | Ruff lint + format, mypy (`app/`) | Passed |
-| pytest | **179 passed** (149 before the upgrade) |
+| pytest | **188 passed** (149 before the upgrade) |
 | ESLint, `tsc --noEmit` (includes e2e) | Passed |
-| Vitest | **32 passed** (19 before) |
-| Playwright + axe | **13 passed**, no serious/critical violations |
+| Vitest | **34 passed** (19 before) |
+| Playwright + axe | **14 passed**, no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
 | Live Gemini, upgraded pipeline (sample request) | **Passed**: 8.0 s, 12 findings, all 12 client quotes verified, Ripple and risks returned |
 | Live OpenAI, upgraded pipeline (sample request) | **Passed**: 17.6 s, 14 findings, all 14 client quotes verified, Ripple and risks returned |
+
+Review fixes (29 Dec 2026). An independent code review found the gaps below; each fix has a
+test that fails without it:
+
+| Gap | Fix | Test |
+|---|---|---|
+| The owner's private notes appeared in the brief shown to the invited client | Client brief re-rendered without the notes section | `test_owner_notes_never_reach_the_client` |
+| A non-ASCII provenance token caused a 500 | Tokens compared as bytes; non-ASCII → invalid | `test_non_ascii_provenance_is_rejected_not_a_crash` |
+| 500 responses had no security or CORS headers | Unexpected errors caught inside the request guard | `test_unexpected_error_keeps_security_and_cors_headers` |
+| Chunked uploads were buffered whole before the size check | Bytes counted as they arrive; 413 at the cap | `test_chunked_body_limit_stops_reading_at_the_cap` |
+| Unlimited saved versions per shared workspace | Cap of 100 (429 `version_limit`) | `test_saved_versions_are_capped` |
+| Rate-limiter memory grew with every new address | Idle addresses swept; binary-search window counts | `test_idle_addresses_are_forgotten` |
+| `/recalculate`, `/compare/apply`, `/versions/diff` had no rate limit | Per-IP compute limit | `test_recalculate_is_rate_limited` |
+| Spoofable `X-Forwarded-For` fallback | Fall back to the connecting peer | `test_client_ip_never_trusts_the_left_most_forwarded_entry` |
+| Client review page called a busy server (429/503/500) an invalid link | Only 401/404/410 mean a bad link; others offer Try again | Vitest `does not call a busy server an invalid link` |
+| Keyboard focus dropped to the page after Accept | Focus returns to the same card | Vitest `keeps focus on the same finding card after Accept` |
 
 UI layout upgrade (29 Dec 2026, Linux container, Chromium 1243, local API with the sample
 provider). Each width was rendered at 900 px height, with full-page screenshots checked by eye:
@@ -86,7 +102,7 @@ provider). Each width was rendered at 900 px height, with full-page screenshots 
 | Header, main and footer left edges | **Identical at every width** (16 / 24 / 32 / 48 px gutters; centred 1472 px cap from 1568 px) |
 | Analyse button above a 900 px fold | From 1024 px up (bottom edge 757 px at 1024, 642 px at 1680) |
 | axe (WCAG 2.0–2.2 A/AA tags) at 390, 1680 and 1920 px, start screen and workspace | **No violations** |
-| Lint, `tsc`, Vitest (32), production build, Playwright + axe (13) | **All passed** |
+| Lint, `tsc`, Vitest, production build, Playwright + axe | **All passed** |
 
 Production after the upgrade deploy (29 Dec 2026):
 

@@ -1,5 +1,6 @@
 """Invited-client endpoints. Read the latest brief and reply; never edit findings or scope."""
 
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -27,9 +28,12 @@ def view(token: Token, db: Db) -> ClientView:
         version = repo.latest_version(s, ws.id)
         if version is None:
             raise AppError(404, "not_found", "Nothing to review yet.")
+        now = utcnow()
         if inv.last_used_at is None:
             repo.audit(s, ws.id, f"client:{inv.id[:8]}", "review_opened", version=version.number)
-        inv.last_used_at = utcnow()
+        # "Last used" is shown to the owner at minute precision; skip a write on every refresh.
+        if inv.last_used_at is None or now - inv.last_used_at > timedelta(minutes=5):
+            inv.last_used_at = now
         own = repo.list_responses(s, ws.id, inv.id)
         return svc.client_view(ws, version, inv, own)
 

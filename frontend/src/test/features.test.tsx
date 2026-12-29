@@ -212,4 +212,26 @@ describe("client review page (invited client)", () => {
     render(<App />);
     expect(await screen.findByText("This review link has been withdrawn")).toBeInTheDocument();
   });
+
+  it("does not call a busy server an invalid link", async () => {
+    window.history.replaceState(null, "", "/review#bri_clientKeyForTests_0123456789");
+    const { json } = mockBackend({
+      "/api/v1/review": () => json({ error: { code: "rate_limited", message: "Too many requests.", request_id: "x" } }, 429),
+    });
+    render(<App />);
+    expect(await screen.findByText("The review could not be opened just now")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.queryByText("This review link is not valid")).not.toBeInTheDocument();
+  });
+});
+
+describe("keyboard focus after review actions", () => {
+  it("keeps focus on the same finding card after Accept", async () => {
+    mockBackend();
+    const user = await analyseSample();
+    const card = screen.getByText("Menu page", { selector: "p" }).closest("li")!;
+    await user.click(within(card).getByRole("button", { name: /^Accept$/ }));
+    await waitFor(() => expect(card.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).not.toBe(document.body);
+  });
 });

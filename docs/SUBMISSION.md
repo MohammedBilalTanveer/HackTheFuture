@@ -82,10 +82,10 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 After the upgrade (29 Dec 2026):
 
-- backend: **179 tests passed**, including tampering, collaboration-permission and Ripple
+- backend: **188 tests passed**, including tampering, collaboration-permission and Ripple
   property tests (the collaboration tests also run on PostgreSQL in CI);
-- frontend: **32 tests passed**;
-- browser end-to-end: **13 Playwright tests passed**, with axe reporting no serious or
+- frontend: **34 tests passed**;
+- browser end-to-end: **14 Playwright tests passed**, with axe reporting no serious or
   critical issues;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
 

@@ -84,9 +84,22 @@ wide container never means wide lines.
 
 ### Workspace
 
-- **One document scrollbar.** The workspace has no nested scroll containers.
-- The original request column is sticky only when it fits the viewport (`useFitsViewport`).
-  Otherwise it scrolls with the page.
+- **Independent scroll panels from 1024 px.** The original request and the review panel sit
+  in a grid whose height is the viewport minus the header (`max(34rem, 100dvh − 6.5rem)`).
+  Each column scrolls on its own, so a long findings list never stretches the page (measured
+  page height at 1440 × 900: 1,260 px, down from 3,008 px). The tab bar stays fixed at the top
+  of the review panel, and in Findings the search and status filters stay pinned while the
+  list scrolls.
+- `ScrollArea` (`design-system/ScrollArea.tsx`) gives each panel: a thin indigo scrollbar
+  (`#7177d1`, 4 : 1 on white) with a reserved gutter, fade edges that appear only when there is
+  more content above or below, a Back to top button once you are most of a screen down, and a
+  reset to the top when the tab changes. Scroll does not chain to the page at the ends.
+- Both scroll panels are keyboard focusable (the tab panel and the original request), so the
+  arrow keys scroll them. Selecting a highlight in the original text scrolls its finding card
+  into view inside the review panel.
+- Summary tiles open their tab and bring the two panels fully into view.
+- **Below 1024 px there is one page scrollbar**: the columns stack and grow with the page, and
+  none of the scroll UI appears.
 - Workspace order: page header → summary row (readiness ring, findings to review, open
   decisions, estimate blockers) → original request | tabs (Findings, Brief, Checklist,
   Questions, Readiness, Compare reply).

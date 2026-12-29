@@ -1,5 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
+import { ScrollArea } from "../../design-system/ScrollArea";
+
 export interface TabDef {
   id: string;
   label: string;
@@ -7,12 +9,14 @@ export interface TabDef {
 }
 
 /** WAI-ARIA tabs with roving focus (Arrow keys, Home, End). */
-export function Tabs({ tabs, active, onChange, children, label = "Review sections" }: {
+export function Tabs({ tabs, active, onChange, children, label = "Review sections", scrollable = false }: {
   tabs: TabDef[];
   active: string;
   onChange: (id: string) => void;
   children: ReactNode;
   label?: string;
+  /** The tab list stays put and the panel scrolls on its own (from 1024 px; see ScrollArea). */
+  scrollable?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -28,12 +32,13 @@ export function Tabs({ tabs, active, onChange, children, label = "Review section
     refs.current[next]?.focus();
   }
 
+  const panel = { role: "tabpanel", id: `panel-${active}`, "aria-labelledby": `tab-${active}`, tabIndex: 0 } as const;
   return (
-    <div>
+    <div className={scrollable ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : undefined}>
       <div role="tablist" aria-label={label} className="grid grid-cols-3 gap-1 rounded-xl bg-navy-50 p-1 sm:flex sm:flex-wrap sm:gap-x-1 sm:rounded-none sm:border-b sm:border-slate-200 sm:bg-transparent sm:p-0">
         {tabs.map((t, i) => (
           <button key={t.id} ref={(el) => { refs.current[i] = el; }} role="tab" type="button"
-            id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls={`panel-${t.id}`}
+            id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls={active === t.id ? `panel-${t.id}` : undefined}
             tabIndex={active === t.id ? 0 : -1} onClick={() => onChange(t.id)} onKeyDown={(e) => onKeyDown(e, i)}
             className={`flex min-h-10 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[13px] font-medium transition-colors motion-reduce:transition-none sm:-mb-px sm:justify-start sm:rounded-none sm:border-b-2 sm:px-3 sm:py-2.5 sm:text-sm ${
               active === t.id
@@ -46,9 +51,14 @@ export function Tabs({ tabs, active, onChange, children, label = "Review section
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} tabIndex={0} className="pt-4 focus:outline-none">
-        {children}
-      </div>
+      {scrollable ? (
+        <ScrollArea {...panel} resetKey={active}
+          className="pt-4 pb-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-inset lg:-mr-3 lg:overflow-y-auto lg:pr-3">
+          {children}
+        </ScrollArea>
+      ) : (
+        <div {...panel} className="pt-4 focus:outline-none">{children}</div>
+      )}
     </div>
   );
 }

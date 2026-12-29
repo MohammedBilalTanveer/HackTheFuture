@@ -107,17 +107,21 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
     try {
       await review.respond(token, body);
       announce("Thank you — your response was sent.");
-      await load();
+      // Refresh the list; if that fails (e.g. a busy server) keep the page — the response is saved.
+      try { setView(await review.view(token)); } catch { /* keep the current view */ }
       return true;
     } catch (err) {
       setSendError(err instanceof ApiError ? err.message : "Sending failed. Your text is kept.");
       return false;
     }
-  }, [token, load, announce]);
+  }, [token, announce]);
 
-  if (error && error.status === 0) {
+  // Only 401/404/410 mean the link itself is bad; anything else (offline, 429, 503, 500) is
+  // temporary and must not tell the client their link is invalid.
+  const linkProblem = error !== null && [401, 404, 410].includes(error.status);
+  if (error && !linkProblem) {
     return (
-      <EmptyState icon="alert" title="Cannot reach the server right now"
+      <EmptyState icon="alert" title={error.status === 0 ? "Cannot reach the server right now" : "The review could not be opened just now"}
         action={<button type="button" className="btn-secondary" onClick={() => void load()}>Try again</button>}>
         {error.message}
       </EmptyState>

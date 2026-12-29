@@ -29,11 +29,13 @@ from app.schemas.collab import (
     SubmitResponseRequest,
 )
 from app.schemas.findings import WorkspaceState
+from app.services.brief import render
 from app.services.pipeline import derive, new_request_id
 from app.services.versions import summarise
 
 OWNER_PREFIX, INVITE_PREFIX = "bro_", "bri_"
 MAX_RESPONSES = 200
+MAX_VERSIONS = 100  # each version stores a full workspace state; keeps storage bounded
 _STATUS = {
     "answer": "clarification_provided",
     "comment": "clarification_provided",
@@ -90,6 +92,10 @@ def result_of(version: WorkspaceVersion) -> AnalysisResponse:
 def save_version(
     db: Session, ws: Workspace, state: WorkspaceState, author: str, label: str
 ) -> tuple[WorkspaceVersion, AnalysisResponse]:
+    if repo.count_versions(db, ws.id) >= MAX_VERSIONS:
+        raise AppError(
+            429, "version_limit", "This shared workspace has reached its limit of saved versions."
+        )
     result = derive(state, new_request_id())
     version = repo.add_version(
         db,
@@ -151,7 +157,8 @@ def client_view(
         version=version.number,
         updated_at=version.created_at,
         invitation_expires_at=inv.expires_at,
-        brief_text=result.brief.text,
+        # The owner's own notes are private: the client brief is re-rendered without them.
+        brief_text=render([s for s in result.brief.sections if s.id != "notes"]),
         questions=[ClientQuestion(id=q.id, text=q.text) for q in result.questions],
         requirements=requirements,
         still_to_decide=missing,
