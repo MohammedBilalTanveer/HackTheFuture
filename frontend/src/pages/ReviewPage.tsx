@@ -6,6 +6,7 @@ import { EmptyState, PageHeader, Pill } from "../design-system/primitives";
 import { ApiError, review } from "../lib/api";
 import { when } from "../lib/format";
 import { takeFragment } from "../lib/router";
+import { onServerReady } from "../lib/serverWake";
 import type { ClientRequirement, ClientView, ResponseInfo, ScopeDecision, SubmitResponse } from "../types/collab";
 
 const KEY = "briefready.invite.v1";
@@ -100,6 +101,9 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
     );
     return () => { alive = false; };
   }, [token]);
+  // If the server was asleep, open the review by itself once it has woken up.
+  const unreachable = error?.status === 0;
+  useEffect(() => (unreachable ? onServerReady(() => void load()) : undefined), [unreachable, load]);
 
   const send = useCallback(async (body: SubmitResponse) => {
     if (!token) return false;

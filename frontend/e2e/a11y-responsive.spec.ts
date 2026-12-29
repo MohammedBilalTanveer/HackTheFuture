@@ -60,7 +60,9 @@ test("keyboard only: skip link, tabs, dialogs and focus return", async ({ page }
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Use sample request" }).focus();
+  const sample = page.getByRole("button", { name: "Use sample request" });
+  await expect(sample).toBeEnabled(); // enabled once the provider list has loaded
+  await sample.focus();
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Run sample walkthrough" }).focus();
   await page.keyboard.press("Enter");

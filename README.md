@@ -118,7 +118,7 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run build
 npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-**Current results:** 188 backend, 34 frontend and 14 browser tests pass. axe finds no
+**Current results:** 188 backend, 38 frontend and 14 browser tests pass. axe finds no
 serious or critical issues, and both audits are clean. Tests never need real API keys.
 See [docs/TESTING.md](docs/TESTING.md).
 After a deploy, `python scripts/smoke_check.py --frontend <url> --api <url>` checks headers,
@@ -154,4 +154,5 @@ CORS, provenance and forged-fact refusal using only the free sample.
   expires or is revoked.
 - Accessibility is tested automatically in a real browser. A screen-reader audit by a user
   has not been done (see docs/ACCESSIBILITY.md).
-- Free-tier hosting: the API sleeps when idle, so the first request can be slow.
+- Free-tier hosting: the API sleeps when idle, so the first visit can take 30–60 s. The app shows
+  a "server is waking up" screen and continues by itself instead of showing an error.

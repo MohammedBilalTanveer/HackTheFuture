@@ -68,7 +68,10 @@ new `DATABASE_URL` is set.
    `{"status":"ok","providers_configured":N,"signing":"configured","collaboration":true|false}`.
 
 Free instances sleep when idle; the first request can take ~30–60 s. Open the health URL a few
-minutes before a demo. The frontend shows "server may be waking up — retry" on network errors.
+minutes before a demo. Instead of an error, the frontend shows a "the server is waking up" screen (elapsed time,
+steps, "Browse while it wakes up"); it pings `/health/live` every 3 s and continues by itself
+once the server answers. It appears only if the server has not answered within 1.5 s, and offers
+"Try again" after 2.5 minutes without an answer.
 
 ## 2. Frontend on Vercel
 

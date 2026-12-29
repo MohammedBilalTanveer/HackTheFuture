@@ -100,6 +100,10 @@ wide container never means wide lines.
 - Summary tiles open their tab and bring the two panels fully into view.
 - **Below 1024 px there is one page scrollbar**: the columns stack and grow with the page, and
   none of the scroll UI appears.
+- **Server wake screen** (`WakeScreen`, `useServerWake`): a centred white card over a blurred
+  page with the clock icon and soft rings, a progress bar paced on a typical 50 s wake (never
+  shown as a promise), elapsed time and three steps (Waking the server → Loading AI providers →
+  Ready). "Browse while it wakes up" shrinks it to a pill in the bottom-right corner.
 - Workspace order: page header → summary row (readiness ring, findings to review, open
   decisions, estimate blockers) → original request | tabs (Findings, Brief, Checklist,
   Questions, Readiness, Compare reply).

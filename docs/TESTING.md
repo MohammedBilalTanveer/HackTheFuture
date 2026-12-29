@@ -69,7 +69,7 @@ Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and Post
 | Ruff lint + format, mypy (`app/`) | Passed |
 | pytest | **188 passed** (149 before the upgrade) |
 | ESLint, `tsc --noEmit` (includes e2e) | Passed |
-| Vitest | **34 passed** (19 before) |
+| Vitest | **38 passed** (19 before) |
 | Playwright + axe | **14 passed**, no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
@@ -91,6 +91,13 @@ test that fails without it:
 | Spoofable `X-Forwarded-For` fallback | Fall back to the connecting peer | `test_client_ip_never_trusts_the_left_most_forwarded_entry` |
 | Client review page called a busy server (429/503/500) an invalid link | Only 401/404/410 mean a bad link; others offer Try again | Vitest `does not call a busy server an invalid link` |
 | Keyboard focus dropped to the page after Accept | Focus returns to the same card | Vitest `keeps focus on the same finding card after Accept` |
+
+Server wake screen (29 Dec 2026). `src/test/wake.test.tsx` simulates a sleeping server (every
+request refused until it "wakes"): the waking-up dialog appears instead of an error and closes
+by itself once the server answers, with the provider list loaded; it minimises to a corner
+button and reopens; "Try again" appears if the server never answers; nothing appears when the
+server is already awake. Checked in Chromium at 1440 × 900 and 375 × 812 with a simulated
+sleeping API: axe reports no violations, focus stays inside the dialog, Escape minimises it.
 
 UI layout upgrade (29 Dec 2026, Linux container, Chromium 1243, local API with the sample
 provider). Each width was rendered at 900 px height, with full-page screenshots checked by eye:

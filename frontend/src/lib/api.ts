@@ -21,6 +21,7 @@ import type {
   VersionInfo,
   WorkspaceCreated,
 } from "../types/collab";
+import { reportUnreachable, WAKE } from "./serverWake";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const TIMEOUT_MS = 60_000;
@@ -42,10 +43,16 @@ interface Options {
   body?: unknown;
   token?: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
+  /** Do not report "unreachable" (the wake screen's own pings). */
+  quiet?: boolean;
 }
 
-async function request<T>(path: string, { method = "GET", body, token, signal }: Options = {}): Promise<T> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+async function request<T>(
+  path: string,
+  { method = "GET", body, token, signal, timeoutMs = TIMEOUT_MS, quiet = false }: Options = {},
+): Promise<T> {
+  const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -59,6 +66,7 @@ async function request<T>(path: string, { method = "GET", body, token, signal }:
     });
   } catch {
     if (signal?.aborted) throw new ApiError("cancelled", "Analysis cancelled.", 0);
+    if (!quiet) reportUnreachable(); // likely a sleeping free server: show the wake screen
     if (timeout.aborted) {
       throw new ApiError("timeout", "The server took too long. Your text is kept; retry.", 0);
     }
@@ -71,6 +79,8 @@ async function request<T>(path: string, { method = "GET", body, token, signal }:
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const err = (data as ApiErrorBody | null)?.error;
+    // 502/503/504 without our JSON error body come from the hosting proxy while the app boots.
+    if (!err && !quiet && [502, 503, 504].includes(response.status)) reportUnreachable();
     throw new ApiError(
       err?.code ?? "http_error",
       err?.message ?? `Request failed (${response.status}).`,
@@ -85,6 +95,8 @@ const post = <T>(path: string, body: unknown, extra: Omit<Options, "method" | "b
   request<T>(path, { ...extra, method: "POST", body });
 
 export const api = {
+  /** Cheap liveness ping used by the wake screen. */
+  live: () => request<{ status: string }>("/health/live", { timeoutMs: WAKE.pingTimeoutMs, quiet: true }),
   providers: () => request<ProvidersResponse>("/api/v1/providers"),
   analyse: (text: string, provider: AnalysisProvider, signal?: AbortSignal) =>
     post<AnalysisResponse>("/api/v1/analyse", { request_text: text, provider }, { signal }),

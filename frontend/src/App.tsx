@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { ErrorBanner } from "./components/common/ErrorBanner";
+import { WakeScreen } from "./components/common/WakeScreen";
 import { ProviderSelect } from "./components/common/ProviderSelect";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
@@ -11,9 +12,11 @@ import { EmptyState, Toast } from "./design-system/primitives";
 import { useCompare } from "./features/useCompare";
 import { useHistory } from "./features/useHistory";
 import { useProviders } from "./features/useProviders";
+import { type ServerWake, useServerWake } from "./features/useServerWake";
 import { parseOwnerFragment, useShare } from "./features/useShare";
 import { useWorkspace } from "./features/useWorkspace";
 import { navigate, takeFragment, useRoute } from "./lib/router";
+import { onServerReady } from "./lib/serverWake";
 import { Link } from "./components/common/Link";
 import { StartPage } from "./pages/StartPage";
 import type { AnalysisProvider, AnalysisResponse } from "./types/api";
@@ -46,6 +49,16 @@ export default function App() {
     history.record("Accepted client reply changes", next);
   }, [ws, history]);
   const flow = useCompare(ws.result, onApplied, announce);
+  // A sleeping free-tier server gets a "waking up" screen, not an error; it loads the provider
+  // list once awake. A failed analysis is not re-run automatically (it may cost an AI call).
+  const wake = useServerWake(providers.reload, announce);
+  const { error: wsError, setError: setWsError } = ws;
+  useEffect(() => onServerReady(() => {
+    if (wsError?.status === 0 && wsError.code !== "cancelled") {
+      setWsError(null);
+      announce("The server is ready. Press Analyse again to continue.");
+    }
+  }), [wsError, setWsError, announce]);
 
   useEffect(() => { document.title = `${TITLES[route]} · BriefReady`; }, [route]);
   useEffect(() => {
@@ -81,7 +94,7 @@ export default function App() {
 
   if (route === "/review") {
     return (
-      <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast}
+      <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast} wake={wake}
         header={<Header route={route} showNav={false} mode={null} hasWork={false} onNew={() => navigate("/")} minimal />}>
         <ReviewPage announce={announce} />
       </Shell>
@@ -123,11 +136,11 @@ export default function App() {
   }
 
   return (
-    <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast} hero={!result && route === "/"}
+    <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast} wake={wake} hero={!result && route === "/"}
       header={<Header route={route} showNav={Boolean(result)} mode={result?.mode ?? null} hasWork={Boolean(result || ws.input)}
         onNew={() => { ws.reset(); flow.discard(); setTab("findings"); navigate("/"); }} />}>
       {providers.error && (
-        <ErrorBanner message={`${providers.error} The server may be starting up.`} onRetry={providers.reload} />
+        <ErrorBanner message={providers.error} onRetry={() => void providers.reload()} />
       )}
       {ws.error && (
         <ErrorBanner message={ws.error.message} requestId={ws.error.requestId}
@@ -146,8 +159,9 @@ export default function App() {
   );
 }
 
-function Shell({ header, children, announcement, toast, clearToast, hero = false }: {
+function Shell({ header, children, announcement, toast, clearToast, wake, hero = false }: {
   route: string;
+  wake: ServerWake;
   hero?: boolean;
   header: React.ReactNode;
   children: React.ReactNode;
@@ -167,6 +181,7 @@ function Shell({ header, children, announcement, toast, clearToast, hero = false
       </main>
       <Footer />
       <Toast message={toast} onDone={clearToast} />
+      <WakeScreen wake={wake} />
     </div>
   );
 }

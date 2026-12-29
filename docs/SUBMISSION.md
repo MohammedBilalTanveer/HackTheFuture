@@ -86,7 +86,7 @@ After the upgrade (29 Dec 2026):
 
 - backend: **188 tests passed**, including tampering, collaboration-permission and Ripple
   property tests (the collaboration tests also run on PostgreSQL in CI);
-- frontend: **34 tests passed**;
+- frontend: **38 tests passed**;
 - browser end-to-end: **14 Playwright tests passed**, with axe reporting no serious or
   critical issues;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
@@ -115,7 +115,7 @@ Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 - LLM output varies between runs; the rules keep statuses tied to verified quotes, but which
   statements a model proposes can differ.
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
-- In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render.
+- In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render (the app shows a waking-up screen and continues by itself).
 - Only the `web-v1` checklist profile (websites and small web apps) is supported.
 - Collaboration needs `DATABASE_URL`; capability links carry no client identity proof. The
   deployed demo uses Render's free PostgreSQL, which expires; sharing then switches off until a

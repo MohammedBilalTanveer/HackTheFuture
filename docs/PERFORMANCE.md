@@ -7,7 +7,7 @@ and Node 22. Production adds network latency and Render's free-tier cold start.
 
 | Chunk | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `index` (app shell, start screen, workspace) | 298.9 kB | **92.9 kB** | First visit |
+| `index` (app shell, start screen, workspace) | 306.4 kB | **95.1 kB** | First visit |
 | CSS | 50.4 kB | 9.3 kB | First visit |
 | `RipplePage` | 16.4 kB | 5.1 kB | Decision Ripple opened |
 | `SharePage` / `ReviewPage` / `HistoryPage` | 13.7 / 6.5 / 4.3 kB | 4.3 / 2.5 / 1.8 kB | That page opened |

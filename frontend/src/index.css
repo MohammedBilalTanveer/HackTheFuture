@@ -224,3 +224,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Wake screen: soft rings expanding from the server icon (off with reduced motion). */
+@keyframes wake-ring {
+  from { transform: scale(0.75); opacity: 0.9; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.wake-ring { animation: wake-ring 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wake-ring { animation: none; opacity: 0.4; }
+}

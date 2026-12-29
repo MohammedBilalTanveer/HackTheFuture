@@ -28,6 +28,7 @@ export function mockBackend(overrides: Partial<Record<string, () => Response>> =
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
   const routes: Record<string, () => Response> = {
+    "/health/live": () => json({ status: "ok" }),
     "/api/v1/providers": () => json(fixtures.providers),
     "/api/v1/analyse": () => json(fixtures.analysis),
     "/api/v1/recalculate": () => json(fixtures.accepted),
