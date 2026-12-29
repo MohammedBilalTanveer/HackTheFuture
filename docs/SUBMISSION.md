@@ -154,8 +154,10 @@ Production (29 Dec 2026):
   on the live API, 14 parallel wrong passcode guesses gave exactly 10 checks and 4 lockouts;
 - live Gemini analysis on the deployed API (two runs, used for the README screenshots): both
   succeeded, and statements their quotes do not support stayed under Needs review;
-- latest deploy (commit `b48ab8e`): the fifth review; all four GitHub Actions jobs passed and
-  the live health check is ok.
+- `b48ab8e` deploy: the fifth review; all four GitHub Actions jobs passed and the live health
+  check is ok;
+- latest deploy (commit `e804f7a`): the sixth review; all four GitHub Actions jobs passed, and the
+  live API no longer serves its docs page or schema (404).
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

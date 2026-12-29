@@ -4,7 +4,18 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `b48ab8e` (fifth review: saved data shape-checked, error boundary instead
+Latest deploy: commit `e804f7a` (sixth review: a main heading on message-only pages; API docs
+and schema not served in production), deployed on 29 Dec 2026. Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
+- the live API's `/docs` and `/openapi.json` now return 404 (they returned 200 before this
+  deploy), which also shows Render serves the new build;
+- `/health/ready`:
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- not checked from here: the new headings on the live site (this session cannot reach Vercel;
+  the GitHub frontend and browser tests cover them), and `TRUSTED_PROXY_HOPS=1` on Render.
+
+Earlier deploy: commit `b48ab8e` (fifth review: saved data shape-checked, error boundary instead
 of a blank page, startup warning when `TRUSTED_PROXY_HOPS` is unset), deployed on 29 Dec 2026.
 Checks on that deploy:
 
