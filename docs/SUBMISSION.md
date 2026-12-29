@@ -149,10 +149,12 @@ Production (29 Dec 2026):
 - `4e744eb` deploy: the third review (HTTPS-only header, owner page reads only
   the current brief); all four GitHub Actions jobs passed, the live API sends the new header
   and the live sharing check passed;
-- latest deploy (commit `25bfdb4`): the fourth review; all four GitHub Actions jobs passed and,
+- `25bfdb4` deploy: the fourth review; all four GitHub Actions jobs passed and,
   on the live API, 14 parallel wrong passcode guesses gave exactly 10 checks and 4 lockouts;
 - live Gemini analysis on the deployed API (two runs, used for the README screenshots): both
-  succeeded, and statements their quotes do not support stayed under Needs review.
+  succeeded, and statements their quotes do not support stayed under Needs review;
+- latest deploy (commit `b48ab8e`): the fifth review; all four GitHub Actions jobs passed and
+  the live health check is ok.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

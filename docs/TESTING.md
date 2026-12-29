@@ -171,6 +171,7 @@ Checks on the deployed site and API (29 Dec 2026):
 | GitHub Actions on `main` at `25bfdb4` (fourth review) | **All four jobs passed** |
 | Live passcode lockout after that deploy (sample provider) | **Passed**: 14 parallel wrong guesses → exactly 10 checked (401), 4 locked (423); workspace deleted |
 | Live Gemini analysis on the deployed API (README screenshots, 2 runs) | **Passed**: labelled live, 13 and 14 findings, unsupported statements held under Needs review; OpenAI not re-run |
+| GitHub Actions on `main` at `b48ab8e` (fifth review) | **All four jobs passed**; live health check ok |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in

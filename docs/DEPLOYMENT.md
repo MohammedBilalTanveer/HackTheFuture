@@ -4,7 +4,18 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `25bfdb4` (fourth review: race-safe passcode lockout, owner-link field
+Latest deploy: commit `b48ab8e` (fifth review: saved data shape-checked, error boundary instead
+of a blank page, startup warning when `TRUSTED_PROXY_HOPS` is unset), deployed on 29 Dec 2026.
+Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
+- `/health/ready`:
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- not checked from here: the backend change is a log line only, so this session cannot see
+  whether Render serves the new build; and whether `TRUSTED_PROXY_HOPS=1` is set on Render (the
+  owner checks Render → Environment, or the startup log for the warning).
+
+Earlier deploy: commit `25bfdb4` (fourth review: race-safe passcode lockout, owner-link field
 kept out of form history and spell-check), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
