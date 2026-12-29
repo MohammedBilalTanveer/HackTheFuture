@@ -38,7 +38,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 | Upgrade | What it does |
 |---|---|
-| Redesigned UI | Light design system with restrained gradients; one natural page scroll; summary row; findings filters and search; expandable readiness explanation |
+| Redesigned UI | Light design system with restrained gradients; one shared page grid for header, content and footer (up to 1472 px wide); two-column start screen with the form above the fold; one natural page scroll; summary row; findings filters and search; expandable readiness explanation |
 | Decision Ripple | A curated, deterministic map (15 activities, 35 explained edges) shows which open decisions block or may delay delivery. Includes a 2D map, a table and an optional lazy-loaded 3D view with a WebGL fallback |
 | Impact-ranked questions | At most six; each shows its impact score and the reasons behind it |
 | Risk intelligence | Rule-based signals (not predictions): high-impact scope, conflicts, acceptance criteria, deadline, responsibilities, pending approvals |

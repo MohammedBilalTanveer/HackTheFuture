@@ -50,7 +50,7 @@ export function FindingsPanel({ result, selectedId, disabled, actions, onAcceptA
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start gap-3">
-        <p className="min-w-0 flex-1 text-sm text-ink-600">
+        <p className="max-w-prose min-w-0 flex-1 basis-64 text-sm text-ink-600">
           The draft brief uses only findings you accept. A matching quote proves where words came from, not
           what they mean — review each one.
         </p>
@@ -58,7 +58,7 @@ export function FindingsPanel({ result, selectedId, disabled, actions, onAcceptA
           <Icon name="check" /> Accept all verified ({pendingConfirmed})
         </button>
       </div>
-      <div className="flex flex-col-reverse gap-3">
+      <div className="flex flex-col-reverse gap-3 @3xl:flex-row-reverse @3xl:items-center @3xl:justify-between">
         <div role="group" aria-label="Filter findings by status" className="flex flex-wrap gap-1.5">
           {chips.map(([id, label, n]) => (
             <button key={id} type="button" className="chip" aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -67,7 +67,7 @@ export function FindingsPanel({ result, selectedId, disabled, actions, onAcceptA
             </button>
           ))}
         </div>
-        <label className="relative sm:max-w-xs">
+        <label className="relative shrink-0 sm:max-w-xs @3xl:w-64">
           <span className="sr-only">Search findings</span>
           <Icon name="search" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-ink-500" />
           <input type="search" className="input pl-8" placeholder="Search findings" value={query}

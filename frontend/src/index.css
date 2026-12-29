@@ -29,6 +29,8 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --shadow-soft: 0 1px 2px rgb(18 29 69 / 0.05), 0 4px 16px -6px rgb(18 29 69 / 0.08);
   --shadow-lift: 0 2px 4px rgb(18 29 69 / 0.06), 0 12px 32px -12px rgb(67 56 202 / 0.22);
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
 }
 
 @layer base {
@@ -53,9 +55,31 @@
 }
 
 @layer components {
+  /*
+   * Shared page grid. Header, main and footer all use this one container so their edges line up.
+   * Gutter grows with the viewport (16 → 24 → 32 → 48 px); content caps at 92rem (1472 px) so
+   * ultra-wide screens do not stretch lines. Text blocks keep their own narrower max-widths.
+   */
+  .page-container {
+    width: min(100% - 2rem, 92rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .page-container { width: min(100% - 3rem, 92rem); }
+  }
+  @media (min-width: 64rem) {
+    .page-container { width: min(100% - 4rem, 92rem); }
+  }
+  @media (min-width: 90rem) {
+    .page-container { width: min(100% - 6rem, 92rem); }
+  }
+
   /* Surfaces */
   .card {
-    @apply rounded-xl border border-slate-200/90 bg-white shadow-[var(--shadow-soft)];
+    @apply rounded-[var(--radius-card)] border border-slate-200/90 bg-white shadow-[var(--shadow-soft)];
+  }
+  .icon-tile {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-lavender-100 text-brand-700;
   }
   .card-selected {
     border-color: transparent;
@@ -86,22 +110,29 @@
 
   /* Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[var(--shadow-lift)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 motion-reduce:transition-none;
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[var(--shadow-lift)] disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 disabled:hover:brightness-100 disabled:hover:shadow-[var(--shadow-soft)] motion-reduce:transition-none;
     background-image: linear-gradient(110deg, #4f46e5, #1d4ed8 60%, #0369a1);
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-900 transition-colors hover:border-lavender-300 hover:bg-lavender-50 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-900 transition-colors hover:border-lavender-300 hover:bg-lavender-50 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  /* Review actions: the positive action is tinted, the destructive one stays quiet. */
+  .btn-accept {
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-brand-600/40 bg-lavender-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-600 hover:bg-lavender-100 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .btn-quiet-danger {
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium text-ink-700 transition-colors hover:bg-rose-50 hover:text-rose-800 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
   }
   .btn-ghost {
     @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-ink-700 transition-colors hover:bg-lavender-50 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-sm font-medium text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-rose-300 bg-white px-3 py-1.5 text-sm font-medium text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Form controls */
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 focus:outline-none disabled:bg-slate-50;
+    @apply w-full rounded-[var(--radius-control)] border border-slate-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 focus:outline-none disabled:bg-slate-50;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-ink-700 transition-colors hover:border-lavender-300 hover:bg-lavender-50 motion-reduce:transition-none;

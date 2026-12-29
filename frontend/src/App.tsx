@@ -162,7 +162,7 @@ function Shell({ header, children, announcement, toast, clearToast, hero = false
       </a>
       {header}
       <div aria-live="polite" role="status" className="sr-only">{announcement}</div>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 focus:outline-none sm:px-6">
+      <main id="main" tabIndex={-1} className="page-container flex-1 space-y-5 py-6 focus:outline-none lg:py-8">
         <Suspense fallback={<PageFallback />}>{children}</Suspense>
       </main>
       <Footer />

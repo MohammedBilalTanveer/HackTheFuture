@@ -37,7 +37,7 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
   }
 
   return (
-    <li className={`rounded-xl border bg-white p-3.5 transition-shadow motion-reduce:transition-none ${
+    <li className={`rounded-xl border bg-white px-4 py-3.5 transition-shadow motion-reduce:transition-none ${
       selected ? "card-selected" : "border-slate-200 hover:shadow-[var(--shadow-soft)]"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={f.status} />
@@ -77,12 +77,15 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
             : <span className="ml-1 text-xs font-semibold text-rose-700 not-italic">(not found in text)</span>}
         </button>
       )}
-      <p className="mt-2 text-sm text-ink-600">{f.reason}{f.note ? ` ${f.note}` : ""}</p>
-      {f.vague_terms.length > 0 && (
-        <p className="mt-1 text-xs text-amber-900">Vague: {f.vague_terms.map((t) => `“${t}”`).join(", ")}</p>
-      )}
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-60">
+          <p className="text-sm text-ink-600">{f.reason}{f.note ? ` ${f.note}` : ""}</p>
+          {f.vague_terms.length > 0 && (
+            <p className="mt-1 text-xs text-amber-900">Vague: {f.vague_terms.map((t) => `“${t}”`).join(", ")}</p>
+          )}
+        </div>
       {!editing && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {isMissing ? (
             <button type="button" className="btn-secondary" disabled={disabled} onClick={() => { setDraft(""); setEditing(true); }}>
               Add detail from you
@@ -92,14 +95,17 @@ export function FindingCard({ finding: f, selected, replies, disabled, actions }
           ) : (
             <>
               {f.review_state !== "accepted" && (
-                <button type="button" className="btn-secondary" disabled={disabled} onClick={() => actions.onAccept(f.id)}>Accept</button>
+                <button type="button" className="btn-accept" disabled={disabled} onClick={() => actions.onAccept(f.id)}>
+                  <Icon name="check" className="h-3.5 w-3.5" />Accept
+                </button>
               )}
               <button type="button" className="btn-secondary" disabled={disabled} onClick={() => setEditing(true)}>Edit</button>
-              <button type="button" className="btn-secondary" disabled={disabled} onClick={() => actions.onReject(f.id)}>Reject</button>
+              <button type="button" className="btn-quiet-danger" disabled={disabled} onClick={() => actions.onReject(f.id)}>Reject</button>
             </>
           )}
         </div>
       )}
+      </div>
     </li>
   );
 }

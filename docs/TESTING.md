@@ -76,6 +76,18 @@ Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and Post
 | Live Gemini, upgraded pipeline (sample request) | **Passed**: 8.0 s, 12 findings, all 12 client quotes verified, Ripple and risks returned |
 | Live OpenAI, upgraded pipeline (sample request) | **Passed**: 17.6 s, 14 findings, all 14 client quotes verified, Ripple and risks returned |
 
+UI layout upgrade (29 Dec 2026, Linux container, Chromium 1243, local API with the sample
+provider). Each width was rendered at 900 px height, with full-page screenshots checked by eye:
+
+| Check | Result |
+|---|---|
+| Horizontal page overflow at 375, 390, 430, 640 (= 1280 px at 200 % zoom), 768, 1024, 1280, 1440, 1680, 1920 px, start screen and workspace | **None** (0 px at every width) |
+| Nested vertical scroll areas (start screen, workspace, Ripple, History, Client review) | **None** |
+| Header, main and footer left edges | **Identical at every width** (16 / 24 / 32 / 48 px gutters; centred 1472 px cap from 1568 px) |
+| Analyse button above a 900 px fold | From 1024 px up (bottom edge 757 px at 1024, 642 px at 1680) |
+| axe (WCAG 2.0–2.2 A/AA tags) at 390, 1680 and 1920 px, start screen and workspace | **No violations** |
+| Lint, `tsc`, Vitest (32), production build, Playwright + axe (13) | **All passed** |
+
 Production after the upgrade deploy (29 Dec 2026):
 
 | Check | Result |

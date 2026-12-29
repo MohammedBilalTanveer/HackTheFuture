@@ -26,27 +26,27 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
   const pct = Math.min(100, (count / MAX_CHARS) * 100);
 
   return (
-    <section aria-labelledby="request-heading" className="card overflow-hidden">
+    <section aria-labelledby="request-heading" className="card @container overflow-hidden shadow-[var(--shadow-lift)]">
       <div className="accent-bar h-1" aria-hidden="true" />
-      <form className="space-y-4 p-5 sm:p-6"
+      <form className="space-y-4 p-5 sm:p-7"
         onSubmit={(e) => { e.preventDefault(); if (canAnalyse && !empty && !over) onAnalyse(); }}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="request-heading" className="text-lg font-semibold">Paste one client request</h2>
-            <p className="text-sm text-ink-600">An email, chat message or call notes — up to 3,000 characters.</p>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-56">
+            <h2 id="request-heading" className="text-lg font-semibold text-ink-950 sm:text-xl">Paste one client request</h2>
+            <p className="mt-0.5 text-sm text-ink-600">An email, chat message or call notes — up to 3,000 characters.</p>
           </div>
-          <button type="button" className="btn-secondary" onClick={onSample} disabled={busy || !sampleText}>
+          <button type="button" className="btn-secondary shrink-0 whitespace-nowrap" onClick={onSample} disabled={busy || !sampleText}>
             <Icon name="spark" /> Use sample request
           </button>
         </div>
         <label htmlFor="request" className="sr-only">Client request</label>
-        <textarea id="request" value={input} onChange={(e) => setInput(e.target.value)} rows={9}
+        <textarea id="request" value={input} onChange={(e) => setInput(e.target.value)} rows={8}
           maxLength={MAX_CHARS + 500} disabled={busy} aria-describedby="request-count request-privacy"
           aria-invalid={over}
           placeholder="e.g. “Hi, we need a simple website for our café with a menu and online booking, ideally live next month…”"
-          className="input min-h-52 resize-y font-[inherit] text-[15px] leading-relaxed" />
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <div className="h-1 w-24 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
+          className="input min-h-48 resize-y px-3.5 py-3 font-[inherit] text-[15px] leading-relaxed" />
+        <div className="-mt-1 flex flex-wrap items-center gap-3 text-sm">
+          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
             <div className={`h-full ${over ? "bg-rose-600" : "accent-bar"}`} style={{ width: `${pct}%` }} />
           </div>
           <span id="request-count" className={over ? "font-semibold text-rose-700" : "text-ink-600"} aria-live="polite">
@@ -56,9 +56,9 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
             Clear
           </button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-start">
+        <div className="grid gap-4 @xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @xl:items-center">
           {providerSlot}
-          <p id="request-privacy" className="surface-muted flex gap-2 p-3 text-sm text-ink-700">
+          <p id="request-privacy" className="flex gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[13px] leading-snug text-ink-700">
             <Icon name="lock" className="mt-0.5 h-4 w-4 text-brand-700" />
             <span>
               <strong className="text-ink-900">Privacy:</strong> your text is sent to the AI provider you select
@@ -85,6 +85,11 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
           {liveAvailable === null && !busy && (
             <span role="status" className="text-sm text-ink-600">
               Connecting to the BriefReady server… a sleeping free server can take up to a minute.
+            </span>
+          )}
+          {liveAvailable !== null && !busy && canAnalyse && (empty || over) && (
+            <span className="text-sm text-ink-600">
+              {over ? "Shorten the request to analyse it." : "Paste a request, or use the sample, to analyse."}
             </span>
           )}
           {liveAvailable === false && !busy && (
