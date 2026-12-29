@@ -8,7 +8,7 @@ and Node 22. Production adds network latency and Render's free-tier cold start.
 | Chunk | Raw | Gzip | Loaded when |
 |---|---|---|---|
 | `index` (app shell, start screen, workspace) | 306.4 kB | **95.2 kB** | First visit |
-| CSS | 50.4 kB | 9.3 kB | First visit |
+| CSS | 64.8 kB | 11.4 kB | First visit |
 | `RipplePage` | 16.4 kB | 5.1 kB | Decision Ripple opened |
 | `SharePage` / `ReviewPage` / `HistoryPage` | 13.7 / 6.5 / 4.3 kB | 4.3 / 2.5 / 1.8 kB | That page opened |
 | `Ripple3D` (three.js + React Three Fiber) | 949.6 kB | 249.3 kB | **Only when "3D view" is selected** |
@@ -20,7 +20,7 @@ the `Ripple3D` chunk: `WebGLRenderer` occurs in no other chunk.
 
 **Budgets:**
 
-- first-screen JS at most 100 kB gzip (currently 91.4 kB);
+- first-screen JS at most 100 kB gzip (currently 95.2 kB);
 - 3D chunk lazy only, never on the first screen.
 
 ## Backend latency (`scripts/measure_backend.py`)

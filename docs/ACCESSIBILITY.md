@@ -35,7 +35,7 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | 1.4.1 Use of colour | Each status has an icon and a text label. Edge types use dash patterns as well as colour. Highlights have a legend | manual review |
 | 1.4.3 / 1.4.11 Contrast | Text is `ink-600` or darker on white or lavender; focus ring is `brand-600` | axe in a real browser |
 | 1.4.10 Reflow | No horizontal overflow at 320 CSS px (1280 px at 400% zoom) on any view | Playwright, 6 viewports |
-| 1.4.4 Resize text | Relative units and no fixed-height text containers. The workspace scrolls with the page, with no nested scroll areas | covered by the 320 px reflow test |
+| 1.4.4 Resize text | Relative units. Below 1024 px the workspace scrolls with the page; from 1024 px the original request and the review panel are fixed-height panels that scroll on their own (both keyboard-focusable), and text grows inside them | covered by the 320 px reflow test |
 | 2.1.1 / 2.1.2 Keyboard, no trap | Every action is a native button, link or input. Tabs follow the ARIA pattern (arrows, Home, End). Native `<dialog>` closes on Escape | Playwright keyboard test, Vitest |
 | 2.4.1 Bypass blocks | "Skip to content" link | Playwright |
 | 2.4.2 Page titled | Each route sets `document.title` | Playwright |

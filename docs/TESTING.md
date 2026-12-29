@@ -35,7 +35,7 @@ CI jobs: `backend` (also re-runs the collaboration tests on **PostgreSQL 17**), 
 `test_collaboration.py` runs on SQLite by default, and on PostgreSQL when `TEST_DATABASE_URL`
 is set (CI does both). Alembic migrations run in every case.
 
-## Frontend — 32 unit/integration tests (`frontend/src/test/`)
+## Frontend — 40 unit/integration tests (`frontend/src/test/`)
 
 | File | Covers |
 |---|---|
@@ -46,7 +46,7 @@ is set (CI does both). Alembic migrations run in every case.
 
 Fixtures in `src/test/fixtures/` come from the real backend (`scripts/make_fixtures.py`).
 
-## Browser end-to-end — 13 tests (`frontend/e2e/`, Playwright)
+## Browser end-to-end — 14 tests (`frontend/e2e/`, Playwright)
 
 Real FastAPI backend (sample provider, empty API keys, throwaway SQLite) + production build.
 
