@@ -136,10 +136,13 @@ Production (29 Dec 2026):
 - `3671fa1` deploy (the comprehensive upgrade): all four GitHub Actions jobs passed; the
   database connected and migrated; 13 checks of the new features on the live API passed
   (notices, verified import, passcode links, stale-reply guard, CORS);
-- latest deploy (commit `8231a90`): start-screen polish (hero aligned with the form, provider
+- `8231a90` deploy: start-screen polish (hero aligned with the form, provider
   choice above a full-width privacy strip, new copy), a styled page scrollbar, and the Decision
   Ripple table in its own scroll panel; all four GitHub Actions jobs passed and the live API
-  health check is unchanged.
+  health check is unchanged;
+- latest deploy (commit `87654f1`): the file-size refactor (every file at most 150 lines) and
+  review fixes; all four GitHub Actions jobs passed, the health check is unchanged and a live
+  sharing check with the sample provider passed.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

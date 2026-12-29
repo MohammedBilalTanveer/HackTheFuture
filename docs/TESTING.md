@@ -110,6 +110,8 @@ Checks on the deployed site and API (29 Dec 2026):
 | `/health/ready` after that deploy | **Passed**: database connected and migrated, signing configured, 2 providers |
 | New features on the live API (sample provider, no AI calls) | **Passed 13/13**: notices; import verifies and demotes a forged token; passcode required, wrong one refused, right one opens, failure audited; stale reply 409; current reply accepted; CORS allows the passcode header; workspace deleted |
 | GitHub Actions on `main` at `8231a90` (start screen, page scrollbar, Ripple table panel) | **All four jobs passed** (22 browser tests) |
+| GitHub Actions on `main` at `87654f1` (file-size refactor) | **All four jobs passed** (collaboration tests from `tests/integration/collab` on PostgreSQL) |
+| Live sharing after that deploy (sample provider) | **Passed 5/5**: owner view, save version, version diff, client view, delete |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in
