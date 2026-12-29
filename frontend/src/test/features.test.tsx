@@ -12,7 +12,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function analyseSample() {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+  await user.click(await screen.findByRole("button", { name: "Load sample request" }));
   await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
   await screen.findByRole("heading", { name: "Analysis workspace" });
   return user;

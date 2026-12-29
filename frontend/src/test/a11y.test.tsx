@@ -21,7 +21,7 @@ async function seriousViolations() {
 it("input screen has no serious accessibility violations", async () => {
   mockBackend();
   render(<App />);
-  await screen.findByRole("button", { name: "Use sample request" });
+  await screen.findByRole("button", { name: "Load sample request" });
   expect(await seriousViolations()).toEqual([]);
 });
 
@@ -29,7 +29,7 @@ it("results workspace has no serious accessibility violations", async () => {
   mockBackend();
   const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+  await user.click(await screen.findByRole("button", { name: "Load sample request" }));
   await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
   await screen.findByText(/Sample walkthrough — not a live AI analysis/);
   expect(await seriousViolations()).toEqual([]);

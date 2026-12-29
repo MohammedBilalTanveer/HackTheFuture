@@ -63,7 +63,7 @@ test("keyboard only: skip link, tabs, dialogs and focus return", async ({ page }
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
-  const sample = page.getByRole("button", { name: "Use sample request" });
+  const sample = page.getByRole("button", { name: "Load sample request" });
   await expect(sample).toBeEnabled(); // enabled once the provider list has loaded
   await sample.focus();
   await page.keyboard.press("Enter");
@@ -142,7 +142,7 @@ test("Windows High Contrast (forced colours): controls and focus stay visible", 
   });
   expect(outline.style).not.toBe("none");
   expect(outline.width).toBeGreaterThan(0);
-  const border = await start.getByRole("button", { name: "Use sample request" }).evaluate((el) => getComputedStyle(el).borderStyle);
+  const border = await start.getByRole("button", { name: "Load sample request" }).evaluate((el) => getComputedStyle(el).borderStyle);
   expect(border).not.toBe("none");
   await ctx.close();
 });

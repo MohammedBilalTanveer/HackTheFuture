@@ -9,12 +9,16 @@ const STEPS: [IconName, string, string][] = [
   ["share", "Agree", "Copy the confirmed-only brief and questions, or invite the client to answer and approve changes."],
 ];
 
-/** What the product actually guarantees: each line is enforced by code and covered by tests. */
+/**
+ * What the product actually guarantees: each line is enforced by code and covered by tests.
+ * Wording is deliberately exact: only Confirmed and Unclear findings carry a client quote
+ * (Missing items have none), and the draft lives in this tab's sessionStorage.
+ */
 const POINTS = [
-  "Exact client quotes, re-verified against the original text",
-  "The brief uses only findings you accept",
-  "Scope changes apply only with your consent, with undo",
-  "No login. Nothing is stored on the server unless you share it",
+  "Every confirmed or unclear finding links to the client's original words.",
+  "Only findings you approve enter the brief.",
+  "Scope changes require your approval and can be undone.",
+  "Your draft is saved only in this browser tab until you choose to share it.",
 ];
 
 /**
@@ -26,18 +30,20 @@ export function StartPage({ form }: { form: ReactNode }) {
     <div className="pb-6 lg:pt-4">
       {/* Mobile order: pitch → form → guarantees. Wide: pitch and guarantees left, form right. */}
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] xl:gap-x-16">
-        <div className="min-w-0 lg:pt-6">
+        {/* No top padding: the eyebrow's top edge lines up with the form card's top edge. */}
+        <div className="min-w-0">
           <p className="eyebrow"><Icon name="shield" className="h-3.5 w-3.5" /> Evidence-backed project decisions</p>
-          <h1 className="mt-4 max-w-[18ch] text-[clamp(2rem,1.1rem+2.6vw,3.5rem)] leading-[1.08] font-semibold text-balance text-ink-950">
-            Turn a vague client request into a brief <span className="text-gradient">you can stand behind</span>
+          <h1 className="mt-5 max-w-[20ch] text-[clamp(2rem,1.2rem+2.3vw,3.25rem)] leading-[1.1] font-semibold tracking-tight text-balance text-ink-950">
+            Turn vague client requests into briefs <span className="text-gradient">your team can trust.</span>
           </h1>
-          <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-ink-700 sm:text-lg">
-            BriefReady separates what the client actually said from what is unclear or missing, shows how each
-            open decision ripples into delivery, and keeps every scope change consent-gated.
+          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-700 sm:text-[17px]">
+            BriefReady separates what clients have confirmed from what still needs clarification. It connects
+            open decisions to their potential impact on delivery, helping you create clear, evidence-backed
+            project briefs.
           </p>
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{form}</div>
-        <ul aria-label="What BriefReady guarantees" className="grid min-w-0 content-start gap-3 text-sm text-ink-800 sm:grid-cols-2 lg:-mt-2 lg:grid-cols-1">
+        <ul aria-label="What BriefReady guarantees" className="grid min-w-0 content-start gap-x-6 gap-y-3 text-[15px] leading-snug text-ink-800 sm:grid-cols-2 lg:-mt-1 lg:grid-cols-1">
           {POINTS.map((p) => (
             <li key={p} className="flex items-start gap-2.5">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-800 ring-1 ring-teal-600/30">

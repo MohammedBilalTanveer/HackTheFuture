@@ -69,7 +69,7 @@ describe("sleeping free-tier server", () => {
     }));
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+    await user.click(await screen.findByRole("button", { name: "Load sample request" }));
     down = true; // the server falls asleep before Analyse
     await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
     expect(await screen.findByRole("dialog", { name: /waking up/ })).toBeInTheDocument();

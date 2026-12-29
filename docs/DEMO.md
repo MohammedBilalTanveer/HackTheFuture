@@ -9,13 +9,13 @@ Site: https://hack-the-future-alpha.vercel.app · API: https://hackthefuture-ds6
    `"collaboration":true`. If the database has expired, `collaboration` is false: skip step 8.
 2. Open the site in a normal window and keep a **private window** ready for the client.
 3. Have the three texts below in a notes file to paste.
-4. Backup: the built-in **Use sample request** walkthrough needs no AI call. Record the walkthrough
+4. Backup: the built-in **Load sample request** walkthrough needs no AI call. Record the walkthrough
    once beforehand and keep the video open in another tab; a recording has to be made by a
    person and none is committed yet.
 
 ## Texts
 
-**Request** (the built-in sample, click **Use sample request**):
+**Request** (the built-in sample, click **Load sample request**):
 
 > Hi, I run a small bakery called Rosie's Bakes and I need a modern website for my local
 > customers. It should have a menu page, a gallery of our cakes and a contact form. Customers
@@ -47,7 +47,7 @@ review**; no budget and no payment gateway confirmed.
 | 0:00 | Start screen | "Clients send vague requests. BriefReady shows what was actually agreed, with proof." |
 | 0:10 | Paste the **adversarial request**, choose Gemini, **Analyse** | "A live AI reads it; Python rules decide every status." |
 | 0:25 | Point at the Exclusion, Unclear and Needs review findings | "The injected instruction and the invented budget are not confirmed. Payment stays excluded." |
-| 0:40 | **New analysis** → **Use sample request** → **Analyse** | "Now a fuller request." |
+| 0:40 | **New analysis** → **Load sample request** → **Analyse** | "Now a fuller request." |
 | 0:50 | Click a finding's quote | "Every finding links to the client's exact words, highlighted in the original." |
 | 1:00 | Accept two findings; open **Readiness** | "Readiness is rule-based: what's confirmed, what's reviewed, what blocks an estimate." |
 | 1:10 | **Questions** tab | "At most six questions, ranked by how much they unblock." |
@@ -64,7 +64,7 @@ review**; no budget and no payment gateway confirmed.
 | Problem | Do |
 |---|---|
 | "Server is waking up" card | Wait; it continues by itself. Talk through the start screen meanwhile |
-| Live AI error or daily limit reached | Use **Use sample request** (no AI call) and say the live run is in the benchmark report |
+| Live AI error or daily limit reached | Click **Load sample request** (no AI call) and say the live run is in the benchmark report |
 | `collaboration: false` | Skip sharing; show Compare with the built-in sample reply instead |
 | 3D view shows a message | Use 2D and Table: same data |
 

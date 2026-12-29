@@ -45,7 +45,7 @@ requirement without a verified quote and your consent.
 
 Full feature status: [docs/FEATURES.md](docs/FEATURES.md).
 
-**Try it in 2 minutes:** Use sample request → Run sample walkthrough → Accept all verified →
+**Try it in 2 minutes:** Load sample request → Run sample walkthrough → Accept all verified →
 open **Decision Ripple** → back to **Compare reply** → Use sample reply → Compare → accept one
 change → Apply → see the Ripple update → Undo.
 

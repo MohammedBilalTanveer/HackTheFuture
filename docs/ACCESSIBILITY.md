@@ -76,7 +76,7 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 Record pass, problem or not tested for each step, and the reader and browser versions:
 
 1. Start screen: headings list (H) reads "BriefReady" then the form; the request box has its label.
-2. Use sample request → Analyse: "Analysis complete" is announced once.
+2. Load sample request → Analyse: "Analysis complete" is announced once.
 3. Findings: each card reads status, title, checklist item, quote, then the Accept/Edit/Reject
    buttons; after Accept, focus stays on the card and the new state is announced.
 4. Tabs: arrow keys move between Findings, Brief, Checklist, Questions, Readiness, Compare.

@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function analyseSample() {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+  await user.click(await screen.findByRole("button", { name: "Load sample request" }));
   await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
   await screen.findByText(/Sample walkthrough — not a live AI analysis/);
   return user;
@@ -42,7 +42,7 @@ describe("request input", () => {
     mockBackend();
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+    await user.click(await screen.findByRole("button", { name: "Load sample request" }));
     const box = screen.getByLabelText("Client request");
     await user.click(box);
     await user.paste("x".repeat(3000));
@@ -57,7 +57,7 @@ describe("request input", () => {
     });
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+    await user.click(await screen.findByRole("button", { name: "Load sample request" }));
     await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("took too long");
     expect(screen.getByLabelText("Client request")).toHaveValue(fixtures.providers.sample_request);

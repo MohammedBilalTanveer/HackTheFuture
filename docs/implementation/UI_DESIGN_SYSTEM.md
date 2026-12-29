@@ -74,11 +74,17 @@ wide container never means wide lines.
   (`clamp()` sized, gradient on the closing phrase only), the description and four
   guarantees, each of which the code enforces. The right column holds the request form.
   The Analyse button sits above the fold at 900 px height from 1024 px up (measured
-  bottom edge: 757 px at 1024, 660 px at 1440, 642 px at 1680).
+  bottom edge: 740 px at 1024, 702 px at 1440 and 1680).
+- The hero column has no top padding, so its first line (the eyebrow) starts at the same
+  height as the form card (111 px from the top at every width from 1024 px).
 - Below 1024 px the order is: pitch → form → guarantees, so the form comes before the
   supporting points.
-- The request form is a CSS container. The provider select and the privacy notice sit side
-  by side only when the form itself is at least 36 rem wide (`@xl`); otherwise they stack.
+- Form order: request box → character count and Clear → **Choose AI provider** → privacy
+  strip → Analyse → Import project footer. The provider choice and the privacy notice are
+  never side by side, because their heights differ. The provider row is a label beside a
+  40 px, 18 rem select when the form (a CSS container) is at least 28 rem wide (`@md`), and
+  stacked below that. The privacy strip is full width: the essential sentence is always
+  visible, and "Privacy details" (a native `<details>`) holds the extra advice.
 - "How it works": four columns from 1280 px, two from 640 px, one on phones. Each card is a
   compact row (icon, step, title, one or two lines).
 

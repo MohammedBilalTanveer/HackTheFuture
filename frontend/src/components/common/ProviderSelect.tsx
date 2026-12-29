@@ -8,13 +8,17 @@ export function ProviderSelect({ providers, compact = false }: { providers: Prov
   const { info, selected, setSelected, error } = providers;
   const configured = info?.providers.filter((p) => p.configured).length ?? 0;
   return (
-    <div className={compact ? "flex min-w-0 max-w-full items-center gap-2" : "space-y-1"}>
-      <label htmlFor="provider" className={compact ? "shrink-0 text-sm text-ink-600" : "text-sm font-medium text-ink-800"}>
-        AI provider
+    // Full form: label beside a fixed-width control when the form's container is wide enough
+    // (`@md`, from the request card's @container), stacked on narrow screens.
+    <div className={compact ? "flex min-w-0 max-w-full items-center gap-2" : "flex flex-col gap-1.5 @md:flex-row @md:items-center @md:gap-4"}>
+      <label htmlFor="provider" className={compact ? "shrink-0 text-sm text-ink-600" : "text-sm font-medium text-ink-900 @md:shrink-0"}>
+        {compact ? "AI provider" : "Choose AI provider"}
       </label>
       <select id="provider" value={selected} onChange={(e) => setSelected(e.target.value as AnalysisProvider)}
         aria-describedby="provider-status"
-        className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-ink-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 focus:outline-hidden ${compact ? "min-w-0 max-w-full flex-1" : "w-full"}`}>
+        className={compact
+          ? "min-w-0 max-w-full flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-ink-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 focus:outline-hidden"
+          : "input h-10 py-0 @md:w-72"}>
         {!info && <option value="">{error ? "Server unavailable" : "Loading…"}</option>}
         {info?.providers.map((p) => (
           <option key={p.name} value={p.name} disabled={!p.configured}>

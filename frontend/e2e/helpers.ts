@@ -22,7 +22,7 @@ export async function expectNoHorizontalOverflow(page: Page, context: string) {
 /** Run the labelled sample walkthrough (deterministic; no API keys involved). */
 export async function analyseSample(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Use sample request" }).click();
+  await page.getByRole("button", { name: "Load sample request" }).click();
   await page.getByRole("button", { name: "Run sample walkthrough" }).click();
   await expect(page.getByRole("heading", { name: "Analysis workspace" })).toBeVisible();
 }

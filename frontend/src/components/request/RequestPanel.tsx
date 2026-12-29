@@ -34,11 +34,11 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
         onSubmit={(e) => { e.preventDefault(); if (canAnalyse && !empty && !over) onAnalyse(); }}>
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0 flex-1 basis-56">
-            <h2 id="request-heading" className="text-lg font-semibold text-ink-950 sm:text-xl">Paste one client request</h2>
-            <p className="mt-0.5 text-sm text-ink-600">An email, chat message or call notes — up to 3,000 characters.</p>
+            <h2 id="request-heading" className="text-lg font-semibold text-ink-950 sm:text-xl">Add a client request</h2>
+            <p className="mt-0.5 text-sm text-ink-600">Paste an email, message or call notes. Up to 3,000 characters.</p>
           </div>
           <button type="button" className="btn-secondary shrink-0 whitespace-nowrap" onClick={onSample} disabled={busy || !sampleText}>
-            <Icon name="spark" /> Use sample request
+            <Icon name="spark" /> Load sample request
           </button>
         </div>
         <label htmlFor="request" className="sr-only">Client request</label>
@@ -48,7 +48,7 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
           placeholder="e.g. “Hi, we need a simple website for our café with a menu and online booking, ideally live next month…”"
           className="input min-h-48 resize-y px-3.5 py-3 font-[inherit] text-[15px] leading-relaxed" />
         <div className="-mt-1 flex flex-wrap items-center gap-3 text-sm">
-          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
+          <div className="h-1.5 w-14 overflow-hidden rounded-full bg-navy-100 sm:w-24" aria-hidden="true">
             <div className={`h-full ${over ? "bg-rose-600" : "accent-bar"}`} style={{ width: `${pct}%` }} />
           </div>
           <span id="request-count" className={over ? "font-semibold text-rose-700" : "text-ink-600"} aria-live="polite">
@@ -58,16 +58,27 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
             Clear
           </button>
         </div>
-        <div className="grid gap-4 @xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @xl:items-center">
-          {providerSlot}
-          <p id="request-privacy" className="flex gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[13px] leading-snug text-ink-700">
-            <Icon name="lock" className="mt-0.5 h-4 w-4 text-brand-700" />
-            <span>
-              <strong className="text-ink-900">Privacy:</strong> your text is sent to the AI provider you select
-              (Gemini or OpenAI) for analysis. Remove confidential or personal details first. BriefReady keeps no
-              server-side copy unless you choose to share it with your client.
-            </span>
-          </p>
+        {providerSlot}
+        {/* One full-width strip under the provider choice: the essential sentence is always visible. */}
+        <div id="request-privacy" className="flex gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-[13px] leading-snug text-ink-700">
+          <Icon name="lock" className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+          <div className="min-w-0">
+            <p>
+              <strong className="font-semibold text-ink-900">Your privacy.</strong> Your request is sent to your
+              selected AI provider for analysis. BriefReady does not keep a server-side copy unless you choose to
+              share your project.
+            </p>
+            <details className="group mt-1">
+              <summary className="inline-flex cursor-pointer items-center gap-1 rounded font-medium text-brand-700 hover:text-brand-800">
+                Privacy details
+                <Icon name="chevron" className="h-3.5 w-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <p className="mt-1">
+                Avoid including confidential or personal information. Gemini or OpenAI processes the text under its
+                own data terms. Nothing is sent to your client unless you create a review link.
+              </p>
+            </details>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
           {busy ? (

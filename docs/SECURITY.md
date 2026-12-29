@@ -14,8 +14,9 @@
 
 ## Data handling
 
-- The UI tells users, before analysis, that text goes to the provider they select and asks them
-  to remove confidential or personal details.
+- The UI tells users, before analysis, that text goes to the provider they select and that
+  nothing is kept on the server unless they share. "Privacy details" under that notice asks
+  them to remove confidential or personal details.
 - By default nothing is stored on the server. Draft state and version history live in
   `sessionStorage` for the current tab; **New analysis** clears it.
 - **Only when the owner chooses to share** (and `DATABASE_URL` is configured) is the workspace
