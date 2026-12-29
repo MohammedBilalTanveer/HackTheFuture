@@ -47,6 +47,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Accessibility | Playwright + axe in a real browser (WCAG 2.0–2.2 A/AA, contrast included), keyboard-only flow, reflow at 320–1440 px, reduced motion |
 | Workspace scroll panels | From 1024 px the original request and the review panel each scroll on their own, so long findings lists never stretch the page; the tab bar and filters stay pinned; styled scrollbar, fade edges and Back to top. Phones keep one page scroll |
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
+| Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
 
 ## Technology and implementation
 
@@ -105,7 +106,10 @@ Production (29 Dec 2026):
 - after the latest deploy (commit `d825b0e`: independent scroll panels in the workspace and
   fixes from an independent code review), all four GitHub Actions jobs passed again, and the
   live API was checked for two of the fixes: private owner notes no longer reach the client,
-  and a malformed token no longer causes a server error.
+  and a malformed token no longer causes a server error;
+- latest deploy (commit `1e1553e`): a "server is waking up" screen replaces the error a visitor
+  used to see while the free server wakes; all four GitHub Actions jobs passed and the live API
+  answers its ping from the site.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
