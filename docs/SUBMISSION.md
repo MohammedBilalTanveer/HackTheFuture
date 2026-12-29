@@ -145,9 +145,11 @@ Production (29 Dec 2026):
 - `87654f1` deploy: the file-size refactor (every file at most 150 lines) and
   review fixes; all four GitHub Actions jobs passed, the health check is unchanged and a live
   sharing check with the sample provider passed;
-- latest deploy (commit `4e744eb`): the third review (HTTPS-only header, owner page reads only
+- `4e744eb` deploy: the third review (HTTPS-only header, owner page reads only
   the current brief); all four GitHub Actions jobs passed, the live API sends the new header
-  and the live sharing check passed.
+  and the live sharing check passed;
+- latest deploy (commit `25bfdb4`): the fourth review; all four GitHub Actions jobs passed and,
+  on the live API, 14 parallel wrong passcode guesses gave exactly 10 checks and 4 lockouts.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

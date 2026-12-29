@@ -4,7 +4,20 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `4e744eb` (third review: HTTPS-only header, owner page reads only the
+Latest deploy: commit `25bfdb4` (fourth review: race-safe passcode lockout, owner-link field
+kept out of form history and spell-check), deployed on 29 Dec 2026. Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
+- live lockout check (sample provider, no AI calls): a passcode-protected link received 14 wrong
+  guesses at once; exactly 10 were checked (401) and 4 were refused as locked (423). The old
+  code checks all 14, so this also shows Render serves the new build. The test workspace was
+  deleted;
+- `/health/ready`:
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- not checked from here: the owner-link field on the live site (this session cannot reach
+  Vercel); the frontend test in CI covers it.
+
+Earlier deploy: commit `4e744eb` (third review: HTTPS-only header, owner page reads only the
 current stored brief), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
@@ -29,7 +42,7 @@ on that deploy:
   diff, client view and delete all passed; the test workspace was deleted. The endpoints did
   not change, so this shows the live API works, not which build answered.
 
-Before that: commit `8231a90` (start-screen polish, styled page scrollbar, Decision Ripple
+Earlier deploy: commit `8231a90` (start-screen polish, styled page scrollbar, Decision Ripple
 table in its own scroll panel), deployed on 29 Dec 2026. Frontend-only change. Checks on that
 deploy:
 
@@ -40,7 +53,7 @@ deploy:
 - the new layout was checked locally in Chromium at 375–1920 px before the merge, not yet by
   hand on the deployed site.
 
-Earlier: commit `3671fa1`, the comprehensive upgrade (benchmark, collaboration hardening,
+Earlier deploy: commit `3671fa1`, the comprehensive upgrade (benchmark, collaboration hardening,
 project backup, accessibility fixes), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed, including the collaboration and hardening tests

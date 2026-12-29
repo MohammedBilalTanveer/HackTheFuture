@@ -148,6 +148,8 @@ Checks on the deployed site and API (29 Dec 2026):
 | Live sharing after that deploy (sample provider) | **Passed 5/5**: owner view, save version, version diff, client view, delete |
 | GitHub Actions on `main` at `4e744eb` (third review) | **All four jobs passed** |
 | Live API after that deploy | **Passed**: HSTS header present (new in this build), health ok, sharing check 5/5 (sample only) |
+| GitHub Actions on `main` at `25bfdb4` (fourth review) | **All four jobs passed** |
+| Live passcode lockout after that deploy (sample provider) | **Passed**: 14 parallel wrong guesses → exactly 10 checked (401), 4 locked (423); workspace deleted |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in
