@@ -74,6 +74,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     ap.add_argument("--dataset", default=str(DATASETS / "web-v1.jsonl"))
     ap.add_argument("--raw", help="raw.jsonl from an earlier live run (--source stored)")
+    ap.add_argument("--label", help="report name for --source stored (default: stored)")
     ap.add_argument("--api", help="deployed backend URL (--source api)")
     ap.add_argument("--provider", choices=["gemini", "openai"], help="provider for --source api")
     ap.add_argument("--delay", type=float, default=13.0, help="seconds between API requests")
@@ -94,7 +95,8 @@ def main(argv: list[str] | None = None) -> None:
     elif args.source == "stored":
         if not args.raw:
             ap.error("--raw is required for --source stored")
-        runs, label, model = run_stored(cases, Path(args.raw)), "stored", f"replay of {args.raw}"
+        label = args.label or "stored"
+        runs, model = run_stored(cases, Path(args.raw)), f"replay of {Path(args.raw).parent.name}"
     else:
         if not (args.api and args.provider):
             ap.error("--api and --provider are required for --source api")

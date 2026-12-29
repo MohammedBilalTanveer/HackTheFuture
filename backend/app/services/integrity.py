@@ -20,10 +20,17 @@ def refers_to_same(exclusion_text: str, included_text: str) -> bool:
     """Whether an included statement is about the thing an exclusion rules out.
 
     "card payment online" vs "no online payment" → same; "collect in store with payment on
-    pickup" adds distinguishing detail, so it is treated as a different arrangement.
+    pickup" adds distinguishing detail, so it is treated as a different arrangement. Extra
+    detail does not separate them when both name the same qualifier the exclusion is about
+    ("pay by card online when they order cakes" vs "no online payment").
     """
     excl, incl = key_words(exclusion_text), key_words(included_text)
-    return bool(excl & incl) and len(incl - excl) <= 1
+    if not excl & incl:
+        return False
+    if len(incl - excl) <= 1:
+        return True
+    qualifiers = content_words(exclusion_text) & GENERIC_MODIFIERS
+    return bool(qualifiers & content_words(included_text))
 
 
 _UNVERIFIED = "Evidence provenance could not be verified."

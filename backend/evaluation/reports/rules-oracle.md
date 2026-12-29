@@ -2,7 +2,7 @@
 
 - Model: none (gold quotes)
 - Dataset: `web-v1.jsonl` (web-v1.2026-12-29), 38 of 38 cases scored, 201 gold requirements
-- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T132729Z
+- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T133804Z
 - Gold labels: drafted by the team's assistant, pending independent human review.
 
 | Metric | Value |

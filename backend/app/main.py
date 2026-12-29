@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.deps import Runtime
-from app.api.routes import analysis, compare, health, intel, review, workspaces
+from app.api.routes import analysis, compare, health, intel, projects, review, workspaces
 from app.core.config import Settings, get_settings
 from app.core.durable_budget import DurableBudget
 from app.core.errors import install_error_handlers
@@ -75,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analysis.router)
     app.include_router(compare.router)
     app.include_router(intel.router)
+    app.include_router(projects.router)
     app.include_router(workspaces.router)
     app.include_router(review.router)
     return app

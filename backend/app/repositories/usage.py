@@ -2,7 +2,6 @@
 
 from datetime import datetime
 
-from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
@@ -23,8 +22,3 @@ def increment(db: Session, key: str, window_start: datetime) -> int:
         .returning(UsageCounter.count)
     )
     return int(db.execute(upsert).scalar_one())
-
-
-def purge_before(db: Session, cutoff: datetime) -> int:
-    result = db.execute(delete(UsageCounter).where(UsageCounter.window_start < cutoff))
-    return int(getattr(result, "rowcount", 0) or 0)

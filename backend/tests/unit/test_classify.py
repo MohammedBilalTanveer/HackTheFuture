@@ -182,3 +182,15 @@ def test_newsletter_signup_does_not_conflict_with_no_accounts() -> None:
     a = cand("features.core", "No customer accounts", "No customer accounts", "excluded")
     b = cand("features.core", "Newsletter signup", "We do want a newsletter signup")
     assert [f.status for f in with_conflicts(text, a, b)] == ["exclusion", "confirmed"]
+
+
+def test_long_quote_paying_online_conflicts_with_no_online_payment() -> None:
+    # Found by the live benchmark: real models quote the whole sentence.
+    text = "No online payment please. Customers should pay by card online when they order cakes."
+    a = cand("features.core", "No online payment", "No online payment please", "excluded")
+    b = cand(
+        "features.core",
+        "Customers pay by card online",
+        "Customers should pay by card online when they order cakes",
+    )
+    assert [f.status for f in with_conflicts(text, a, b)] == ["needs_review", "needs_review"]

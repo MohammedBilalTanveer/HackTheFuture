@@ -8,7 +8,7 @@ error refuses the request: the budget fails closed, it never allows a call it ca
 import hashlib
 import hmac
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from app.core.errors import AppError
 from app.db.session import Database, utcnow
@@ -52,10 +52,6 @@ class DurableBudget:
         for count, limit, err in counts:
             if count > limit:
                 raise err
-
-    def purge(self) -> int:
-        with self._db.session() as s:
-            return usage.purge_before(s, utcnow() - timedelta(days=2))
 
 
 def _budget_error() -> AppError:
