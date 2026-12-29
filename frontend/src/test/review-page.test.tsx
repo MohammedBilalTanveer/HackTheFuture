@@ -47,7 +47,8 @@ describe("client review page (invited client)", () => {
     });
     const user = userEvent.setup();
     render(<App />);
-    await user.type(await screen.findByLabelText("Passcode"), "wrong-one");
+    expect(await screen.findByRole("heading", { level: 1, name: "Enter your passcode" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Passcode"), "wrong-one");
     await user.click(screen.getByRole("button", { name: /Open review/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("not correct");
     expect(screen.getByLabelText("Passcode")).toHaveAttribute("aria-invalid", "true");
@@ -87,7 +88,7 @@ describe("client review page (invited client)", () => {
       "/api/v1/review": () => json({ error: { code: "passcode_locked", message: "locked", request_id: "x" } }, 423),
     });
     render(<App />);
-    expect(await screen.findByText(/locked after too many wrong passcodes/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /locked after too many wrong passcodes/ })).toBeInTheDocument();
   });
 
   it("requires an explanation when requesting a change", async () => {
@@ -107,7 +108,7 @@ describe("client review page (invited client)", () => {
       "/api/v1/review": () => json({ error: { code: "invitation_revoked", message: "withdrawn", request_id: "x" } }, 410),
     });
     render(<App />);
-    expect(await screen.findByText("This review link has been withdrawn")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "This review link has been withdrawn" })).toBeInTheDocument();
   });
 
   it("does not call a busy server an invalid link", async () => {
@@ -116,7 +117,7 @@ describe("client review page (invited client)", () => {
       "/api/v1/review": () => json({ error: { code: "rate_limited", message: "Too many requests.", request_id: "x" } }, 429),
     });
     render(<App />);
-    expect(await screen.findByText("The review could not be opened just now")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "The review could not be opened just now" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     expect(screen.queryByText("This review link is not valid")).not.toBeInTheDocument();
   });

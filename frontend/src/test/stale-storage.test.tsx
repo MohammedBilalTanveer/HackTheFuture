@@ -37,6 +37,7 @@ describe("stale saved data", () => {
     const Broken = () => { throw new Error("boom"); };
     render(<ErrorBoundary><Broken /></ErrorBoundary>);
     expect(screen.getByRole("alert")).toHaveTextContent("This page could not be shown");
+    expect(screen.getByRole("heading", { level: 1, name: "This page could not be shown" })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Start again" }));
     expect(sessionStorage.getItem("briefready.session.v1")).toBeNull();
     expect(sessionStorage.getItem("briefready.invite.v1")).toBe("bri_clientKey");

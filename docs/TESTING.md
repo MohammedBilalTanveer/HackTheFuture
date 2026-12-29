@@ -17,7 +17,7 @@ python scripts/measure_backend.py                 # server-side latency (PERFORM
 CI jobs: `backend` (also runs the collaboration and hardening tests on **PostgreSQL 17**),
 `frontend`, `e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
 
-## Backend — 262 tests (`backend/tests/`)
+## Backend — 263 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -70,6 +70,24 @@ Every source, style, test and script file is now at most 150 lines (largest: 150
 `frontend/src` and `backend/app`). Splits follow responsibilities; behaviour is unchanged:
 the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
 the PDF text are identical, and the built CSS is byte-identical.
+
+## Sixth review (29 Dec 2026)
+
+Done end to end before any change: all automated checks; every API route's rate limit and input
+limits; provider timeouts, output limits and retries; database connection settings; a worst-case
+recalculation (200 findings, 124 KB body: 14 ms median, normal 8 ms); and an axe sweep (all
+impacts, best-practice rules included) of the start screen, all six workspace tabs, Decision
+Ripple (map and table), History, Client review and an invalid review link, at 1440 and 390 px.
+
+- **Accessibility:** pages that show only a message (invalid, withdrawn or locked review link,
+  passcode prompt, "could not be opened", the error page, "Start with a client request") had no
+  `h1` (axe `page-has-heading-one`). `EmptyState` now takes `page`, which makes its title the h1.
+  Five frontend assertions check it; they failed before the fix. The sweep is now clean;
+- **Security:** the interactive API docs and the full OpenAPI schema were public on the
+  production API. They are now served only outside production; a backend test checks both, and
+  failed before the fix.
+
+Nothing else found. Main bundle 98.1 kB compressed (unchanged); 22 browser tests with axe pass.
 
 ## Fifth review (29 Dec 2026)
 
@@ -129,7 +147,7 @@ no clickable non-buttons, no positive `tabIndex`.
 | Check | Result |
 |---|---|
 | Ruff lint + format, mypy (`app`, `evaluation`) | Passed |
-| pytest | **262 passed** (188 at `53a6365`) |
+| pytest | **263 passed** (188 at `53a6365`) |
 | Collaboration + hardening on PostgreSQL 16 | **30 passed**, three runs in a row (after the fourth review) |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **58 passed** (40 at `53a6365`) |

@@ -53,6 +53,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Third review | HTTPS-only header (HSTS) on the API and the site; the owner page no longer reads every saved version's full brief (only the current one); remaining script type-ignore removed |
 | Fourth review | Passcode lockout made race-safe: 24 parallel wrong guesses were all checked before (limit 10), now exactly 10 are; the owner-link box no longer goes into browser form history or spell-check |
 | Fifth review | A draft saved by an older app version crashed the page (blank screen): saved data is now shape-checked, and an error boundary shows a message with "Start again" instead of a blank page; the API warns at startup if `TRUSTED_PROXY_HOPS` is unset in production |
+| Sixth review | Reviewed end to end before changing anything: every route's limits, input sizes, provider timeouts, database settings, worst-case recalculation (200 findings: 14 ms) and an axe sweep of every page and tab at 1440 and 390 px. Fixed: pages showing only a message had no main heading; the API docs and schema were public in production |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -105,7 +106,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 After the comprehensive upgrade (29 Dec 2026):
 
-- backend: **262 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
+- backend: **263 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
   and Ripple property tests; the 30 collaboration tests also pass on PostgreSQL 16;
 - frontend: **58 tests passed**;
 - browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or

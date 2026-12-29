@@ -1,6 +1,7 @@
 # API (`/api/v1`)
 
-Interactive schema: `http://localhost:8000/docs`. All errors use one envelope:
+Interactive schema: `http://localhost:8000/docs` in development (not served when
+`APP_ENV=production`). All errors use one envelope:
 
 ```json
 { "error": { "code": "provider_timeout", "message": "…safe text…", "request_id": "a1b2…" } }

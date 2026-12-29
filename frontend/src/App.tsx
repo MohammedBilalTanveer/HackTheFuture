@@ -103,7 +103,7 @@ export default function App() {
           footer={<ProjectBackup result={null} snapshots={[]} onImport={importProject} compact />} />
       } />
     ) : (
-      <EmptyState icon="doc" title="Start with a client request"
+      <EmptyState page icon="doc" title="Start with a client request"
         action={<Link to="/" className="btn-primary"><Icon name="arrowRight" /> Go to the workspace</Link>}>
         {route === "/share" && share.access ? "Analyse or restore the workspace first, then manage your shared review here."
           : "This view is built from an analysed request. Nothing is shown until there is real evidence to work from."}

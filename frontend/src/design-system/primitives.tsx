@@ -2,18 +2,21 @@ import { useEffect, type ReactNode } from "react";
 
 import { Icon, type IconName } from "./Icon";
 
-export function EmptyState({ icon, title, children, action }: {
+/** `page`: the state is the whole page (no page header above it), so its title is the page's h1. */
+export function EmptyState({ icon, title, children, action, page = false }: {
   icon: IconName;
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  page?: boolean;
 }) {
+  const Heading = page ? "h1" : "h2";
   return (
     <div className="card flex flex-col items-center px-6 py-12 text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100 text-brand-700">
         <Icon name={icon} className="h-6 w-6" />
       </span>
-      <h2 className="mt-4 text-lg font-semibold">{title}</h2>
+      <Heading className="mt-4 text-lg font-semibold">{title}</Heading>
       <div className="mt-1 max-w-md text-sm text-ink-600">{children}</div>
       {action && <div className="mt-5">{action}</div>}
     </div>

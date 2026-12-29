@@ -34,7 +34,7 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | WCAG 2.2 criterion | How it is met | Verified by |
 |---|---|---|
 | 1.1.1 Non-text content | Icons are `aria-hidden` next to text. The 2D map is `role="img"` with a title and a description. The 3D canvas has an accessible name, and the list, table and detail panel carry the same data | axe, manual review |
-| 1.3.1 Info and relationships | Headings in order, landmarks (`banner`, `nav "Primary"`, `main`, `contentinfo`), lists, `fieldset`/`legend` for radio groups, `<table>` with headers | axe, tests query by role |
+| 1.3.1 Info and relationships | Every page has one `h1`, including pages that show only a message (invalid or locked review link, passcode prompt, error page, "Start with a client request"); headings in order, landmarks (`banner`, `nav "Primary"`, `main`, `contentinfo`), lists, `fieldset`/`legend` for radio groups, `<table>` with headers | axe, tests query by role |
 | 1.4.1 Use of colour | Each status has an icon and a text label. Edge types use dash patterns as well as colour. Highlights have a legend | manual review |
 | 1.4.3 / 1.4.11 Contrast | Text is `ink-600` or darker on white or lavender; focus ring is `brand-600` | axe in a real browser |
 | 1.4.10 Reflow | No horizontal overflow at 320 CSS px (1280 px at 400% zoom) on any view | Playwright, 9 viewports |

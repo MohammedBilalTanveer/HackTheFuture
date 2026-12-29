@@ -107,3 +107,14 @@ def test_production_warns_when_proxy_hops_are_not_set(caplog: pytest.LogCaptureF
         create_app(Settings(**base, app_env="production", trusted_proxy_hops=1))  # type: ignore[arg-type]
         create_app(Settings(**base, app_env="development"))  # type: ignore[arg-type]
     assert "TRUSTED_PROXY_HOPS" not in caplog.text
+
+
+def test_api_docs_and_schema_are_not_served_in_production() -> None:
+    base = {"_env_file": None, "workspace_signing_secret": "x" * 40, "trusted_proxy_hops": 1}
+    prod = TestClient(create_app(Settings(**base, app_env="production")))  # type: ignore[arg-type]
+    assert prod.get("/docs").status_code == 404
+    assert prod.get("/openapi.json").status_code == 404
+    assert prod.get("/health/live").status_code == 200
+    dev = TestClient(create_app(Settings(**base, app_env="development")))  # type: ignore[arg-type]
+    assert dev.get("/docs").status_code == 200
+    assert dev.get("/openapi.json").status_code == 200

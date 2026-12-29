@@ -25,7 +25,7 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
   const linkProblem = error !== null && [401, 404, 410, 423].includes(error.status);
   if (error && !linkProblem) {
     return (
-      <EmptyState icon="alert" title={error.status === 0 ? "Cannot reach the server right now" : "The review could not be opened just now"}
+      <EmptyState page icon="alert" title={error.status === 0 ? "Cannot reach the server right now" : "The review could not be opened just now"}
         action={<button type="button" className="btn-secondary" onClick={() => void load()}>Try again</button>}>
         {error.message}
       </EmptyState>
@@ -36,7 +36,7 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
       : error?.code === "invitation_expired" ? "This review link has expired"
       : error?.code === "passcode_locked" ? "This review link is locked after too many wrong passcodes"
       : "This review link is not valid";
-    return <EmptyState icon="lock" title={title}>Ask the person who sent it for a new link.</EmptyState>;
+    return <EmptyState page icon="lock" title={title}>Ask the person who sent it for a new link.</EmptyState>;
   }
   if (!view) return <p role="status" className="text-sm text-ink-600">Opening your review…</p>;
 

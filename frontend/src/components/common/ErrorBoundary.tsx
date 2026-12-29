@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     };
     return (
       <main id="main" className="mx-auto max-w-2xl px-4 py-16" role="alert">
-        <EmptyState icon="alert" title="This page could not be shown"
+        <EmptyState page icon="alert" title="This page could not be shown"
           action={<button type="button" className="btn-primary" onClick={restart}>Start again</button>}>
           Something unexpected went wrong. Starting again clears this tab’s saved draft and history
           and reloads the page; shared workspaces on the server are not affected.

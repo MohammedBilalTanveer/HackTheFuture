@@ -83,7 +83,7 @@ export function SharePage({ share, result, onBring }: {
 
   if (!data) {
     return error ? (
-      <EmptyState icon="alert" title="This shared workspace could not be opened"
+      <EmptyState page icon="alert" title="This shared workspace could not be opened"
         action={<button type="button" className="btn-secondary" onClick={share.forget}>Forget it on this tab</button>}>
         {error.message}
       </EmptyState>

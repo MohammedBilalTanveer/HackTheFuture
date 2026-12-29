@@ -54,8 +54,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
+    # The interactive docs and schema are a development aid: not served in production.
+    dev = settings.app_env != "production"
     app = FastAPI(
-        title="BriefReady API", version="0.3.0", docs_url="/docs", redoc_url=None, lifespan=lifespan
+        title="BriefReady API",
+        version="0.3.0",
+        docs_url="/docs" if dev else None,
+        openapi_url="/openapi.json" if dev else None,
+        redoc_url=None,
+        lifespan=lifespan,
     )
     app.state.runtime = Runtime(
         limiter=RateLimiter(settings.rate_limit_per_minute, settings.rate_limit_per_day),

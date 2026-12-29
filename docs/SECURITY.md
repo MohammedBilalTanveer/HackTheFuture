@@ -90,6 +90,7 @@ Residual risks:
 | Provider timeout and max output tokens | adapters |
 | One bounded retry (timeouts/5xx/invalid output; never on 429/quota) | `services/extract.py` |
 | CORS allowlist of exact origins; `*` is ignored; no cookies (`Authorization` header allowed for collaboration only) | `main.py` |
+| Interactive API docs (`/docs`) and the OpenAPI schema are not served when `APP_ENV=production` | `main.py` |
 | API headers: `default-src 'none'; frame-ancestors 'none'` CSP, `Cache-Control: no-store` (responses hold client text), HSTS (one year), nosniff, DENY framing, no-referrer, Permissions-Policy | `core/middleware.py` |
 | Frontend headers: CSP (`self` only for scripts, styles, fonts, images (+ `data:`); `connect-src` = self + the Render API; no objects, base, forms or framing), COOP, HSTS (one year), nosniff, DENY framing, no-referrer, Permissions-Policy. Static assets keep Vercel's normal caching | `frontend/vercel.json` |
 | Generic error messages with a request ID. Unexpected errors are caught inside the request guard, so a 500 still carries the security headers, CORS headers and the log line | `core/errors.py`, `core/middleware.py` |

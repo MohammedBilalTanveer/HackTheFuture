@@ -56,7 +56,7 @@ export function PasscodeForm({ wrong, onSubmit }: { wrong: boolean; onSubmit: (c
   const [code, setCode] = useState("");
   return (
     <div className="mx-auto max-w-md">
-      <EmptyState icon="lock" title="Enter your passcode">
+      <EmptyState page icon="lock" title="Enter your passcode">
         <p>The person who sent this link gave you a passcode separately.</p>
         <form className="mt-3 space-y-2 text-left" onSubmit={(e) => { e.preventDefault(); if (code.trim()) onSubmit(code.trim()); }}>
           <label htmlFor="review-passcode" className="text-sm font-medium">Passcode</label>
