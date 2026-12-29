@@ -11,6 +11,7 @@ under the title. Keeping the generator here stops the PDF drifting from the Mark
 import re
 from pathlib import Path
 
+from report_parts import BODY, H1, H2, inline, table
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -24,8 +25,6 @@ from reportlab.platypus import (
     SimpleDocTemplate,
     Spacer,
 )
-
-from report_parts import BODY, H1, H2, inline, table
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "SUBMISSION.md"
@@ -58,9 +57,7 @@ def blocks(lines: list[str]) -> list[tuple[str, list[str]]]:
         )
         if kind == "cont":
             out[-1][1][-1] += " " + s.strip()
-        elif (
-            out and kind == out[-1][0] and kind in ("table", "para", "bullet", "number")
-        ):
+        elif out and kind == out[-1][0] and kind in ("table", "para", "bullet", "number"):
             out[-1][1].append(s)
         else:
             out.append((kind, [s]))
@@ -93,10 +90,7 @@ def story(width: float) -> list[object]:
             items = [re.sub(r"^(- |\d+\. )", "", ln) for ln in lines]
             flow.append(
                 ListFlowable(
-                    [
-                        ListItem(Paragraph(inline(i), BODY), leftIndent=12)
-                        for i in items
-                    ],
+                    [ListItem(Paragraph(inline(i), BODY), leftIndent=12) for i in items],
                     bulletType="bullet" if kind == "bullet" else "1",
                     bulletFontSize=7 if kind == "bullet" else 8,
                     leftIndent=12,

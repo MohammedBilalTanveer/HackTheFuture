@@ -14,6 +14,7 @@ def test_api_security_headers(client: TestClient) -> None:
     assert h["cache-control"] == "no-store"
     assert h["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
     assert h["x-frame-options"] == "DENY" and h["referrer-policy"] == "no-referrer"
+    assert h["strict-transport-security"] == "max-age=31536000; includeSubDomains"
     assert h["x-content-type-options"] == "nosniff"
     assert "camera=()" in h["permissions-policy"]
 

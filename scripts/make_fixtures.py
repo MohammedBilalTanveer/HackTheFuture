@@ -12,11 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 os.environ.update(GEMINI_API_KEY="", OPENAI_API_KEY="", DATABASE_URL="")
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from app.core.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.providers.sample import SAMPLE_REPLY, SAMPLE_REQUEST  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 OUT = ROOT / "frontend" / "src" / "test" / "fixtures"
 

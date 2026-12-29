@@ -90,8 +90,8 @@ Residual risks:
 | Provider timeout and max output tokens | adapters |
 | One bounded retry (timeouts/5xx/invalid output; never on 429/quota) | `services/extract.py` |
 | CORS allowlist of exact origins; `*` is ignored; no cookies (`Authorization` header allowed for collaboration only) | `main.py` |
-| API headers: `default-src 'none'; frame-ancestors 'none'` CSP, `Cache-Control: no-store` (responses hold client text), nosniff, DENY framing, no-referrer, Permissions-Policy | `core/middleware.py` |
-| Frontend headers: CSP (`self` only for scripts, styles, fonts, images (+ `data:`); `connect-src` = self + the Render API; no objects, base, forms or framing), COOP, nosniff, DENY framing, no-referrer, Permissions-Policy. Static assets keep Vercel's normal caching | `frontend/vercel.json` |
+| API headers: `default-src 'none'; frame-ancestors 'none'` CSP, `Cache-Control: no-store` (responses hold client text), HSTS (one year), nosniff, DENY framing, no-referrer, Permissions-Policy | `core/middleware.py` |
+| Frontend headers: CSP (`self` only for scripts, styles, fonts, images (+ `data:`); `connect-src` = self + the Render API; no objects, base, forms or framing), COOP, HSTS (one year), nosniff, DENY framing, no-referrer, Permissions-Policy. Static assets keep Vercel's normal caching | `frontend/vercel.json` |
 | Generic error messages with a request ID. Unexpected errors are caught inside the request guard, so a 500 still carries the security headers, CORS headers and the log line | `core/errors.py`, `core/middleware.py` |
 | Provenance tokens are compared as bytes, so a malformed (non-ASCII) token is rejected as invalid instead of crashing the request | `services/provenance.py` |
 

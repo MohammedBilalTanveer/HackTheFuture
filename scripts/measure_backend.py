@@ -17,11 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from fastapi.testclient import TestClient
-
 from app.core.config import Settings, get_settings
 from app.main import create_app
 from app.providers.sample import SAMPLE_REPLY, SAMPLE_REQUEST
+from fastapi.testclient import TestClient
 
 
 def timed(fn: Callable[[], object], runs: int) -> tuple[float, float]:

@@ -64,7 +64,8 @@ to end, including network and Render):
   - `audit_events.workspace_id`
 
   The owner view loads versions, invitations, responses and audit with one query each per
-  workspace (four in total), not one per row. The audit list is capped at 50 rows.
+  workspace (five in total), not one per row. The audit list is capped at 50 rows. The version
+  list skips the stored briefs; only the current version's brief is read (a test enforces it).
 - The 3D scene uses `frameloop="demand"`, so it does no work while idle. The pixel ratio is
   capped at 1.75. The scene has at most 12 decision and 15 activity nodes.
 - History snapshots are capped at 15 per tab. Per shared workspace: 200 client responses, 100

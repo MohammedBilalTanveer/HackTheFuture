@@ -1,10 +1,13 @@
 """Client collaboration: capability tokens, owner/client isolation and least privilege."""
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from sqlalchemy.exc import InvalidRequestError
 
 from app.db.models import AuditEvent, Invitation, Workspace
 from app.db.session import Database
+from app.repositories import collab as repo
 from app.schemas.findings import Finding
 from app.services.collaboration import token_hash
 from tests.integration.collab.helpers import auth, invite, sample_state, share
@@ -124,3 +127,22 @@ def test_client_responses_are_validated_and_scoped(collab: TestClient) -> None:
     assert len(owner_view["responses"]) == 2
     # Responses never alter the stored brief or create a new version.
     assert owner_view["current_version"] == 1
+
+
+def test_owner_view_reads_only_the_current_full_state(collab: TestClient, db_url: str) -> None:
+    ws, owner = share(collab)
+    state = sample_state(collab)
+    for label in ("second", "third"):
+        saved = collab.post(
+            f"/api/v1/workspaces/{ws}/versions",
+            json={"state": state, "label": label},
+            headers=auth(owner),
+        )
+        assert saved.status_code == 201
+    view = collab.get(f"/api/v1/workspaces/{ws}", headers=auth(owner)).json()
+    assert view["current_version"] == 3 and [v["number"] for v in view["versions"]] == [3, 2, 1]
+    assert view["result"]["findings"]
+    with Database(db_url).session() as s:
+        headers = repo.list_versions(s, ws)
+        with pytest.raises(InvalidRequestError):  # the version list never loads stored states
+            _ = headers[0].state_json

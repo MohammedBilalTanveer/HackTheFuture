@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import func, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.db.models import AuditEvent, ClientResponse, Invitation, Workspace, WorkspaceVersion
 from app.db.session import utcnow
@@ -86,9 +86,12 @@ def get_version(db: Session, workspace_id: str, number: int) -> WorkspaceVersion
 
 
 def list_versions(db: Session, workspace_id: str) -> list[WorkspaceVersion]:
+    """Version headers, newest first. The stored state is not loaded: the list shows summaries,
+    and reading up to MAX_VERSIONS full states per page view would be wasted work."""
     return list(
         db.scalars(
             select(WorkspaceVersion)
+            .options(defer(WorkspaceVersion.state_json, raiseload=True))
             .where(WorkspaceVersion.workspace_id == workspace_id)
             .order_by(WorkspaceVersion.number.desc())
         )

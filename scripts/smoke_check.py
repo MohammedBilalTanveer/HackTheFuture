@@ -23,7 +23,9 @@ API_HEADERS = {
     "referrer-policy": "no-referrer",
     "cache-control": "no-store",
     "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
 }
+Response = tuple[int, dict[str, str], bytes]
 results: list[tuple[bool, str]] = []
 
 
@@ -32,7 +34,7 @@ def check(ok: bool, label: str) -> None:
     print(("PASS " if ok else "FAIL ") + label)
 
 
-def request(url: str, body: Any = None, headers: dict[str, str] | None = None) -> tuple:  # type: ignore[type-arg]
+def request(url: str, body: Any = None, headers: dict[str, str] | None = None) -> Response:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, headers=headers or {})
     if data is not None:
@@ -60,6 +62,7 @@ def frontend_checks(frontend: str, api: str) -> None:
     check("frame-ancestors 'none'" in csp, "frontend CSP blocks framing")
     check(headers.get("x-content-type-options") == "nosniff", "frontend nosniff")
     check(headers.get("x-frame-options") == "DENY", "frontend X-Frame-Options DENY")
+    check("max-age=" in headers.get("strict-transport-security", ""), "frontend HTTPS only (HSTS)")
     leaked = False
     for asset in re.findall(r'src="(/assets/[^"]+\.js)"', body.decode()):
         _, _, js = request(frontend + asset)

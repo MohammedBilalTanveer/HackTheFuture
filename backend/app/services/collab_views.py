@@ -60,6 +60,9 @@ def audit_detail(detail_json: str) -> dict[str, str | int | None]:
 def owner_workspace_view(db: Session, ws: Workspace) -> OwnerWorkspace:
     """Everything the owner page shows, newest first; the current version is re-verified."""
     versions = repo.list_versions(db, ws.id)
+    current = repo.latest_version(db, ws.id)  # the only version whose full state is needed
+    if current is None:  # every workspace is created with version 1
+        raise RuntimeError("workspace has no versions")
     now = utcnow()
     return OwnerWorkspace(
         workspace_id=ws.id,
@@ -67,7 +70,7 @@ def owner_workspace_view(db: Session, ws: Workspace) -> OwnerWorkspace:
         created_at=ws.created_at,
         expires_at=ws.expires_at,
         current_version=versions[0].number,
-        result=result_of(versions[0]),
+        result=result_of(current),
         versions=[version_info(v) for v in versions],
         invitations=[invitation_info(i, now) for i in repo.list_invitations(db, ws.id)],
         responses=[response_info(r) for r in repo.list_responses(db, ws.id)],

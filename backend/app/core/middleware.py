@@ -19,6 +19,8 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    # HTTPS only for a year. Browsers ignore it on plain HTTP, so local runs are unaffected.
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
 }
 
 

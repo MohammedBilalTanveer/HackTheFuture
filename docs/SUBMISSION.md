@@ -50,6 +50,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
 | Start screen and Ripple table polish | Hero aligned with the request form; the AI provider choice above a full-width privacy strip with a "Privacy details" disclosure; clearer copy; a styled page scrollbar; the Decision Ripple table scrolls in its own panel with pinned headings from 1024 px |
 | File-size refactor and review | Every code, style, test and script file is now 150 lines or fewer, split by responsibility with no behaviour change (same tests, identical benchmark numbers and CSS); review fixes: ids URL-encoded in request paths, the last backend `type: ignore` removed, duplicated helpers and a duplicated test fixture removed |
+| Third review | HTTPS-only header (HSTS) on the API and the site; the owner page no longer reads every saved version's full brief (only the current one); remaining script type-ignore removed |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -102,8 +103,8 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 After the comprehensive upgrade (29 Dec 2026):
 
-- backend: **259 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
-  and Ripple property tests; the 28 collaboration tests also pass on PostgreSQL 16;
+- backend: **260 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
+  and Ripple property tests; the 29 collaboration tests also pass on PostgreSQL 16;
 - frontend: **54 tests passed**;
 - browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or
   critical issues, including forced colours;

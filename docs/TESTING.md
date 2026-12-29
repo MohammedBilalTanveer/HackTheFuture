@@ -17,7 +17,7 @@ python scripts/measure_backend.py                 # server-side latency (PERFORM
 CI jobs: `backend` (also runs the collaboration and hardening tests on **PostgreSQL 17**),
 `frontend`, `e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
 
-## Backend — 259 tests (`backend/tests/`)
+## Backend — 260 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -30,7 +30,7 @@ CI jobs: `backend` (also runs the collaboration and hardening tests on **Postgre
 | `unit/test_ripple.py` | 9 | Curated map validity, blocking and clearing, impact ranking, risk signals, Hypothesis property test |
 | `unit/test_rate_limit.py`, `test_providers.py` | 24 | Rate windows, budget fails closed; provider parsing and failure modes |
 | `integration/test_api.py`, `test_api_review.py`, `test_api_hardening.py`, `test_intel_api.py` | 34 | Contracts, validation, limits, CORS, headers, Ripple in responses, version diff, health |
-| `integration/collab/test_access.py`, `test_lifecycle.py` | 15 | Hashed tokens, owner/client separation, least-privilege client view, revoke/expiry, immutable versions, cascade delete, retention job |
+| `integration/collab/test_access.py`, `test_lifecycle.py` | 16 | Hashed tokens, owner/client separation, least-privilege client view, revoke/expiry, immutable versions, cascade delete, retention job |
 | `integration/collab/test_passcodes_and_caps.py`, `test_shared_limits.py` | 13 | Passcode hashing, lockout after 10 failures, stale-version replies (409), invitation cap, **16 concurrent replies against a cap of 5**, AI budget survives restart and is shared, fails closed, migration 0002 on existing data, unreachable database leaves analysis working |
 | `integration/test_projects.py` | 5 | Import re-verifies evidence; forged tokens demoted; bad format rejected |
 | `evaluation/test_dataset.py`, `test_metrics.py` | 13 | Benchmark labels valid (exact quotes, every category); metric arithmetic |
@@ -70,13 +70,30 @@ Every source, style, test and script file is now at most 150 lines (largest: 150
 the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
 the PDF text are identical, and the built CSS is byte-identical.
 
+## Third review (29 Dec 2026)
+
+Re-ran every check (all clean, no file over 150 lines), then read the code for what the tools
+miss. Fixed:
+
+- **Security:** the API and the site now send `Strict-Transport-Security` (HTTPS only for a
+  year); a test checks the API header and `scripts/smoke_check.py` checks both;
+- **Efficiency:** the owner page loaded the full stored brief of every version (up to 100) to
+  show their summaries; it now reads only the current one. Measured locally (SQLite, sample
+  brief, 100 versions): 13.0 → 12.6 ms, so the gain is the up to 99 briefs no longer read per
+  view, not speed on a small database. A new test fails if the version list loads stored briefs;
+- **Code quality:** the last `type: ignore` in `scripts/smoke_check.py` replaced by a typed
+  result; import order fixed in three scripts.
+
+No new accessibility issues: listeners and timers are cleaned up, icons are labelled or hidden,
+no clickable non-buttons, no positive `tabIndex`.
+
 ## Results (29 Dec 2026, Linux container: Python 3.13, Node 22, Chromium, PostgreSQL 16)
 
 | Check | Result |
 |---|---|
 | Ruff lint + format, mypy (`app`, `evaluation`) | Passed |
-| pytest | **259 passed** (188 at `53a6365`) |
-| Collaboration + hardening on PostgreSQL 16 | **28 passed** (re-run after the file-size refactor) |
+| pytest | **260 passed** (188 at `53a6365`) |
+| Collaboration + hardening on PostgreSQL 16 | **29 passed** (re-run after the third review) |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **54 passed** (40 at `53a6365`) |
 | Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |
