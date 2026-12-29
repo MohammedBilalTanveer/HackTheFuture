@@ -5,12 +5,12 @@ test.
 
 ## Status of the comprehensive upgrade (29 Dec 2026)
 
-- **Not deployed.** The work is on branch `main-m3xq32`. Vercel and Render deploy from `main`,
-  and merging needs the owner's go-ahead.
-- Production runs `53a6365`. Its checks are recorded in `docs/DEPLOYMENT.md`.
-- On deploy, Render runs migration `0002_hardening` at startup (additive: new columns with
-  defaults and a new table). Take a database backup first if the database is a paid one with
-  backups. The free one has none.
+- **Deployed** as commit `3671fa1` on 29 Dec 2026. Render applied migration `0002_hardening` at
+  startup (the health check reports the database connected). For future migrations on a paid
+  database, take a backup first; the free one has none.
+- Done below: CI, deploys, health, CORS for the passcode header, and the collaboration and
+  import checks via the API (sample only). Still to do by hand: the browser checks, the two
+  live-AI checks, the smoke script and the database decision.
 - No new environment variables are required. Optional: `RETENTION_INTERVAL_MINUTES` (default
   60).
 
@@ -18,18 +18,18 @@ test.
 
 ### CI and deploys
 
-- [ ] GitHub Actions on `main`: backend (including the PostgreSQL hardening tests), frontend,
+- [x] GitHub Actions on `main`: backend (including the PostgreSQL hardening tests), frontend,
       e2e and audit all pass.
-- [ ] Vercel shows the deployment for the commit; Render shows "Live" for the commit.
+- [x] Vercel shows the deployment for the commit; Render shows "Live" for the commit.
 
 ### API
 
-- [ ] `GET /health/ready` → `status ok`, `providers_configured: 2`, `signing: configured`,
+- [x] `GET /health/ready` → `status ok`, `providers_configured: 2`, `signing: configured`,
       `collaboration: true`.
 - [ ] Render logs show `0002_hardening` applied, with no errors.
 - [ ] `python scripts/smoke_check.py --frontend https://hack-the-future-alpha.vercel.app --api
       https://hackthefuture-ds6l.onrender.com` → 20/20 (sample only, no AI cost).
-- [ ] CORS: an `OPTIONS` request from the site's origin with header `x-review-passcode` is
+- [x] CORS: an `OPTIONS` request from the site's origin with header `x-review-passcode` is
       allowed.
 
 ### Frontend (browser, private window)
@@ -50,11 +50,11 @@ test.
 
 ### Collaboration (sample state, no AI calls)
 
-- [ ] Share → invite **with a passcode** → private window: the passcode prompt appears; a wrong
+- [x] (API, 29 Dec 2026) Share → invite **with a passcode** → private window: the passcode prompt appears; a wrong
       passcode is refused; the right one opens the review; an answer is sent.
-- [ ] Owner sees the answer and the passcode failure in the activity log.
+- [x] (API) Owner sees the answer and the passcode failure in the activity log.
 - [ ] Revoke → the client page says the link is withdrawn.
-- [ ] Delete the workspace.
+- [x] Delete the workspace.
 
 ### Database
 
@@ -66,4 +66,4 @@ test.
 
 | Date | Commit | Result | By |
 |---|---|---|---|
-| | | | |
+| 29 Dec 2026 | `3671fa1` | CI 4/4, health ok, live API checks 13/13 (sample only); browser, live-AI and smoke-script items not yet run | Claude Code session |

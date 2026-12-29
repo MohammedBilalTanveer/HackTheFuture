@@ -75,12 +75,11 @@ Every journey runs axe (WCAG 2.0–2.2 A/AA) and fails on any serious or critica
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
 | Live AI benchmark, 38 cases per provider through the deployed API | Gemini 38/38, OpenAI 37/38 (one timeout); results in `docs/evaluation/README.md` |
 
-These results are for the `main-m3xq32` branch; GitHub Actions has not run them yet (it runs on
-`main`).
+GitHub Actions ran the same checks on `main` at `3671fa1`: all four jobs passed.
 
 ## Production
 
-Checks on the deployed site and API (29 Dec 2026), up to `53a6365`:
+Checks on the deployed site and API (29 Dec 2026):
 
 | Check | Result |
 |---|---|
@@ -98,8 +97,12 @@ Checks on the deployed site and API (29 Dec 2026), up to `53a6365`:
 | GitHub Actions on `main` at `53a6365` (second-review fixes) | **All four jobs passed** |
 | `/health/ready` after that deploy | **Passed**: signing configured, collaboration true, 2 providers |
 
-The changes after `53a6365` (benchmark, hardening, export/import, accessibility) are **not
-deployed**; see `docs/implementation/PRODUCTION_CHECKLIST.md`.
+| GitHub Actions on `main` at `3671fa1` (comprehensive upgrade) | **All four jobs passed** (PostgreSQL hardening tests included) |
+| `/health/ready` after that deploy | **Passed**: database connected and migrated, signing configured, 2 providers |
+| New features on the live API (sample provider, no AI calls) | **Passed 13/13**: notices; import verifies and demotes a forged token; passcode required, wrong one refused, right one opens, failure audited; stale reply 409; current reply accepted; CORS allows the passcode header; workspace deleted |
+
+Not yet done on the deployed site: the browser and live-AI items in
+`docs/implementation/PRODUCTION_CHECKLIST.md`.
 
 Earlier rounds: `docs/implementation/TEST_HISTORY.md`.
 

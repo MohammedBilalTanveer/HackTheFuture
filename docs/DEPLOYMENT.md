@@ -4,12 +4,29 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-**Not yet deployed:** the comprehensive upgrade (benchmark, collaboration hardening, project
-backup, accessibility fixes) is on branch `main-m3xq32`. Merging it to `main` deploys both
-services; Render then applies migration `0002_hardening` at startup. Follow
-[implementation/PRODUCTION_CHECKLIST.md](implementation/PRODUCTION_CHECKLIST.md) after the merge.
+Latest deploy: commit `3671fa1`, the comprehensive upgrade (benchmark, collaboration hardening,
+project backup, accessibility fixes), deployed on 29 Dec 2026. Checks on that deploy:
 
-Latest deploy: commit `53a6365` (fixes from the second review: timeout errors kept, announcement
+- GitHub Actions on `main`: all four jobs passed, including the collaboration and hardening tests
+  on PostgreSQL; Vercel: deployment succeeded;
+- `/health/ready`: `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`.
+  `collaboration` now means the database connected and migration `0002_hardening` ran at startup;
+- new features on the live API, with the sample provider only (no AI calls), 13/13 passed:
+  - analysis responses carry the "could not check" notices;
+  - importing an unchanged project file verifies every finding; a file with a tampered
+    evidence token has that finding demoted;
+  - a passcode-protected link refuses no passcode (`passcode_required`) and a wrong one
+    (`passcode_incorrect`), opens with the right one, and the failed try appears in the
+    owner's activity log;
+  - a client reply to an older version is refused (409 `stale_version`); a reply to the
+    current version is accepted;
+  - CORS allows the `X-Review-Passcode` header from the site;
+  - the test workspace was deleted. One more test workspace (sample text only) was left by an
+    interrupted run; it is deleted automatically after 30 days.
+- not checked by hand in a browser on the deployed site yet (the remaining items in
+  [implementation/PRODUCTION_CHECKLIST.md](implementation/PRODUCTION_CHECKLIST.md)).
+
+Earlier deploy: commit `53a6365` (fixes from the second review: timeout errors kept, announcement
 order, no CORS preflight on GET requests), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed; Vercel: deployment completed;

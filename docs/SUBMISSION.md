@@ -49,7 +49,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
 | Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
 
-## Comprehensive upgrade (29 Dec 2026, branch `main-m3xq32`, not yet deployed)
+## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -98,7 +98,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 ## Testing summary
 
-After the comprehensive upgrade (29 Dec 2026, run locally on branch `main-m3xq32`):
+After the comprehensive upgrade (29 Dec 2026):
 
 - backend: **259 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
   and Ripple property tests; the 28 collaboration tests also pass on PostgreSQL 16;
@@ -107,8 +107,8 @@ After the comprehensive upgrade (29 Dec 2026, run locally on branch `main-m3xq32
   critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
 
-GitHub Actions runs these on `main` after the merge. At `53a6365`, the deployed version: 188,
-40 and 14 tests, all four CI jobs passed.
+All four GitHub Actions jobs passed on `main` at `3671fa1`. At `53a6365`, the previous deploy:
+188, 40 and 14 tests.
 
 Live Gemini (8.0 s) and OpenAI (17.6 s) analyses also passed on the upgraded pipeline, with
 every client quote verified.
@@ -128,9 +128,12 @@ Production (29 Dec 2026):
 - `1e1553e` deploy: a "server is waking up" screen replaces the error a visitor
   used to see while the free server wakes; all four GitHub Actions jobs passed and the live API
   answers its ping from the site;
-- latest deploy (commit `53a6365`): fixes from a second review (a slow-AI timeout keeps its error,
+- `53a6365` deploy: fixes from a second review (a slow-AI timeout keeps its error,
   screen-reader announcement order, no extra CORS preflight on GET requests); all four GitHub
-  Actions jobs passed and the live API health check is unchanged.
+  Actions jobs passed and the live API health check is unchanged;
+- latest deploy (commit `3671fa1`, the comprehensive upgrade): all four GitHub Actions jobs
+  passed; the database connected and migrated; 13 checks of the new features on the live API
+  passed (notices, verified import, passcode links, stale-reply guard, CORS).
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
