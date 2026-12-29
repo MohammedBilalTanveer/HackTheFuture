@@ -69,7 +69,7 @@ Node 22, Edge/Chromium). CI uses Ubuntu, Python 3.12, Node 22, Chromium and Post
 | Ruff lint + format, mypy (`app/`) | Passed |
 | pytest | **188 passed** (149 before the upgrade) |
 | ESLint, `tsc --noEmit` (includes e2e) | Passed |
-| Vitest | **38 passed** (19 before) |
+| Vitest | **40 passed** (19 before) |
 | Playwright + axe | **14 passed**, no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
@@ -91,6 +91,19 @@ test that fails without it:
 | Spoofable `X-Forwarded-For` fallback | Fall back to the connecting peer | `test_client_ip_never_trusts_the_left_most_forwarded_entry` |
 | Client review page called a busy server (429/503/500) an invalid link | Only 401/404/410 mean a bad link; others offer Try again | Vitest `does not call a busy server an invalid link` |
 | Keyboard focus dropped to the page after Accept | Focus returns to the same card | Vitest `keeps focus on the same finding card after Accept` |
+
+Second review (29 Dec 2026), after the wake screen. All automated checks were clean (ruff,
+mypy, pytest 188, ESLint, tsc, pip-audit and npm audit: 0 known vulnerabilities). A manual read
+found three gaps, now fixed:
+
+| Gap | Fix | Test |
+|---|---|---|
+| A slow AI analysis that timed out (server awake) had its "took too long" error replaced by "server is ready, press Analyse again" | Only a "could not connect" error is cleared after a wake | Vitest `clears a 'cannot reach' analysis error once the server is back` |
+| "Server is ready" was announced after the app's "Press Analyse again", so screen readers heard only the first | Wake screen announces first, then notifies the views | same test (failed before the fix) |
+| Every GET carried `Content-Type`, forcing a CORS preflight per wake ping and provider-list request | Header sent only with a body | Vitest `sends GET requests without Content-Type`; production build under the real CSP: 0 preflights |
+
+The progress bar now animates `transform` instead of `width` (no layout work per frame); checked
+in the production build under the site's CSP.
 
 Server wake screen (29 Dec 2026). `src/test/wake.test.tsx` simulates a sleeping server (every
 request refused until it "wakes"): the waking-up dialog appears instead of an error and closes

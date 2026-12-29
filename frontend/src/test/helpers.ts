@@ -20,6 +20,7 @@ export interface Call {
   method: string;
   body: unknown;
   auth: string | null;
+  contentType: string | null;
 }
 
 /** Deterministic mocked backend: no network, no API keys. */
@@ -45,6 +46,7 @@ export function mockBackend(overrides: Partial<Record<string, () => Response>> =
       method: init?.method ?? "GET",
       body: init?.body ? JSON.parse(String(init.body)) : null,
       auth: headers.Authorization ?? null,
+      contentType: headers["Content-Type"] ?? null,
     });
     const handler = routes[path];
     return handler ? handler() : json({ error: { code: "not_found", message: "nope", request_id: "x" } }, 404);

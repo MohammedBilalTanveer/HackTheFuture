@@ -87,7 +87,7 @@ After the upgrade (29 Dec 2026):
 
 - backend: **188 tests passed**, including tampering, collaboration-permission and Ripple
   property tests (the collaboration tests also run on PostgreSQL in CI);
-- frontend: **38 tests passed**;
+- frontend: **40 tests passed**;
 - browser end-to-end: **14 Playwright tests passed**, with axe reporting no serious or
   critical issues;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.

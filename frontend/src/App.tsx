@@ -51,10 +51,11 @@ export default function App() {
   const flow = useCompare(ws.result, onApplied, announce);
   // A sleeping free-tier server gets a "waking up" screen, not an error; it loads the provider
   // list once awake. A failed analysis is not re-run automatically (it may cost an AI call).
+  // Only "could not connect" is cleared: a timeout may be a slow AI provider, not a sleeping server.
   const wake = useServerWake(providers.reload, announce);
   const { error: wsError, setError: setWsError } = ws;
   useEffect(() => onServerReady(() => {
-    if (wsError?.status === 0 && wsError.code !== "cancelled") {
+    if (wsError?.code === "network_error") {
       setWsError(null);
       announce("The server is ready. Press Analyse again to continue.");
     }

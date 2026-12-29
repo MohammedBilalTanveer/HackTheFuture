@@ -72,8 +72,9 @@ export function WakeScreen({ wake }: { wake: ServerWake }) {
             {!wake.failed && (
               <>
                 <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                  <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-indigo-500 transition-[width] duration-1000 ease-out motion-reduce:transition-none"
-                    style={{ width: `${Math.max(pct, 4)}%` }} />
+                  {/* scaleX, not width: animating a transform needs no layout work per frame. */}
+                  <div className="h-full origin-left rounded-full bg-gradient-to-r from-brand-600 to-indigo-500 transition-transform duration-1000 ease-out motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.max(pct, 4) / 100})` }} />
                 </div>
                 <p className="mt-2 text-sm font-medium text-brand-700 tabular-nums">
                   {wake.step === "ready" ? "Connected" : <>Waiting <span className="sr-only">for</span> {timer}</>}

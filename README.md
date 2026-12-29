@@ -118,7 +118,7 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run build
 npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-**Current results:** 188 backend, 38 frontend and 14 browser tests pass. axe finds no
+**Current results:** 188 backend, 40 frontend and 14 browser tests pass. axe finds no
 serious or critical issues, and both audits are clean. Tests never need real API keys.
 See [docs/TESTING.md](docs/TESTING.md).
 After a deploy, `python scripts/smoke_check.py --frontend <url> --api <url>` checks headers,

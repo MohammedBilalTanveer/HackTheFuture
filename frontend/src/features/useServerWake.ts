@@ -85,10 +85,13 @@ export function useServerWake(onAwake: () => Promise<"ok" | "error" | "unreachab
     }
     clearTimeout(reveal);
     if (!mounted.current) return;
-    reportReady();
     if (shown) {
       setStep("ready");
       say.current("The server is ready.");
+    }
+    // After our own message, so a view's follow-up ("Press Analyse again") is the one announced.
+    reportReady();
+    if (shown) {
       await sleep(WAKE.readyHoldMs);
       if (!mounted.current) return;
     }

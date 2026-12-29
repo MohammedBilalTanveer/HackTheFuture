@@ -54,7 +54,9 @@ async function request<T>(
 ): Promise<T> {
   const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Content-Type only with a body: a GET without it is a "simple" request, so the browser skips
+  // the CORS preflight (half the requests for the wake pings and the provider list).
+  const headers: Record<string, string> = body === undefined ? {} : { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   let response: Response;
   try {

@@ -59,6 +59,35 @@ describe("sleeping free-tier server", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("clears a 'cannot reach' analysis error once the server is back, without re-running it", async () => {
+    const { calls } = mockBackend();
+    const real = globalThis.fetch;
+    let down = false;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (down) throw new TypeError("Failed to fetch");
+      return real(url, init);
+    }));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Use sample request" }));
+    down = true; // the server falls asleep before Analyse
+    await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
+    expect(await screen.findByRole("dialog", { name: /waking up/ })).toBeInTheDocument();
+    down = false;
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Press Analyse again");
+    expect(calls.filter((c) => c.path === "/api/v1/analyse")).toHaveLength(0); // never re-sent by itself
+  });
+
+  it("sends GET requests without Content-Type (no CORS preflight)", async () => {
+    const { calls } = mockBackend();
+    render(<App />);
+    await screen.findByText(/No live AI provider/);
+    const get = calls.find((c) => c.path === "/api/v1/providers");
+    expect(get?.contentType).toBeNull();
+  });
+
   it("shows nothing when the server is already awake", async () => {
     mockBackend();
     render(<App />);
