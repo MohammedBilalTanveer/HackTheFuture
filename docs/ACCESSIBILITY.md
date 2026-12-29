@@ -10,11 +10,13 @@ claim conformance: no audit by an assistive-technology user has been done.
 | Real browser, axe rules `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` (colour contrast included) | Playwright + `@axe-core/playwright`, Chromium | `frontend/e2e/*.spec.ts` |
 | jsdom, axe (contrast cannot be computed there) | Vitest + axe-core | `frontend/src/test/a11y.test.tsx` |
 | Keyboard-only journey, focus return, visible focus | Playwright | `e2e/a11y-responsive.spec.ts` |
-| Reflow at 320 / 375 / 768 / 1024 / 1280 / 1440 px | Playwright (`scrollWidth ≤ clientWidth` on every view) | `e2e/a11y-responsive.spec.ts` |
-| Reduced motion with the 3D view | Playwright `reducedMotion: "reduce"` | `e2e/a11y-responsive.spec.ts` |
+| Reflow at 320 / 375 / 390 / 768 / 1024 / 1280 / 1440 / 1680 / 1920 px | Playwright (`scrollWidth ≤ clientWidth` on every view) | `e2e/a11y-responsive.spec.ts` |
+| Reduced motion with the 3D view; 3D camera by buttons only; WebGL context loss | Playwright `reducedMotion: "reduce"` | `e2e/a11y-responsive.spec.ts` |
+| Forced colours (Windows High Contrast emulation) | Playwright `forcedColors: "active"`, axe, focus outline check | `e2e/a11y-responsive.spec.ts` |
+| User text spacing (WCAG 1.4.12 values) | Playwright: injected stylesheet, overflow and clipping check | `e2e/a11y-responsive.spec.ts` |
 
-**Result (29 Dec 2026, local Edge/Chromium):** no serious or critical axe violations on any of
-these screens:
+**Result (29 Dec 2026, Chromium, 21 browser tests):** no serious or critical axe violations on
+any of these screens:
 
 - start screen;
 - workspace (desktop and 375 px);
@@ -22,7 +24,8 @@ these screens:
 - Decision Ripple (desktop and 375 px);
 - version history;
 - owner collaboration page;
-- client review page (desktop and 375 px).
+- client review page (desktop and 375 px), including the passcode prompt;
+- the workspace in forced colours.
 
 No rules are disabled. In CI the same checks run in the `e2e` job.
 
@@ -34,7 +37,9 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | 1.3.1 Info and relationships | Headings in order, landmarks (`banner`, `nav "Primary"`, `main`, `contentinfo`), lists, `fieldset`/`legend` for radio groups, `<table>` with headers | axe, tests query by role |
 | 1.4.1 Use of colour | Each status has an icon and a text label. Edge types use dash patterns as well as colour. Highlights have a legend | manual review |
 | 1.4.3 / 1.4.11 Contrast | Text is `ink-600` or darker on white or lavender; focus ring is `brand-600` | axe in a real browser |
-| 1.4.10 Reflow | No horizontal overflow at 320 CSS px (1280 px at 400% zoom) on any view | Playwright, 6 viewports |
+| 1.4.10 Reflow | No horizontal overflow at 320 CSS px (1280 px at 400% zoom) on any view | Playwright, 9 viewports |
+| 1.4.12 Text spacing | With line height 1.5, letter spacing 0.12 em, word spacing 0.16 em and paragraph spacing 2 em, no overflow and no clipped buttons, links, headings, labels or tabs; tabs still work | Playwright `user text spacing` |
+| 2.5.7 Dragging movements | The 3D camera has Rotate left/right, Zoom in/out and Reset buttons; dragging is optional. The 2D map, table and list need no dragging | Playwright clicks every camera button |
 | 1.4.4 Resize text | Relative units. Below 1024 px the workspace scrolls with the page; from 1024 px the original request and the review panel are fixed-height panels that scroll on their own (both keyboard-focusable), and text grows inside them | covered by the 320 px reflow test |
 | 2.1.1 / 2.1.2 Keyboard, no trap | Every action is a native button, link or input. Tabs follow the ARIA pattern (arrows, Home, End). Native `<dialog>` closes on Escape | Playwright keyboard test, Vitest |
 | 2.4.1 Bypass blocks | "Skip to content" link | Playwright |
@@ -42,7 +47,7 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | 2.4.3 Focus order, 2.4.11 Focus not obscured | DOM order follows the visual order. The header is short, and sticky regions never cover focused controls. After Accept, Edit or Restore, focus returns to the same finding card (its buttons are `aria-disabled` during the update rather than `disabled`, which would drop focus); after Reject, focus moves to the findings panel. Only the selected tab sets `aria-controls` | manual review; Vitest `keeps focus on the same finding card after Accept` |
 | 2.1.1 Keyboard (scroll panels) | From 1024 px the original request and review panels scroll on their own; both are focusable so the arrow keys scroll them | Playwright `wide workspace: the review panel scrolls on its own` (axe included) |
 | 4.1.3 Status messages, 2.2.1 Timing (server wake screen) | The waking-up screen is a native modal dialog (focus kept inside, Escape minimises it to a corner button). Start, ready and give-up are announced in the live region; the elapsed timer is not announced each second. Nothing times out on the user: it waits, then offers Try again. Animations stop with reduced motion | Vitest `wake.test.tsx`; axe in Chromium on the open dialog |
-| 2.4.7 Focus visible | A global `:focus-visible` 2 px ring, kept under forced colours | Playwright (outline is not `none`) |
+| 2.4.7 Focus visible | A global `:focus-visible` 2 px ring. Text fields, tabs and the provider menu draw a soft ring with `box-shadow` and keep a transparent outline (`outline-hidden`), which forced colours turns visible; before this fix they used `outline: none`, so focus vanished in High Contrast | Playwright forced-colours test (fails on the old style) |
 | 2.5.3 Label in name | Shortened navigation labels at tablet width keep the full label as the accessible name | Playwright (accessible names match) |
 | 2.5.8 Target size (minimum) | Buttons and chips are at least 24 × 24 px | manual review |
 | 3.3.1 / 3.3.2 Error identification, labels | Every input has a visible `<label>`. The over-limit message is linked with `aria-describedby`. Submit is disabled with a reason | Vitest |
@@ -53,14 +58,30 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 
 - `prefers-reduced-motion` turns off every transition and smooth scroll.
 - The 3D view renders only on demand and has no inertia, so it never moves by itself.
-- Without WebGL, the 3D view shows a message. The 2D map, table and list always work, and
-  they are the default on small screens.
+- Without WebGL, the 3D view shows a message. If the graphics context is lost while open
+  (common on low-memory phones), a status message offers "Try the 3D view again". The 2D map,
+  table and list always work, and they are the default on small screens.
 
 ## Not yet verified
 
-- Screen-reader walkthroughs with NVDA, JAWS or VoiceOver (only automated checks and
-  accessibility-tree review so far).
-- 2.5.7 Dragging movements: the 3D orbit needs dragging, but every 3D action has a button,
-  and the 2D views need no dragging. This has not been tested with switch access.
-- 1.4.12 Text spacing with a user stylesheet.
-- Windows High Contrast was checked only by CSS review, not on a device.
+- Screen-reader walkthroughs with NVDA, JAWS or VoiceOver. Only automated checks and
+  accessibility-tree review so far; the script for a tester is below.
+- Switch access on a real device (the 3D view no longer needs dragging, but no switch user has
+  tried it).
+- Windows High Contrast on a real Windows machine (Chromium's emulation only).
+- Firefox and Safari (the browser suite runs Chromium only).
+
+### Screen-reader test script (for NVDA on Windows or VoiceOver on macOS/iOS)
+
+Record pass, problem or not tested for each step, and the reader and browser versions:
+
+1. Start screen: headings list (H) reads "BriefReady" then the form; the request box has its label.
+2. Use sample request → Analyse: "Analysis complete" is announced once.
+3. Findings: each card reads status, title, checklist item, quote, then the Accept/Edit/Reject
+   buttons; after Accept, focus stays on the card and the new state is announced.
+4. Tabs: arrow keys move between Findings, Brief, Checklist, Questions, Readiness, Compare.
+5. Readiness: the meter reads its value and label.
+6. Decision Ripple: list view reads each decision and its impact; Table view reads headers.
+7. Version history: Save, Compare, Restore dialog (focus inside, Escape returns focus).
+8. Client review page: passcode prompt label and error; answer fields; "Sent" confirmation.
+9. Waking-up screen (server asleep): the dialog is announced; "ready" is announced once.

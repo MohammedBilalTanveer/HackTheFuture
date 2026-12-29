@@ -4,6 +4,11 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
+**Not yet deployed:** the comprehensive upgrade (benchmark, collaboration hardening, project
+backup, accessibility fixes) is on branch `main-m3xq32`. Merging it to `main` deploys both
+services; Render then applies migration `0002_hardening` at startup. Follow
+[implementation/PRODUCTION_CHECKLIST.md](implementation/PRODUCTION_CHECKLIST.md) after the merge.
+
 Latest deploy: commit `53a6365` (fixes from the second review: timeout errors kept, announcement
 order, no CORS preflight on GET requests), deployed on 29 Dec 2026. Checks on that deploy:
 
@@ -76,9 +81,12 @@ new `DATABASE_URL` is set.
    `WORKSPACE_SIGNING_SECRET`, so a missing key is caught at deploy time.
 5. **Client collaboration (optional).** Create a PostgreSQL database (Render → New →
    PostgreSQL, or any managed Postgres) and set `DATABASE_URL` to its connection string
-   (`postgres://…` is accepted). Migrations (`alembic`, revision `0001_collaboration`) run
-   automatically at startup and are idempotent; no manual step. Optional:
-   `WORKSPACE_RETENTION_DAYS` (30), `INVITE_MAX_DAYS` (30), `COLLAB_RATE_PER_MINUTE` (60).
+   (`postgres://…` is accepted). Migrations (`alembic`, `0001_collaboration`, `0002_hardening`)
+   run automatically at startup and are idempotent; no manual step. If the database cannot be
+   reached at startup, the API still starts, with collaboration off. Optional:
+   `WORKSPACE_RETENTION_DAYS` (30), `INVITE_MAX_DAYS` (30), `COLLAB_RATE_PER_MINUTE` (60),
+   `RETENTION_INTERVAL_MINUTES` (60). Backups, restore testing, key rotation and monitoring:
+   [implementation/DATABASE_OPERATIONS.md](implementation/DATABASE_OPERATIONS.md).
    Without `DATABASE_URL`, everything else works and the Client review page explains that
    sharing is not enabled. Render's free PostgreSQL expires after a fixed period; use a paid
    or external database for anything longer than a demo.

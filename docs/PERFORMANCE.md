@@ -1,44 +1,53 @@
 # Performance
 
-Every figure below was measured on 29 Dec 2026, on a Windows 11 laptop running Python 3.12
-and Node 22. Production adds network latency and Render's free-tier cold start.
+Figures were re-measured on 29 Dec 2026 in a Linux container (4 vCPU, Python 3.13, Node 22),
+the same day as the earlier Windows 11 laptop figures. Production adds network latency and
+Render's free-tier cold start.
 
 ## Frontend bundle (`npm run build`, Vite 8)
 
 | Chunk | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `index` (app shell, start screen, workspace) | 306.4 kB | **95.2 kB** | First visit |
-| CSS | 64.8 kB | 11.4 kB | First visit |
-| `RipplePage` | 16.4 kB | 5.1 kB | Decision Ripple opened |
-| `SharePage` / `ReviewPage` / `HistoryPage` | 13.7 / 6.5 / 4.3 kB | 4.3 / 2.5 / 1.8 kB | That page opened |
-| `Ripple3D` (three.js + React Three Fiber) | 949.6 kB | 249.3 kB | **Only when "3D view" is selected** |
+| `index` (app shell, start screen, workspace) | 313.5 kB | **97.3 kB** | First visit |
+| CSS | 66.0 kB | 11.6 kB | First visit |
+| `RipplePage` | 17.3 kB | 5.3 kB | Decision Ripple opened |
+| `SharePage` / `ReviewPage` / `HistoryPage` / `DiffView` | 14.6 / 8.1 / 4.5 / 4.5 kB | 4.6 / 3.0 / 1.8 / 1.4 kB | That page opened |
+| `Ripple3D` (three.js + React Three Fiber) | 950.0 kB | 249.4 kB | **Only when "3D view" is selected** |
 
-The bundle before the upgrade was 263.9 kB raw, 82.1 kB gzip, in one chunk. The first screen
-grew by 9.3 kB gzip (new design system, router, history and readiness views). The Ripple,
-History, Sharing and Review pages are split out with `React.lazy`. three.js appears only in
-the `Ripple3D` chunk: `WebGLRenderer` occurs in no other chunk.
+At `53a6365` the first screen was 95.2 kB gzip. This upgrade added 2.1 kB for the "What
+BriefReady could not check" notices, project export/import and the passcode prompt. The 3D
+chunk grew by 0.1 kB (rotate buttons, context-loss handling).
 
 **Budgets:**
 
-- first-screen JS at most 100 kB gzip (currently 95.2 kB);
+- first-screen JS at most 100 kB gzip (currently 97.3 kB, with little headroom left);
 - 3D chunk lazy only, never on the first screen.
 
 ## Backend latency (`scripts/measure_backend.py`)
 
-These are in-process measurements over 200 runs with the sample provider. They show
-BriefReady's own processing time; network and AI provider time are not included.
+These are in-process measurements, 60 runs after 5 warm-up runs, with the sample provider and
+SQLite. They show BriefReady's own processing time, without network or AI provider time. Both
+columns were measured with the same script in the same container, the baseline on a clean
+checkout of `53a6365`:
 
-| Endpoint | Median | p95 |
-|---|---|---|
-| `POST /analyse` (sample provider: evidence, classification, Ripple, risks) | 10.0 ms | 11.4 ms |
-| `POST /recalculate` (after a review action; no AI call) | 4.7 ms | 5.7 ms |
-| `POST /compare` (sample provider) | 5.3 ms | 6.5 ms |
-| `POST /versions/diff` (re-derives both sides) | 6.9 ms | 7.9 ms |
-| `GET /workspaces/{id}` (owner, SQLite) | 7.5 ms | 12.5 ms |
-| `GET /review` (invited client, SQLite) | 10.4 ms | 13.2 ms |
+| Endpoint | `53a6365` median | Now median | Now p95 |
+|---|---|---|---|
+| `POST /analyse` (evidence, classification, Ripple, risks, notices) | 13.0–13.3 ms | 13.7–14.0 ms | 18.0 ms |
+| `POST /recalculate` (after a review action; no AI call) | 8.6 ms | 8.8–9.4 ms | 10.7 ms |
+| `POST /compare` (sample provider) | 8.4–8.5 ms | 8.6–9.1 ms | 12.2 ms |
+| `POST /versions/diff` (re-derives both sides) | 10.7–10.8 ms | 11.2–11.7 ms | 15.5 ms |
+| `POST /projects/import` (re-verifies a backup) | — | 8.8–9.1 ms | 11.2 ms |
+| `GET /workspaces/{id}` (owner) | 10.6–11.0 ms | 10.8–11.1 ms | 13.7 ms |
+| `GET /review` (invited client) | 10.1 ms | 10.0–10.2 ms | 11.8 ms |
 
-Live analysis time is set by the provider, about 4–20 s (see TESTING.md). BriefReady adds
-roughly 10 ms to that.
+Ranges are two runs each. The new rule checks (instruction cues, non-English text, request
+notices) cost well under 1 ms per analysis, which is within run-to-run noise.
+
+**Live AI latency**, from the 38-case benchmark through the deployed API on 29 Dec 2026 (end
+to end, including network and Render):
+
+- Gemini: median 2.6 s, p95 7.6 s;
+- OpenAI: median 7.1 s, p95 8.9 s, with 1 timeout in 38.
 
 ## Efficiency decisions
 
@@ -58,11 +67,20 @@ roughly 10 ms to that.
   workspace (four in total), not one per row. The audit list is capped at 50 rows.
 - The 3D scene uses `frameloop="demand"`, so it does no work while idle. The pixel ratio is
   capped at 1.75. The scene has at most 12 decision and 15 activity nodes.
-- History snapshots are capped at 15 per tab. Client responses are capped at 200 per workspace.
+- History snapshots are capped at 15 per tab. Per shared workspace: 200 client responses, 100
+  versions and 20 invitations, enforced under a row lock so concurrent requests cannot pass
+  the cap.
+- Usage counters for the AI budget are one upsert per request (`INSERT … ON CONFLICT DO UPDATE
+  … RETURNING`); old counters are deleted by the hourly retention pass.
+- The 3D view is not lazily re-created on every visit: it mounts only when selected, and a lost
+  WebGL context shows a retry button instead of re-rendering in a loop.
 
 ## Re-running
 
 ```bash
-cd frontend && npm run build                       # chunk sizes
-backend/.venv/Scripts/python scripts/measure_backend.py   # from the repo root
+cd frontend && npm run build                     # chunk sizes
+python scripts/measure_backend.py                # server-side latency, from the repo root
 ```
+
+**Not measured:** Lighthouse or real-device runs on a low-powered phone, and the 3D view's frame
+rate. The 3D view stays optional, and the 2D map and table are full alternatives.

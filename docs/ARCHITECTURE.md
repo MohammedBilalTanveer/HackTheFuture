@@ -4,12 +4,13 @@
 
 ```text
 Browser (React state + sessionStorage for this tab; routes /, /ripple, /history, /share, /review)
-  │  analyse · recalculate · compare · compare/apply · versions/diff · profiles
+  │  analyse · recalculate · compare · compare/apply · versions/diff · profiles · projects/import
   │  workspaces/* (owner Bearer token) · review/* (invite Bearer token)
   ▼
 FastAPI
   middleware: request ID · body-size cap · security headers · CORS allowlist
-  deps: per-IP rate limit + daily live budget (AI) · collaboration limit · provider registry
+  deps: per-IP rate limit + daily live budget (AI; durable in the database when present) · collaboration limit · provider registry
+  background: hourly retention pass (expired shared workspaces, old usage counters)
   ├── providers/     SDK calls only → shared CandidateExtraction schema
   ├── services/      deterministic rules (no SDK imports): evidence → readiness → ripple → questions → risks
   ├── repositories/  workspace-scoped SQL (collaboration only)
@@ -33,7 +34,12 @@ is used only for client collaboration, and only after the owner chooses to share
    `integrity.verify` (token + exact span, else Needs review) → `mark_conflicts` →
    `missing_findings` → readiness → **ripple** (curated dependency map, impact scores) →
    **impact-ranked questions** → **risk signals** → checklist → brief → coverage
-   (`Not yet classified`) → vague flags.
+   (`Not yet classified`) → vague flags → **notices** (`request_check`: mobile app, online shop,
+   non-English text that the rules cannot check).
+
+Classification order matters for safety: unknown/unsupported quotes, then exclusions, then
+**instruction cues** (embedded prompts), **non-English clauses** and **deadline quotes without a
+time** go to Needs review before any rule can confirm them.
 
 ## Backend layout (`backend/app/`)
 
@@ -42,15 +48,16 @@ is used only for client collaboration, and only after the owner chooses to share
 | `main.py` | App factory, middleware and router wiring |
 | `core/config.py` | Settings from env; secrets as `SecretStr` |
 | `core/errors.py` | `AppError`, safe JSON error envelope, status mapping |
-| `core/middleware.py`, `core/rate_limit.py` | Request ID, body cap, headers; per-IP limiter, daily budget |
+| `core/middleware.py`, `core/rate_limit.py`, `core/durable_budget.py` | Request ID, body cap, headers; per-IP limiter; in-memory or database-backed AI budget (fails closed) |
 | `domain/checklist.py` | Fixed, versioned checklist (`web-v1`), priorities |
 | `domain/profiles.py`, `domain/ripple_web_v1.py` | Profile registry (only `web-v1` supported); curated activities and dependency edges |
 | `domain/lexicon.py`, `domain/aliases.py` | Vague terms, negation/condition/removal cues; word aliases |
 | `schemas/` | Candidate (model output), Finding/WorkspaceState, outputs, HTTP contracts |
 | `providers/` | `gemini_adapter`, `openai_adapter`, `sample`, `registry`, shared `prompt` |
-| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity`, `coverage`, `readiness`, `ripple`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, client view), `extract`, `pipeline` |
-| `db/`, `repositories/collab.py` | Models, session, migrations; every query scoped by workspace |
-| `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `workspaces` (owner), `review` (invited client) |
+| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity`, `coverage`, `readiness`, `ripple`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, versions), `client_review` (client projection, replies), `passcode` (scrypt), `retention`, `request_check`, `extract`, `pipeline` |
+| `db/`, `repositories/collab.py`, `repositories/usage.py` | Models, session, migrations (`0001`, `0002`); every query scoped by workspace; atomic usage-counter upsert |
+| `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `projects` (import), `workspaces` (owner), `review` (invited client) |
+| `backend/evaluation/` | Benchmark: gold dataset, sources (oracle, provider, API, replay), metrics, reports (not imported by the app) |
 
 ## Frontend layout (`frontend/src/`)
 
@@ -59,6 +66,7 @@ is used only for client collaboration, and only after the owner chooses to share
 | `lib/api.ts` | The only API client (timeouts, cancel, typed errors) |
 | `lib/format.ts`, `lib/clipboard.ts`, `lib/session.ts` | Copy text, clipboard fallback, tab storage |
 | `lib/router.ts` | Tiny history-API router (`useRoute`, `navigate`, fragment reading) |
+| `lib/projectFile.ts`, `features/useProjectImport.ts` | Versioned project file (build, parse, limits); server re-verification on import |
 | `features/useWorkspace.ts` | Input, analysis, recalculation, undo, restore, reset |
 | `features/reviewActions.ts` | Pure state transitions for review actions |
 | `features/useCompare.ts`, `useProviders.ts` | Scope Delta flow; provider status |

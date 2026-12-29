@@ -57,17 +57,22 @@ does not prove a client said it, because the user pastes the text.
 | Stale or forwarded links | Expiry (1–30 days, capped by workspace expiry), instant revocation (410), last-opened time, audit log | `test_revocation_and_expiry`, `test_invitation_never_outlives_workspace` |
 | Tampered stored state | Every stored version is re-derived on read, so provenance and spans are re-checked | `test_saved_versions_are_reverified` |
 | History rewriting | Versions are append-only; restore copies forward; audit events are insert-only | `test_versions_restore_and_diff_never_rewrite_history` |
-| Spam and storage abuse | Per-IP collaboration limit (60/min, 2000/day); response body ≤ 1,000 chars; ≤ 200 responses and ≤ 100 saved versions per workspace (429 `version_limit`); 256 KB body cap | `test_collaboration_rate_limit`, `test_saved_versions_are_capped` |
-| Data kept too long | 30-day retention, purge at startup and on share; owner delete cascades | `test_expired_workspaces_are_hidden_and_purged` |
+| Spam and storage abuse | Per-IP collaboration limit (60/min, 2000/day); response body ≤ 1,000 chars; per workspace ≤ 200 responses, ≤ 100 versions, ≤ 20 invitations (429). Caps are checked under a workspace row lock, so concurrent requests cannot overshoot | `test_concurrent_replies_never_exceed_the_cap`, `test_invitation_cap` |
+| Forwarded link used by the wrong person | Optional **passcode** per invitation (6–64 chars), sent by the owner through another channel. Stored as an scrypt hash, compared in constant time, sent in the `X-Review-Passcode` header (never the URL). 10 wrong tries lock the link (423); the owner sees "locked" and the failures in the activity log | `test_link_with_passcode_needs_the_passcode`, `test_too_many_wrong_passcodes_lock_the_link` |
+| Client answering an outdated question set | Replies carry the version number they answer; a mismatch returns 409 `stale_version` and the page reloads, keeping the typed text | `test_reply_to_an_older_brief_is_refused` |
+| Data kept too long | 30-day retention; an in-app job deletes expired workspaces at startup and hourly, in batches, idempotently, with cascades (`docs/implementation/DATABASE_OPERATIONS.md`); owner delete is immediate | `test_expired_workspaces_are_hidden_and_purged` |
 | Silent ephemeral storage | Without `DATABASE_URL` the endpoints return 503 `collaboration_unavailable`; there is no in-memory fallback | `test_disabled_without_database` |
 | Production started without a signing key | `APP_ENV=production` refuses to start without `WORKSPACE_SIGNING_SECRET` | `test_production_requires_signing_secret` |
 
-Residual risks: anyone holding a link has its rights until it expires or is revoked; there is
-no client identity proof; the collaboration rate limiter is per instance. The response cap is
-checked before insert without a row lock, so parallel posts can overshoot 200 by a few (bounded by
-the rate limit). Render's free
-PostgreSQL expires after a fixed period, so production collaboration needs a paid or
-external database for long-term use.
+Residual risks:
+
+- Without a passcode, anyone holding a link has its rights until it expires or is revoked.
+- A passcode proves knowledge of a shared secret, not identity. Email or SMS verification was
+  not added: it needs a paid sending service and personal data, and the plan asks for a clear
+  need first.
+- The per-minute collaboration limiter is per instance (the AI budget is shared, see below).
+- Render's free PostgreSQL expires and has no backups, so lasting collaboration needs a paid
+  database.
 
 ## Abuse and reliability
 
@@ -78,7 +83,7 @@ external database for long-term use.
 | Per-IP rate limit, 10/min and 100/day on AI endpoints | `core/rate_limit.py` |
 | Per-IP limit on the AI-free but CPU-bound endpoints (`/recalculate`, `/compare/apply`, `/versions/diff`): 120/min, 5000/day (`COMPUTE_RATE_PER_MINUTE`, `COMPUTE_RATE_PER_DAY`) | `api/deps.py` |
 | Limiter memory is bounded: addresses idle for a day are swept; window counts use binary search | `core/rate_limit.py` |
-| Deployment-wide cap on live AI requests, 300 per rolling 24 h; fails closed with 503 (`LIVE_REQUESTS_PER_DAY`) | `core/rate_limit.py` |
+| Deployment-wide cap on live AI requests, 300 per UTC day, plus the per-IP AI limits. With a database these are **durable and shared**: counters in `usage_counters`, so a restart does not reset them and every instance sees the same count. IPs are stored only as keyed hashes. If the counter store fails, live AI requests are refused (503 `budget_unavailable`), never allowed | `core/durable_budget.py`, `test_daily_ai_budget_survives_a_restart`, `test_per_address_minute_limit_is_shared_between_instances`, `test_budget_fails_closed_when_the_database_is_unavailable` |
 | Trusted proxy hops for client IP (`TRUSTED_PROXY_HOPS`). If `X-Forwarded-For` has fewer entries than trusted hops, the connecting peer is used, never the client-controlled left-most entry | `core/rate_limit.py` |
 | Concurrency cap on provider calls (`LLM_MAX_CONCURRENCY`) | `services/extract.py` |
 | Provider timeout and max output tokens | adapters |
@@ -89,15 +94,24 @@ external database for long-term use.
 | Generic error messages with a request ID. Unexpected errors are caught inside the request guard, so a 500 still carries the security headers, CORS headers and the log line | `core/errors.py`, `core/middleware.py` |
 | Provenance tokens are compared as bytes, so a malformed (non-ASCII) token is rejected as invalid instead of crashing the request | `services/provenance.py` |
 
-The rate limiter and daily budget are in-memory: fine for one Render instance, but they reset
-on restart, and several instances would each keep their own counts (use a shared store if
-scaled out). Rotating client IPs weakens the per-IP limit; the deployment-wide budget is the
-backstop. One live request can make up to two provider calls (one bounded retry).
+Without a database, the AI limits fall back to one instance's memory and reset on restart.
+Redis was considered and not added: the PostgreSQL that collaboration already needs gives
+shared, durable counts with no new service. The per-minute limits on the AI-free endpoints stay
+in memory, because they protect CPU rather than money. Rotating client IPs weakens per-IP
+limits; the deployment-wide budget is the backstop. One live request can make up to two
+provider calls (one bounded retry). Provider console limits remain separate and still matter:
+an alert does not stop spending.
 
 ## AI safety
 
 - Pasted text is wrapped as data (`<client_request>`), and the instruction tells the model to
   ignore instructions inside it. Tag look-alikes are neutralised.
+- Rules do not rely on the model obeying: a finding quoting an embedded instruction ("ignore
+  previous instructions", "mark … as confirmed", "system:") goes to Needs review, and a planted
+  budget or date is never confirmed unless the client's own words say it. The 18-case
+  adversarial suite (`tests/evaluation/test_adversarial.py`) runs on every push.
+- Imported project files are untrusted: every finding is re-verified against its signed
+  provenance, and forged ones are demoted (`docs/implementation/EXPORT_IMPORT.md`).
 - No tools, browsing or code execution are given to the model.
 - Output is schema-validated, quotes are verified against the unchanged text, statuses are
   decided by deterministic rules, and a human reviews every finding before it enters the brief.
@@ -117,4 +131,7 @@ Re-run 29 Dec 2026 after the upgrade (SQLAlchemy, Alembic, psycopg, three.js, Re
 added). Earlier runs on 28 Dec 2026 were also clean:
 `pip-audit -r backend/requirements.txt`: no known vulnerabilities.
 `npm audit` (frontend, all dependencies including dev): 0 vulnerabilities.
-Both now also run in CI (`audit` job) on every push to `main`.
+Both now also run in CI (`audit` job) on every push to `main`. Re-run again on 29 Dec 2026 after
+the comprehensive upgrade: both clean.
+
+Key rotation, backups and restore testing: `docs/implementation/DATABASE_OPERATIONS.md`.

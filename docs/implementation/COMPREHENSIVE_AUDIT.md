@@ -90,3 +90,18 @@ panels; review fixes from two earlier code reviews (see TESTING.md).
 - Screen-reader (NVDA / VoiceOver) and Windows forced-colours testing on real systems.
 - Durable production database plan, backups and a restore test on the real database.
 - Production deployment of this upgrade (needs the owner's permission).
+
+## Outcome (end of the upgrade, 29 Dec 2026)
+
+| Audit item | Outcome |
+|---|---|
+| Stale client version (defective) | Fixed: replies carry `version_number`; mismatch → 409 and the page reloads, keeping the text |
+| Documentation inconsistencies 1–3 | Fixed; counts and measurements re-done in this container |
+| AI benchmark | Built; live Gemini and OpenAI runs done through the deployed API (the owner approved the 76 calls) |
+| Adversarial suite | 18 named cases in CI |
+| Passcode, retention job, concurrency-safe caps, durable AI budget | Built and tested, SQLite and PostgreSQL 16 |
+| Export/import | Built, with server re-verification |
+| Language and profile handling | Warnings and Needs review; full rules **planned**, not claimed |
+| Forced colours | A real defect was found (focus invisible on text fields) and fixed; emulated in Chromium |
+| New defect found later | The API failed to start when its database was unreachable; fixed, with a test |
+| Still external | User validation, screen-reader and real High Contrast testing, a durable database with a restore test, deployment |

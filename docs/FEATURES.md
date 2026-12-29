@@ -1,7 +1,8 @@
 # Features and status
 
 Status key: **Complete** = implemented end to end, with automated tests. **Limited** = works,
-with the stated limit. Nothing below is a placeholder.
+with the stated limit. **Planned** = designed, not built. **Pending** = needs people outside the
+team. Nothing below is a placeholder.
 
 | Feature | Status | Where to see it | Tests |
 |---|---|---|---|
@@ -21,7 +22,16 @@ with the stated limit. Nothing below is a placeholder.
 | **Version history** in the tab: snapshots, compare, restore | Complete | Version history page | frontend, E2E |
 | **Client collaboration**: shared review, invitations, answers, comments, approvals | Complete when `DATABASE_URL` is set | Client review page, `/review#…` link | `test_collaboration` (SQLite + PostgreSQL), frontend, E2E |
 | Server-side versions, restore, audit log (shared workspaces) | Complete when `DATABASE_URL` is set | Client review → Shared versions, Activity log | `test_collaboration` |
+| **Project backup**: export a project with its history; import re-verifies every finding on the server | Complete | Version history → Export / Import project | `test_projects`, `project.test.tsx`, E2E (fresh browser) |
+| **Passcode-protected review links** (optional), lockout after 10 tries, stale-reply guard | Complete when `DATABASE_URL` is set | Client review → Passcode (optional) | `test_collab_hardening`, frontend, E2E |
+| Durable, shared AI budget and per-IP AI limits; scheduled retention job | Complete when `DATABASE_URL` is set (otherwise in-memory) | `/health/ready`, `DATABASE_OPERATIONS.md` | `test_collab_hardening`, `test_collaboration` |
+| **"What BriefReady could not check" notices**: mobile app, online shop, non-English text | Complete | Workspace, above the summary | `test_request_check`, frontend |
+| Prompt-injection and planted-assumption protection (instruction cues → Needs review) | Complete | Findings | `test_adversarial` (18 cases), benchmark |
+| **AI accuracy benchmark** (38 hand-labelled cases, Gemini and OpenAI separately) | Complete; labels pending independent review | `docs/evaluation/README.md` | `tests/evaluation/` in CI |
 | Checklist profile framework | Limited | `GET /api/v1/profiles` | Only `web-v1` (websites and small web apps) is supported |
+| `mobile-v1`, `ecommerce-v1` profiles | Planned (draft scopes in `implementation/PROJECT_PROFILES.md`) | Notice explains the limit | — |
+| Hindi, Kannada, mixed-language rules | Planned (`implementation/LANGUAGES.md`); such text goes to Needs review | Notice explains the limit | `test_request_check` |
+| User validation with 3–5 freelancers | Pending (protocol ready: `USER_VALIDATION.md`) | — | — |
 
 ## Decision Ripple (summary)
 
@@ -56,4 +66,6 @@ Details: [implementation/VERSION_HISTORY.md](implementation/VERSION_HISTORY.md).
 
 - No generic AI chat, and no AI-generated dependencies, risks or rankings: all are rules.
 - No accounts or email. Collaboration uses capability links (see SECURITY.md for trade-offs).
-- No claim of support for project types other than websites and small web apps.
+- No claim of support for project types other than websites and small web apps, or for
+  languages other than English.
+- No email or SMS identity checks for clients (see SECURITY.md for why).

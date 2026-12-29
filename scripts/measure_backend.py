@@ -1,6 +1,6 @@
 """Server-side latency of the deterministic endpoints (no AI call, no network).
 
-    cd backend && python scripts/measure_latency.py [--runs 60]
+    python scripts/measure_backend.py [--runs 60]     # from the repo root, backend deps installed
 
 Runs the real app in-process (FastAPI TestClient, SQLite in a temp folder, sample provider)
 and prints median and p95 per endpoint. Live AI latency is provider time and is measured by
@@ -15,7 +15,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from fastapi.testclient import TestClient
 

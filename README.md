@@ -36,7 +36,10 @@ requirement without a verified quote and your consent.
    back to you through the same consent-gated Compare step.
 7. **Version history:** every analysis and accepted change is snapshotted. You can compare
    any two versions (decisions resolved, blockers cleared, scope added or removed) and
-   restore safely.
+   restore safely. **Export** a project file and **import** it later; the server re-checks
+   every finding's evidence on import.
+8. **Measured accuracy:** a 38-case hand-labelled benchmark scores Gemini and OpenAI
+   separately, counting false confirmations first ([docs/evaluation](docs/evaluation/README.md)).
 
 ![Decision Ripple 3D view: the open launch deadline blocks the milestone plan, test planning and launch readiness](docs/images/ripple-3d.jpg)
 
@@ -97,13 +100,14 @@ candidates for the built-in sample text and is clearly marked as not an AI resul
 | `CORS_ORIGINS` | localhost:5173 | Comma-separated exact origins |
 | `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | `20` / `1` | Provider timeout, bounded retry |
 | `RATE_LIMIT_PER_MINUTE` / `_PER_DAY` | `10` / `100` | Per-IP limits on AI endpoints |
-| `LIVE_REQUESTS_PER_DAY` | `300` | Deployment-wide cap on live AI requests per rolling 24 h |
+| `LIVE_REQUESTS_PER_DAY` | `300` | Deployment-wide cap on live AI requests per day (durable and shared when `DATABASE_URL` is set) |
 | `WORKSPACE_SIGNING_SECRET` | — | HMAC key (32+ chars) that signs evidence provenance; set in production |
 | `TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front (Render: 1) |
 | `APP_ENV` | `development` | `production` refuses to start without `WORKSPACE_SIGNING_SECRET` |
 | `DATABASE_URL` | — | Enables client collaboration (PostgreSQL in production, SQLite locally) |
 | `WORKSPACE_RETENTION_DAYS` / `INVITE_MAX_DAYS` | `30` / `30` | Shared-workspace retention; longest invitation |
 | `COLLAB_RATE_PER_MINUTE` / `_PER_DAY` | `60` / `2000` | Per-IP limits on collaboration endpoints |
+| `RETENTION_INTERVAL_MINUTES` | `60` | How often expired shared workspaces are deleted (0 = off) |
 
 The only frontend variable is `VITE_API_BASE_URL`. **Never** put API keys in frontend variables.
 Model IDs are defaults from the build kit — verify access on your account before deploying.
@@ -112,14 +116,15 @@ Model IDs are defaults from the build kit — verify access on your account befo
 
 ```bash
 # backend/
-ruff check . && ruff format --check . && mypy app && pytest
+ruff check . && ruff format --check . && mypy app evaluation && pytest
 # frontend/
 npm ci && npm run lint && npm run typecheck && npm test && npm run build
 npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-**Current results:** 188 backend, 40 frontend and 14 browser tests pass. axe finds no
-serious or critical issues, and both audits are clean. Tests never need real API keys.
+**Current results:** 259 backend, 54 frontend and 21 browser tests pass, and the 28
+collaboration tests also pass on PostgreSQL. axe finds no serious or critical issues, and both
+audits are clean. Tests never need real API keys.
 See [docs/TESTING.md](docs/TESTING.md).
 After a deploy, `python scripts/smoke_check.py --frontend <url> --api <url>` checks headers,
 CORS, provenance and forged-fact refusal using only the free sample.
@@ -136,7 +141,10 @@ CORS, provenance and forged-fact refusal using only the free sample.
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage map, results |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA criteria tested and not yet verified |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured bundle sizes and latencies |
-| [docs/implementation/](docs/implementation/) | Decision Ripple, collaboration, version history, design system, audit |
+| [docs/evaluation/](docs/evaluation/README.md) | AI accuracy benchmark: method, results, limits |
+| [docs/DEMO.md](docs/DEMO.md) | 2–3 minute judge walkthrough, texts, fallbacks |
+| [docs/USER_VALIDATION.md](docs/USER_VALIDATION.md) | User test protocol (sessions pending) |
+| [docs/implementation/](docs/implementation/) | Decision Ripple, collaboration, export/import, database operations, profiles, languages, production checklist, audits |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Render + Vercel steps and smoke tests |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Round 2 submission pack (source of the PDF report) |
 
@@ -144,14 +152,17 @@ CORS, provenance and forged-fact refusal using only the free sample.
 
 - Live Gemini and OpenAI analysis was verified on 29 Dec 2026 with the upgraded pipeline.
   Model output varies from run to run, but statuses always rest on verified quotes.
-- Rate limits and the daily budget are held in memory (single instance; they reset on
-  restart). Rules and word lists are English only.
+- The AI budget and per-IP AI limits are durable when a database is set; the other per-minute
+  limits are per instance. Rules and word lists are English only: other-language text is sent
+  to Needs review with a notice.
+- The benchmark labels have not had an independent human review, and the rule-replay results
+  are in-sample (see docs/evaluation). No user tests with freelancers have been run yet.
 - Only the `web-v1` checklist profile (websites and small web apps) is supported. The
   profile framework exists, but no other project type is claimed.
 - Collaboration needs `DATABASE_URL`. It is enabled on the deployed demo (Render's free
   PostgreSQL, which expires; sharing then switches off until a new database is set).
-  Capability links have no client identity proof: anyone holding a link can use it until it
-  expires or is revoked.
+  Without the optional passcode, anyone holding a link can use it until it expires or is
+  revoked; a passcode proves a shared secret, not identity.
 - Accessibility is tested automatically in a real browser. A screen-reader audit by a user
   has not been done (see docs/ACCESSIBILITY.md).
 - Free-tier hosting: the API sleeps when idle, so the first visit can take 30–60 s. The app shows

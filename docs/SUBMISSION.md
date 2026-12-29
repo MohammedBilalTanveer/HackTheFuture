@@ -49,6 +49,21 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
 | Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
 
+## Comprehensive upgrade (29 Dec 2026, branch `main-m3xq32`, not yet deployed)
+
+| Area | Status | Evidence |
+|---|---|---|
+| **AI accuracy benchmark** | Done: 38 hand-labelled requests (201 requirements, 30+ categories, 4 prompt-injection cases); Gemini and OpenAI run separately through the deployed API; false confirmations counted first | [evaluation/README.md](evaluation/README.md) |
+| Live results | Gemini 2 false confirmations, OpenAI 3, both from three rule gaps now fixed (replay with current rules: 0 for both, in-sample). Precision 0.995–1.0; recall 0.85 (Gemini), 0.93 (OpenAI); planted claims confirmed: 0 | reports in `backend/evaluation/reports/` |
+| Adversarial protection | 18 named attacks run through the production pipeline on every push; embedded instructions go to Needs review | `tests/evaluation/test_adversarial.py` |
+| Collaboration hardening | Optional passcode per link (scrypt, lockout); concurrency-safe caps (tested with 16 threads on PostgreSQL); stale-reply guard; durable shared AI budget that fails closed; hourly retention job; API stays up if the database is unreachable | `test_collab_hardening.py` |
+| Project backup | Export with history; import re-verifies every finding on the server | `test_projects.py`, E2E |
+| Honest limits in the product | "What BriefReady could not check" notices for mobile apps, online shops and non-English text | `test_request_check.py` |
+| Accessibility | Focus kept visible in forced colours (bug found and fixed); 3D camera fully usable by buttons; text-spacing and 9-width reflow tests | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| User validation | **Pending**: protocol and templates ready, no sessions run | [USER_VALIDATION.md](USER_VALIDATION.md) |
+| Mobile and e-commerce profiles; Hindi and Kannada | **Planned**: draft scopes; the product warns instead of guessing | `implementation/PROJECT_PROFILES.md`, `LANGUAGES.md` |
+| Durable production database, backups | **Pending** a paid database; procedures written | `implementation/DATABASE_OPERATIONS.md` |
+
 ## Technology and implementation
 
 - **Frontend:** React 19, TypeScript 6 (strict), Vite 8, Tailwind CSS 4, Vitest + Testing Library + axe-core.
@@ -77,20 +92,23 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 | Improvement | Round 2 (done) | Round 3 (planned) |
 |---|---|---|
-| **Evidence Ledger** | IDs, exact quotes, offsets, verification, server-signed provenance, review state, repeated-phrase mapping, Not yet classified | Two-way highlighting, richer support checks, held-out evaluation set |
-| **Decision Readiness Map** | Deterministic field/item states, score, reasons, estimate blockers, N/A, impact-ranked questions, **Decision Ripple dependency map**, risk signals, profile framework | Additional tested checklist profiles (mobile app, e-commerce) |
-| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, server-recomputed apply, omission ≠ removal, undo, **client collaboration and saved versions in PostgreSQL** | Full revised-request mode, optional verified client identity |
+| **Evidence Ledger** | IDs, exact quotes, offsets, verification, server-signed provenance, review state, repeated-phrase mapping, Not yet classified, **38-case accuracy benchmark** | Held-out evaluation set labelled by someone else, Hindi/Kannada rules |
+| **Decision Readiness Map** | Deterministic field/item states, score, reasons, estimate blockers, N/A, impact-ranked questions, **Decision Ripple dependency map**, risk signals, profile framework, warnings for unsupported project types | Additional tested checklist profiles (mobile app, e-commerce) |
+| **Consent-Gated Scope Delta** | Reply comparison with 8 change labels, old/new evidence, per-change accept, server-recomputed apply, omission ≠ removal, undo, **client collaboration, saved versions, passcode links, project backup** | Full revised-request mode, user-tested collaboration flow |
 
 ## Testing summary
 
-After the upgrade (29 Dec 2026):
+After the comprehensive upgrade (29 Dec 2026, run locally on branch `main-m3xq32`):
 
-- backend: **188 tests passed**, including tampering, collaboration-permission and Ripple
-  property tests (the collaboration tests also run on PostgreSQL in CI);
-- frontend: **40 tests passed**;
-- browser end-to-end: **14 Playwright tests passed**, with axe reporting no serious or
-  critical issues;
+- backend: **259 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
+  and Ripple property tests; the 28 collaboration tests also pass on PostgreSQL 16;
+- frontend: **54 tests passed**;
+- browser end-to-end: **21 Playwright tests passed**, with axe reporting no serious or
+  critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
+
+GitHub Actions runs these on `main` after the merge. At `53a6365`, the deployed version: 188,
+40 and 14 tests, all four CI jobs passed.
 
 Live Gemini (8.0 s) and OpenAI (17.6 s) analyses also passed on the upgraded pipeline, with
 every client quote verified.
@@ -122,9 +140,10 @@ Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 - LLM output varies between runs; the rules keep statuses tied to verified quotes, but which
   statements a model proposes can differ.
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
-- In-memory rate limiting and daily budget (single instance); free-tier cold starts on Render (the app shows a waking-up screen and continues by itself).
+- Benchmark labels await an independent human review; rule-replay results are in-sample.
+- No user tests with freelancers yet (protocol ready).
+- Free-tier cold starts on Render (the app shows a waking-up screen and continues by itself).
 - Only the `web-v1` checklist profile (websites and small web apps) is supported.
-- Collaboration needs `DATABASE_URL`; capability links carry no client identity proof. The
-  deployed demo uses Render's free PostgreSQL, which expires; sharing then switches off until a
-  new database is set.
+- Collaboration needs `DATABASE_URL`; links prove possession, plus an optional passcode, not
+  identity. The deployed demo uses Render's free PostgreSQL, which expires and has no backups.
 - No screen-reader audit by a user yet; accessibility checks are automated in a real browser.
