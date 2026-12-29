@@ -71,3 +71,4 @@ test.
 | 29 Dec 2026 | `87654f1` | Refactor (no behaviour change): CI 4/4, Vercel deployed, health ok, live sharing check 5/5 (sample only) | Claude Code session |
 | 29 Dec 2026 | `4e744eb` | Third review: CI 4/4, Vercel deployed, API HSTS seen live, health ok, sharing check 5/5 (sample only); site HSTS not checked from here | Claude Code session |
 | 29 Dec 2026 | `25bfdb4` | Fourth review: CI 4/4, Vercel deployed, live lockout check 10 × 401 + 4 × 423 (sample only), health ok; owner-link field not checked live | Claude Code session |
+| 29 Dec 2026 | `50a64cf` | README images and PDF only: CI 4/4, Vercel deployed. Live Gemini analysis of the sample request through the deployed API passed twice (13 and 14 findings); the Gemini adversarial check and the OpenAI check above are still open | Claude Code session |

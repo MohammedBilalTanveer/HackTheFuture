@@ -149,7 +149,9 @@ Production (29 Dec 2026):
   the current brief); all four GitHub Actions jobs passed, the live API sends the new header
   and the live sharing check passed;
 - latest deploy (commit `25bfdb4`): the fourth review; all four GitHub Actions jobs passed and,
-  on the live API, 14 parallel wrong passcode guesses gave exactly 10 checks and 4 lockouts.
+  on the live API, 14 parallel wrong passcode guesses gave exactly 10 checks and 4 lockouts;
+- live Gemini analysis on the deployed API (two runs, used for the README screenshots): both
+  succeeded, and statements their quotes do not support stayed under Needs review.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

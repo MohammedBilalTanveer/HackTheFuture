@@ -150,6 +150,7 @@ Checks on the deployed site and API (29 Dec 2026):
 | Live API after that deploy | **Passed**: HSTS header present (new in this build), health ok, sharing check 5/5 (sample only) |
 | GitHub Actions on `main` at `25bfdb4` (fourth review) | **All four jobs passed** |
 | Live passcode lockout after that deploy (sample provider) | **Passed**: 14 parallel wrong guesses → exactly 10 checked (401), 4 locked (423); workspace deleted |
+| Live Gemini analysis on the deployed API (README screenshots, 2 runs) | **Passed**: labelled live, 13 and 14 findings, unsupported statements held under Needs review; OpenAI not re-run |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in

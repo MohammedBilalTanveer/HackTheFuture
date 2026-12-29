@@ -17,6 +17,13 @@ kept out of form history and spell-check), deployed on 29 Dec 2026. Checks on th
 - not checked from here: the owner-link field on the live site (this session cannot reach
   Vercel); the frontend test in CI covers it.
 
+Live AI check after that deploy (commit `50a64cf` changed only the README images and PDF): the
+built-in bakery request was analysed twice with **Gemini** through the deployed API, for the
+README screenshots. Both runs succeeded and were labelled "Live analysis (Gemini)"; they gave 13
+and 14 findings (normal AI variation), and in both the statements their quotes do not support
+were held under Needs review, not confirmed. OpenAI was not re-run; the adversarial request in
+`docs/DEMO.md` was not run.
+
 Earlier deploy: commit `4e744eb` (third review: HTTPS-only header, owner page reads only the
 current stored brief), deployed on 29 Dec 2026. Checks on that deploy:
 
