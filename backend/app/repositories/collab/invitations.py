@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import ClientResponse, Invitation
@@ -79,3 +79,27 @@ def count_invitations(db: Session, workspace_id: str) -> int:
 
 def count_responses(db: Session, workspace_id: str) -> int:
     return count_rows(db, ClientResponse, workspace_id)
+
+
+def reserve_passcode_attempt(db: Session, invitation_id: str, limit: int) -> bool:
+    """Count one passcode attempt in a single UPDATE; False once `limit` attempts are counted.
+
+    A read-then-write counter lets parallel guesses read the same value and slip past the
+    lockout; the database applies this increment and its limit check atomically.
+    """
+    counted = db.scalar(
+        update(Invitation)
+        .where(Invitation.id == invitation_id, Invitation.passcode_failures < limit)
+        .values(passcode_failures=Invitation.passcode_failures + 1)
+        .returning(Invitation.id)
+    )
+    return counted is not None
+
+
+def refund_passcode_attempt(db: Session, invitation_id: str) -> None:
+    """A correct passcode does not use up an attempt."""
+    db.execute(
+        update(Invitation)
+        .where(Invitation.id == invitation_id)
+        .values(passcode_failures=Invitation.passcode_failures - 1)
+    )

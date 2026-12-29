@@ -13,6 +13,8 @@ from app.repositories.collab.invitations import (
     get_response,
     list_invitations,
     list_responses,
+    refund_passcode_attempt,
+    reserve_passcode_attempt,
 )
 from app.repositories.collab.workspaces import (
     add_version,
@@ -48,4 +50,6 @@ __all__ = [
     "list_responses",
     "list_versions",
     "lock_workspace",
+    "refund_passcode_attempt",
+    "reserve_passcode_attempt",
 ]

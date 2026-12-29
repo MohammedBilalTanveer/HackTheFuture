@@ -115,3 +115,21 @@ def test_concurrent_replies_never_exceed_the_cap(
     assert set(codes) == {201, 429}
     with Database(db_url).session() as s:
         assert s.scalar(select(func.count()).select_from(ClientResponse)) == 5
+
+
+def test_parallel_wrong_passcodes_are_all_counted(collab: TestClient, db_url: str) -> None:
+    """Guesses sent at the same moment must not slip past the lockout by racing the counter."""
+    ws, owner = share(collab)
+    token = invite_with_passcode(collab, ws, owner, "blue-cake-42")
+    bad = {**auth(token), "X-Review-Passcode": "wrong-guess"}
+
+    def guess(_: int) -> int:
+        return collab.get("/api/v1/review", headers=bad).status_code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        codes = list(pool.map(guess, range(24)))
+    assert codes.count(401) == svc.MAX_PASSCODE_FAILURES  # exactly ten guesses were checked
+    assert set(codes) == {401, 423}
+    with Database(db_url).session() as s:
+        inv = s.scalar(select(Invitation))
+        assert inv is not None and inv.passcode_failures == svc.MAX_PASSCODE_FAILURES

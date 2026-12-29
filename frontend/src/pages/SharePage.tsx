@@ -60,7 +60,8 @@ export function SharePage({ share, result, onBring }: {
                 <form className="mt-2 flex flex-col gap-2 sm:flex-row"
                   onSubmit={(e) => { e.preventDefault(); const a = parseOwnerFragment(reopen.split("#")[1] ?? reopen); if (a) share.adopt(a); }}>
                   <label className="flex-1"><span className="sr-only">Owner link</span>
-                    <input className="input" placeholder="Paste your owner link" value={reopen} onChange={(e) => setReopen(e.target.value)} />
+                    <input className="input" placeholder="Paste your owner link" value={reopen} autoComplete="off" spellCheck={false}
+                      onChange={(e) => setReopen(e.target.value)} />
                   </label>
                   <button type="submit" className="btn-secondary" disabled={!parseOwnerFragment(reopen.split("#")[1] ?? reopen)}>Open</button>
                 </form>

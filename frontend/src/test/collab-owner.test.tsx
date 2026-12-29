@@ -34,6 +34,15 @@ describe("client collaboration (owner)", () => {
     expect(await screen.findByText("Client sharing is not enabled on this server")).toBeInTheDocument();
   });
 
+  it("keeps pasted owner links out of form history and spell-check", async () => {
+    mockBackend();
+    const user = await analyseSample();
+    await user.click(nav().getByRole("link", { name: /Client review/ }));
+    const field = await screen.findByLabelText("Owner link");
+    expect(field).toHaveAttribute("autocomplete", "off");
+    expect(field).toHaveAttribute("spellcheck", "false");
+  });
+
   it("creates a workspace, shows client responses and creates a one-time invite link", async () => {
     const ws = ownerWorkspace();
     const { calls, json } = mockBackend({

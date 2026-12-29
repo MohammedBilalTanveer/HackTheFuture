@@ -76,11 +76,19 @@ def _check_passcode(db: Session, inv: Invitation, passcode: str | None) -> None:
         )
     if not passcode:
         raise AppError(401, "passcode_required", "Enter the passcode you were given.")
+    # Reserve the attempt before checking, atomically, so parallel guesses cannot race the
+    # counter; committed now so the count holds although the request may be refused.
+    if not repo.reserve_passcode_attempt(db, inv.id, MAX_PASSCODE_FAILURES):
+        db.commit()
+        raise AppError(
+            423, "passcode_locked", "Too many wrong passcodes. Ask for a new review link."
+        )
+    db.commit()
     if not check_passcode(passcode, inv.passcode_hash or ""):
-        inv.passcode_failures += 1
         repo.audit(db, inv.workspace_id, f"client:{inv.id[:8]}", "passcode_failed")
-        db.commit()  # keep the failure count although the request is refused
+        db.commit()
         raise AppError(401, "passcode_incorrect", "That passcode is not correct.")
+    repo.refund_passcode_attempt(db, inv.id)
 
 
 def lock_workspace(db: Session, ws: Workspace) -> None:

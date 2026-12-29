@@ -17,7 +17,7 @@ python scripts/measure_backend.py                 # server-side latency (PERFORM
 CI jobs: `backend` (also runs the collaboration and hardening tests on **PostgreSQL 17**),
 `frontend`, `e2e` (Playwright Chromium + axe) and `audit` (pip-audit, npm audit).
 
-## Backend — 260 tests (`backend/tests/`)
+## Backend — 261 tests (`backend/tests/`)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -31,7 +31,7 @@ CI jobs: `backend` (also runs the collaboration and hardening tests on **Postgre
 | `unit/test_rate_limit.py`, `test_providers.py` | 24 | Rate windows, budget fails closed; provider parsing and failure modes |
 | `integration/test_api.py`, `test_api_review.py`, `test_api_hardening.py`, `test_intel_api.py` | 34 | Contracts, validation, limits, CORS, headers, Ripple in responses, version diff, health |
 | `integration/collab/test_access.py`, `test_lifecycle.py` | 16 | Hashed tokens, owner/client separation, least-privilege client view, revoke/expiry, immutable versions, cascade delete, retention job |
-| `integration/collab/test_passcodes_and_caps.py`, `test_shared_limits.py` | 13 | Passcode hashing, lockout after 10 failures, stale-version replies (409), invitation cap, **16 concurrent replies against a cap of 5**, AI budget survives restart and is shared, fails closed, migration 0002 on existing data, unreachable database leaves analysis working |
+| `integration/collab/test_passcodes_and_caps.py`, `test_shared_limits.py` | 14 | Passcode hashing, lockout after 10 failures (**24 parallel wrong guesses: exactly 10 checked**), stale-version replies (409), invitation cap, **16 concurrent replies against a cap of 5**, AI budget survives restart and is shared, fails closed, migration 0002 on existing data, unreachable database leaves analysis working |
 | `integration/test_projects.py` | 5 | Import re-verifies evidence; forged tokens demoted; bad format rejected |
 | `evaluation/test_dataset.py`, `test_metrics.py` | 13 | Benchmark labels valid (exact quotes, every category); metric arithmetic |
 | `evaluation/test_adversarial.py`, `test_adversarial_injection.py` | 20 | The plan's 18 named attacks (prompt injection, invented budget/date, negation, status and provenance tampering, …) through the production pipeline |
@@ -41,13 +41,13 @@ The collaboration files run on SQLite by default and on PostgreSQL when `TEST_DA
 set. On PostgreSQL 16 locally, removing the workspace row lock lets 7 of 5 replies in, so the
 concurrency test does catch the race.
 
-## Frontend — 54 unit/integration tests (`frontend/src/test/`)
+## Frontend — 55 unit/integration tests (`frontend/src/test/`)
 
 | File | Covers |
 |---|---|
 | `App.test.tsx` | Start screen, validation, provider error, findings, highlights, accept-all → brief, keyboard tabs, compare → apply one → undo |
 | `features.test.tsx` | Ripple (keyboard, filters, table, WebGL fallback), questions, history, focus after Accept, "could not check" notices |
-| `collab-owner.test.tsx`, `review-page.test.tsx` | Sharing, invite passcode, Compare from client words; client review (fragment key, passcode prompt, stale-version reload, locked and withdrawn links) |
+| `collab-owner.test.tsx`, `review-page.test.tsx` | Sharing, invite passcode, owner-link box kept out of form history and spell-check, Compare from client words; client review (fragment key, passcode prompt, stale-version reload, locked and withdrawn links) |
 | `project.test.tsx` | Project file build/parse, size and format limits, import preview, server re-verification, damaged history skipped |
 | `wake.test.tsx` | Sleeping server: waking-up dialog, minimise, never-wakes, awake server shows nothing |
 | `units.test.ts`, `a11y.test.tsx` | Pure review actions; axe in jsdom |
@@ -69,6 +69,23 @@ Every source, style, test and script file is now at most 150 lines (largest: 150
 `frontend/src` and `backend/app`). Splits follow responsibilities; behaviour is unchanged:
 the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
 the PDF text are identical, and the built CSS is byte-identical.
+
+## Fourth review (29 Dec 2026)
+
+All checks clean again; reading the code found two gaps, both fixed with a test that failed
+before the fix:
+
+- **Security (passcode lockout race):** wrong passcodes were counted read-then-write, so
+  guesses sent at the same moment read the same count. In a test, **24 parallel wrong guesses
+  were all checked** against a limit of 10. Each attempt is now reserved in one atomic
+  `UPDATE … WHERE passcode_failures < 10` before the passcode is checked (refunded if correct):
+  exactly 10 are checked and the rest get 423, on SQLite and PostgreSQL 16;
+- **Security (owner link field):** the box for pasting an owner link (which holds the owner
+  key) now sets `autocomplete="off"` and `spellcheck="false"`, like the passcode field, so the
+  key is not kept in form history or sent to a browser's cloud spell-checker.
+
+Accessibility re-check: every form field has a label; build size unchanged; 22 browser tests
+with axe pass.
 
 ## Third review (29 Dec 2026)
 
@@ -92,10 +109,10 @@ no clickable non-buttons, no positive `tabIndex`.
 | Check | Result |
 |---|---|
 | Ruff lint + format, mypy (`app`, `evaluation`) | Passed |
-| pytest | **260 passed** (188 at `53a6365`) |
-| Collaboration + hardening on PostgreSQL 16 | **29 passed** (re-run after the third review) |
+| pytest | **261 passed** (188 at `53a6365`) |
+| Collaboration + hardening on PostgreSQL 16 | **30 passed**, three runs in a row (after the fourth review) |
 | ESLint, `tsc --noEmit` | Passed |
-| Vitest | **54 passed** (40 at `53a6365`) |
+| Vitest | **55 passed** (40 at `53a6365`) |
 | Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |

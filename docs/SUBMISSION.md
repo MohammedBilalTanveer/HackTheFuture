@@ -51,6 +51,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Start screen and Ripple table polish | Hero aligned with the request form; the AI provider choice above a full-width privacy strip with a "Privacy details" disclosure; clearer copy; a styled page scrollbar; the Decision Ripple table scrolls in its own panel with pinned headings from 1024 px |
 | File-size refactor and review | Every code, style, test and script file is now 150 lines or fewer, split by responsibility with no behaviour change (same tests, identical benchmark numbers and CSS); review fixes: ids URL-encoded in request paths, the last backend `type: ignore` removed, duplicated helpers and a duplicated test fixture removed |
 | Third review | HTTPS-only header (HSTS) on the API and the site; the owner page no longer reads every saved version's full brief (only the current one); remaining script type-ignore removed |
+| Fourth review | Passcode lockout made race-safe: 24 parallel wrong guesses were all checked before (limit 10), now exactly 10 are; the owner-link box no longer goes into browser form history or spell-check |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -103,9 +104,9 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 
 After the comprehensive upgrade (29 Dec 2026):
 
-- backend: **260 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
-  and Ripple property tests; the 29 collaboration tests also pass on PostgreSQL 16;
-- frontend: **54 tests passed**;
+- backend: **261 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
+  and Ripple property tests; the 30 collaboration tests also pass on PostgreSQL 16;
+- frontend: **55 tests passed**;
 - browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or
   critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
