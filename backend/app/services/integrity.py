@@ -143,6 +143,7 @@ def mark_conflicts(findings: list[Finding], state: WorkspaceState | None = None)
                 excl, incl = (a, b) if a.status == "exclusion" else (b, a)
                 if refers_to_same(excl.text, incl.text):
                     groups.append((a, b))
+    groups += _structure_conflicts(active)
     for a, b in groups:
         group = a.conflict_group or b.conflict_group or f"conflict-{a.id}-{b.id}"
         for f in (a, b):
@@ -150,6 +151,23 @@ def mark_conflicts(findings: list[Finding], state: WorkspaceState | None = None)
                 f.pre_conflict_status = f.status
             f.conflict_group, f.status, f.note = group, "needs_review", _CONFLICT_NOTE
     return findings
+
+
+_ONE_PAGE = re.compile(r"\b(one|single)[- ]page(r)?\b", re.IGNORECASE)
+_PAGES = re.compile(r"\bpages\b", re.IGNORECASE)
+
+
+def _structure_conflicts(active: list[Finding]) -> list[tuple[Finding, Finding]]:
+    """A one-page site and a statement asking for several pages cannot both hold."""
+    one_page = [
+        f for f in active if f.item_id == "deliverables.product" and _ONE_PAGE.search(f.text)
+    ]
+    many = [
+        f
+        for f in active
+        if f.item_id == "features.pages" and f.status != "exclusion" and _PAGES.search(f.text)
+    ]
+    return [(a, b) for a in one_page for b in many]
 
 
 def missing_findings(findings: list[Finding]) -> list[Finding]:

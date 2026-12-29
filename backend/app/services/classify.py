@@ -3,7 +3,14 @@
 from dataclasses import dataclass
 
 from app.domain.checklist import is_known_item
-from app.domain.lexicon import CONDITIONAL_CUES, NEGATION_CUES, NEGATION_IDIOMS, REMOVAL_CUES
+from app.domain.lexicon import (
+    CONDITIONAL_CUES,
+    INSTRUCTION_CUES,
+    NEGATION_CUES,
+    NEGATION_IDIOMS,
+    REMOVAL_CUES,
+    TIME_CUES,
+)
 from app.schemas.findings import Status
 from app.services.text import Clause, clause_containing, is_question
 from app.services.vague import relevant_terms
@@ -48,6 +55,13 @@ def classify(
     if not supported:
         return Verdict("needs_review", "The quote does not clearly support this statement.")
     clause = clause_containing(document, start, end)
+    if INSTRUCTION_CUES.search(clause.text):
+        return Verdict(
+            "needs_review",
+            "This sentence reads like an instruction to the AI, not a project requirement.",
+        )
+    if item_id == "timeline.deadline" and not TIME_CUES.search(document[start:end]):
+        return Verdict("needs_review", "The quote does not mention a date or time frame.")
     negated = has_negation(document, clause, end)
     if polarity == "excluded":
         # Explicit removal wording ("remove the payment") also counts as a client boundary.

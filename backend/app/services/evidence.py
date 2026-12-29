@@ -74,7 +74,12 @@ def is_supported(candidate_text: str, quote: str, threshold: float = 0.5) -> boo
     if not claimed:
         # Nothing but label words (e.g. "Website"): require the label to appear verbatim.
         return bool(content_words(candidate_text) & content_words(quote))
-    return support_ratio(candidate_text, quote) >= threshold
+    ratio = support_ratio(candidate_text, quote)
+    # Exactly half is enough only when a single claimed word is unsupported ("We may add a
+    # blog" vs "maybe a blog"). Two or more unsupported words at 50% ("CRM integration for
+    # the contact form" vs "a contact form") may be an invention.
+    unsupported = len(claimed - content_words(quote))
+    return ratio > threshold or (ratio == threshold and unsupported <= 1)
 
 
 def span_matches(document: str, quote: str | None, start: int | None, end: int | None) -> bool:

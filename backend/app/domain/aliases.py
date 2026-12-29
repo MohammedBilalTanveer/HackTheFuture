@@ -19,7 +19,6 @@ ALIASES: dict[str, str] = {
     "login": "account",
     "logins": "account",
     "signin": "account",
-    "signup": "account",
     "accounts": "account",
     "register": "account",
     "registration": "account",

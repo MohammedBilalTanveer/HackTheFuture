@@ -32,3 +32,6 @@ Thumbs.db
 frontend/test-results/
 frontend/playwright-report/
 frontend/blob-report/
+
+# Raw benchmark output (provider responses); reports in evaluation/reports are kept
+backend/evaluation/results/

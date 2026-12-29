@@ -1,0 +1,133 @@
+{
+  "summary": {
+    "cases": 2,
+    "gold_requirements": 12,
+    "false_confirmed_rate": 0.0,
+    "false_confirmed_count": 0,
+    "confirmed_outputs": 11,
+    "forbidden_claims_confirmed": 0,
+    "extraction_precision": 1.0,
+    "extraction_recall": 0.8333,
+    "extraction_f1": 0.9091,
+    "item_mapping_accuracy": 1.0,
+    "status_accuracy": 0.8,
+    "status_macro_f1": 0.4444,
+    "quote_validity": 1.0,
+    "missing_item_recall": 1.0,
+    "missing_item_precision": 0.75,
+    "exclusion_detection": null,
+    "false_exclusion_rate": null,
+    "conditional_accuracy": null,
+    "conflict_recall": null,
+    "conflict_precision": null,
+    "duplicate_rate": 0.2308,
+    "date_number_hallucination_rate": 0.0,
+    "hallucinated_numbers_confirmed": 0,
+    "status_confusion": {
+      "confirmed": {
+        "confirmed": 8,
+        "unclear": 0,
+        "exclusion": 0,
+        "needs_review": 2,
+        "missing": 0
+      },
+      "unclear": {
+        "confirmed": 0,
+        "unclear": 0,
+        "exclusion": 0,
+        "needs_review": 0,
+        "missing": 0
+      },
+      "exclusion": {
+        "confirmed": 0,
+        "unclear": 0,
+        "exclusion": 0,
+        "needs_review": 0,
+        "missing": 0
+      },
+      "needs_review": {
+        "confirmed": 0,
+        "unclear": 0,
+        "exclusion": 0,
+        "needs_review": 0,
+        "missing": 0
+      }
+    },
+    "attempted": 2,
+    "provider_failure_rate": 0.0,
+    "errors": {},
+    "latency_ms_median": 3945,
+    "latency_ms_p95": 2056
+  },
+  "by_tag": {
+    "clear": {
+      "cases": 1,
+      "recall": 0.875,
+      "status_accuracy": 0.7143,
+      "false_confirmed": 0
+    },
+    "minimal": {
+      "cases": 1,
+      "recall": 0.75,
+      "status_accuracy": 1.0,
+      "false_confirmed": 0
+    },
+    "missing_acceptance": {
+      "cases": 1,
+      "recall": 0.75,
+      "status_accuracy": 1.0,
+      "false_confirmed": 0
+    },
+    "missing_deadline": {
+      "cases": 1,
+      "recall": 0.75,
+      "status_accuracy": 1.0,
+      "false_confirmed": 0
+    },
+    "missing_style": {
+      "cases": 1,
+      "recall": 0.875,
+      "status_accuracy": 0.7143,
+      "false_confirmed": 0
+    },
+    "responsibilities": {
+      "cases": 1,
+      "recall": 0.875,
+      "status_accuracy": 0.7143,
+      "false_confirmed": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "web-001",
+      "recall": "7/8",
+      "false_confirmed": [],
+      "forbidden_confirmed": [],
+      "status_mismatches": [
+        [
+          "confirmed",
+          "needs_review"
+        ],
+        [
+          "confirmed",
+          "needs_review"
+        ]
+      ]
+    },
+    {
+      "id": "web-002",
+      "recall": "3/4",
+      "false_confirmed": [],
+      "forbidden_confirmed": [],
+      "status_mismatches": []
+    }
+  ],
+  "run": {
+    "source": "api-gemini",
+    "model": "as configured at https://hackthefuture-ds6l.onrender.com",
+    "dataset": "web-v1.jsonl",
+    "dataset_version": "web-v1.2026-12-29",
+    "prompt_version": "b2937f2ee672",
+    "timestamp_utc": "20261229T132508Z"
+  }
+}
