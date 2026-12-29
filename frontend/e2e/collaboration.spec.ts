@@ -56,3 +56,51 @@ test("a forged review link is refused", async ({ page }) => {
   await page.goto("/review#bri_forgedKeyThatDoesNotExist_0000000000000000000");
   await expect(page.getByText("This review link is not valid")).toBeVisible();
 });
+
+test("a passcode-protected link needs the passcode, sent separately", async ({ page, browser }) => {
+  await analyseSample(page);
+  await primaryNav(page).getByRole("link", { name: /Client review/ }).click();
+  await page.getByRole("button", { name: /Create shared review/ }).click();
+  await page.getByLabel("Passcode (optional)").fill("blue-cake-42");
+  await page.getByRole("button", { name: /Create link/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Invitation link created" });
+  await expect(dialog.getByText(/Send the passcode separately/)).toBeVisible();
+  const link = (await dialog.locator("p.font-mono").innerText()).trim();
+  expect(link).not.toContain("blue-cake-42");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("passcode", { exact: true })).toBeVisible();
+
+  const clientCtx = await browser.newContext();
+  const client = await clientCtx.newPage();
+  await client.goto(link);
+  await expect(client.getByRole("heading", { name: "Enter your passcode" })).toBeVisible();
+  await expectNoSeriousViolations(client, "passcode prompt");
+  await client.getByLabel("Passcode").fill("wrong-guess");
+  await client.getByRole("button", { name: /Open review/ }).click();
+  await expect(client.getByRole("alert")).toContainText("not correct");
+  await client.getByLabel("Passcode").fill("blue-cake-42");
+  await client.getByRole("button", { name: /Open review/ }).click();
+  await expect(client.getByRole("heading", { level: 1 })).toBeVisible();
+  await client.getByLabel(/Your answer to: .*live by/).fill("10 February.");
+  await client.getByRole("button", { name: /Send/ }).first().click();
+  await expect(client.getByText("Sent: 10 February.")).toBeVisible();
+  await clientCtx.close();
+});
+
+test("export a project, then import it in a fresh browser with evidence re-verified", async ({ page, browser }) => {
+  await analyseSample(page);
+  await primaryNav(page).getByRole("link", { name: /Version history/ }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export project/ }).click();
+  const file = await (await download).path();
+
+  const fresh = await (await browser.newContext()).newPage();
+  await fresh.goto("/");
+  const chooser = fresh.waitForEvent("filechooser");
+  await fresh.getByRole("button", { name: /Import project/ }).click();
+  await (await chooser).setFiles(file);
+  const dialog = fresh.getByRole("dialog", { name: "Import this project?" });
+  await expect(dialog.getByText(/evidence links are intact/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Import project" }).click();
+  await expect(fresh.getByRole("heading", { name: "Analysis workspace" })).toBeVisible();
+});

@@ -5,10 +5,13 @@ import { analyseSample, expectNoHorizontalOverflow, expectNoSeriousViolations, p
 const VIEWPORTS = [
   { width: 320, height: 640 },
   { width: 375, height: 812 },
+  { width: 390, height: 844 },
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },
+  { width: 1680, height: 1050 },
+  { width: 1920, height: 1080 },
 ];
 
 for (const vp of VIEWPORTS) {
@@ -101,8 +104,18 @@ test("3D view renders with WebGL, honours reduced motion and keeps the 2D altern
   if (webgl) {
     await expect(page.locator("canvas")).toBeVisible();
     await expect(page.getByRole("img", { name: /3D dependency view/ })).toBeVisible();
-    await page.getByRole("button", { name: /Reset view/ }).click();
-    await page.getByRole("button", { name: /Zoom in/ }).click();
+    // Every camera move has a button: no function needs dragging (WCAG 2.5.7).
+    const camera = page.getByRole("group", { name: "3D camera" });
+    for (const name of [/Rotate left/, /Rotate right/, /Zoom in/, /Zoom out/, /Reset view/]) {
+      await camera.getByRole("button", { name }).click();
+    }
+    // A lost graphics context falls back to a message, not a blank box.
+    await page.locator("canvas").evaluate((c: HTMLCanvasElement) => {
+      (c.getContext("webgl2") ?? c.getContext("webgl"))?.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+    await expect(page.getByText(/released its graphics memory/)).toBeVisible();
+    await page.getByRole("button", { name: "Try the 3D view again" }).click();
+    await expect(page.locator("canvas")).toBeVisible();
   } else {
     await expect(page.getByText(/needs WebGL/)).toBeVisible();
   }
@@ -112,4 +125,44 @@ test("3D view renders with WebGL, honours reduced motion and keeps the 2D altern
   await page.getByRole("button", { name: /2D map/ }).click();
   await expect(page.getByRole("img", { name: "Decision Ripple map" })).toBeVisible();
   await ctx.close();
+});
+
+test("Windows High Contrast (forced colours): controls and focus stay visible", async ({ browser }) => {
+  const ctx = await browser.newContext({ forcedColors: "active", viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await analyseSample(page);
+  await expectNoSeriousViolations(page, "workspace in forced colours");
+  // Text fields used a box-shadow ring, which forced colours removes; the outline must remain.
+  const start = await ctx.newPage(); // a new tab: no saved workspace, so the form shows
+  await start.goto("/");
+  await start.getByRole("textbox", { name: "Client request" }).focus();
+  const outline = await start.getByRole("textbox", { name: "Client request" }).evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+  });
+  expect(outline.style).not.toBe("none");
+  expect(outline.width).toBeGreaterThan(0);
+  const border = await start.getByRole("button", { name: "Use sample request" }).evaluate((el) => getComputedStyle(el).borderStyle);
+  expect(border).not.toBe("none");
+  await ctx.close();
+});
+
+test("user text spacing (WCAG 1.4.12) loses no content or function", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await analyseSample(page);
+  await page.addStyleTag({
+    content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+      p { margin-bottom: 2em !important; }`,
+  });
+  await expectNoHorizontalOverflow(page, "workspace with text spacing");
+  // Nothing that should be readable is cut off by a fixed-height box.
+  const clipped = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("button, a, h1, h2, h3, label, [role=tab]")]
+      .filter((el) => el.offsetParent !== null && el.clientWidth > 1 // skip screen-reader-only text
+        && getComputedStyle(el).overflow === "hidden" && el.scrollHeight > el.clientHeight + 1)
+      .map((el) => el.textContent?.trim().slice(0, 40)),
+  );
+  expect(clipped).toEqual([]);
+  await page.getByRole("tab", { name: "Readiness" }).click();
+  await expect(page.getByRole("tabpanel")).toBeVisible();
 });

@@ -55,7 +55,7 @@ export function OriginalText({ text, findings, unclassified, vague, selectedId, 
     // tabIndex: on wide screens this panel scrolls on its own, so keyboard users must be able to
     // focus it to scroll with the arrow keys (it has no other focusable content).
     <section aria-labelledby="original-heading" tabIndex={0}
-      className={`card p-4 focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:outline-none sm:p-5 ${className}`}>
+      className={`card p-4 focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:outline-hidden sm:p-5 ${className}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="original-heading" className="section-title">Original request (unchanged)</h2>
         <span className="text-xs text-ink-600">{text.length.toLocaleString()} chars</span>

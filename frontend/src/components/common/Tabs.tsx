@@ -53,11 +53,11 @@ export function Tabs({ tabs, active, onChange, children, label = "Review section
       </div>
       {scrollable ? (
         <ScrollArea {...panel} resetKey={active}
-          className="pt-4 pb-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-inset lg:-mr-3 lg:overflow-y-auto lg:pr-3">
+          className="pt-4 pb-6 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-inset lg:-mr-3 lg:overflow-y-auto lg:pr-3">
           {children}
         </ScrollArea>
       ) : (
-        <div {...panel} className="pt-4 focus:outline-none">{children}</div>
+        <div {...panel} className="pt-4 focus:outline-hidden">{children}</div>
       )}
     </div>
   );

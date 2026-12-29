@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { Icon } from "../design-system/Icon";
 import { PageHeader, Pill, Stat } from "../design-system/primitives";
 import { CATEGORIES, CATEGORY_LABEL, filterRipple, FILTERS, isOpen, RESOLUTION, type DecisionFilter } from "../components/ripple/model";
-import type { ZoomRequest } from "../components/ripple/Ripple3D";
+import type { RotateRequest, ZoomRequest } from "../components/ripple/Ripple3D";
 import { RippleMap2D } from "../components/ripple/RippleMap2D";
 import { DecisionDetail, DecisionList, RippleTable } from "../components/ripple/RippleParts";
 import { hasWebGL, prefersReducedMotion } from "../lib/webgl";
@@ -57,6 +57,8 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
   const [reduced] = useState(prefersReducedMotion);
   const [resetKey, setResetKey] = useState(0);
   const [zoom, setZoom] = useState<ZoomRequest>({ id: 0, dir: 1 });
+  const [rotate, setRotate] = useState<RotateRequest>({ id: 0, dir: 1 });
+  const [contextLost, setContextLost] = useState(false);
   const top = [...ripple.decisions].filter(isOpen).sort((a, b) => b.impact_score - a.impact_score)[0];
   const [picked, setPicked] = useState<string | null>(top?.item_id ?? ripple.decisions[0]?.item_id ?? null);
   const view = useMemo(() => filterRipple(ripple, filter, category), [ripple, filter, category]);
@@ -122,8 +124,10 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
                   </button>
                 ))}
               </div>
-              {mode === "3d" && webgl && (
-                <div className="ml-auto flex gap-1">
+              {mode === "3d" && webgl && !contextLost && (
+                <div role="group" aria-label="3D camera" className="ml-auto flex flex-wrap gap-1">
+                  <button type="button" className="btn-ghost" onClick={() => setRotate((r) => ({ id: r.id + 1, dir: -1 }))}><Icon name="undo" /> Rotate left</button>
+                  <button type="button" className="btn-ghost" onClick={() => setRotate((r) => ({ id: r.id + 1, dir: 1 }))}><Icon name="reset" /> Rotate right</button>
                   <button type="button" className="btn-ghost" onClick={() => setZoom((z) => ({ id: z.id + 1, dir: 1 }))}><Icon name="zoomIn" /> Zoom in</button>
                   <button type="button" className="btn-ghost" onClick={() => setZoom((z) => ({ id: z.id + 1, dir: -1 }))}><Icon name="zoomOut" /> Zoom out</button>
                   <button type="button" className="btn-ghost" onClick={() => setResetKey((k) => k + 1)}><Icon name="reset" /> Reset view</button>
@@ -133,11 +137,17 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
             <div className="mt-3">
               {mode === "map" && <RippleMap2D view={view} selected={picked} onSelect={setPicked} summary={summary} />}
               {mode === "table" && <RippleTable view={view} ripple={ripple} />}
-              {mode === "3d" && (webgl ? (
+              {mode === "3d" && contextLost && (
+                <div role="status" className="surface-muted space-y-2 p-4 text-sm text-ink-700">
+                  <p>The 3D view stopped because the browser released its graphics memory. The 2D map and table show the same decisions, activities and relationships.</p>
+                  <button type="button" className="btn-secondary" onClick={() => setContextLost(false)}>Try the 3D view again</button>
+                </div>
+              )}
+              {mode === "3d" && !contextLost && (webgl ? (
                 <Suspense fallback={<p role="status" className="p-6 text-sm text-ink-600">Loading the 3D view…</p>}>
-                  <Ripple3D view={view} selected={picked} onSelect={setPicked} resetKey={resetKey} zoom={zoom}
-                    reducedMotion={reduced} label={`3D dependency view. ${summary}`} />
-                  <p className="mt-2 text-xs text-ink-600">Drag to rotate, scroll or use the buttons to zoom, click a sphere to select a decision. Spheres are decisions (size = impact), cubes are activities; thicker red links block work.</p>
+                  <Ripple3D view={view} selected={picked} onSelect={setPicked} resetKey={resetKey} zoom={zoom} rotate={rotate}
+                    reducedMotion={reduced} label={`3D dependency view. ${summary}`} onContextLost={() => setContextLost(true)} />
+                  <p className="mt-2 text-xs text-ink-600">Drag or use the Rotate buttons to turn the view; scroll or use Zoom. Pick a decision in the list (or click a sphere) to highlight what it affects. Spheres are decisions (size = impact), cubes are activities; thicker red links block work.</p>
                 </Suspense>
               ) : (
                 <p role="status" className="surface-muted p-4 text-sm text-ink-700">

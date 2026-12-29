@@ -116,7 +116,7 @@ export function WakeScreen({ wake }: { wake: ServerWake }) {
 
       {wake.visible && wake.minimized && (
         <button type="button" onClick={wake.expand}
-          className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-brand-200 bg-white py-2 pr-4 pl-3 text-sm font-medium text-ink-900 shadow-[var(--shadow-lift)] hover:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-600/50 focus-visible:outline-none">
+          className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-brand-200 bg-white py-2 pr-4 pl-3 text-sm font-medium text-ink-900 shadow-[var(--shadow-lift)] hover:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-600/50 focus-visible:outline-hidden">
           <span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent motion-reduce:animate-none" />
           <span>Server waking up <span className="text-ink-600 tabular-nums">· {timer}</span></span>
           <span className="sr-only">— show details</span>

@@ -121,8 +121,13 @@ function Edge({ e, from, to, hot, dim }: { e: RippleEdge; from: Vec; to: Vec; ho
 }
 
 export interface ZoomRequest { id: number; dir: 1 | -1 }
+/** A button press: rotate the camera a fixed step around the vertical axis (no dragging). */
+export interface RotateRequest { id: number; dir: 1 | -1 }
+const ROTATE_STEP = Math.PI / 9;
 
-function Controls({ resetKey, zoom, reducedMotion }: { resetKey: number; zoom: ZoomRequest; reducedMotion: boolean }) {
+function Controls({ resetKey, zoom, rotate, reducedMotion }: {
+  resetKey: number; zoom: ZoomRequest; rotate: RotateRequest; reducedMotion: boolean;
+}) {
   const { camera, gl, invalidate } = useThree();
   const ref = useRef<OrbitControls | null>(null);
   useEffect(() => {
@@ -152,17 +157,30 @@ function Controls({ resetKey, zoom, reducedMotion }: { resetKey: number; zoom: Z
     c.update();
     invalidate();
   }, [zoom.id, zoom.dir, camera, invalidate]);
+  useEffect(() => {
+    if (rotate.id === 0) return;
+    const c = ref.current;
+    if (!c) return;
+    const offset = camera.position.clone().sub(c.target);
+    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotate.dir * ROTATE_STEP);
+    camera.position.copy(c.target.clone().add(offset));
+    c.update();
+    invalidate();
+  }, [rotate.id, rotate.dir, camera, invalidate]);
   return null;
 }
 
-export default function Ripple3D({ view, selected, onSelect, resetKey, zoom, reducedMotion, label }: {
+export default function Ripple3D({ view, selected, onSelect, resetKey, zoom, rotate, reducedMotion, label, onContextLost }: {
   view: View;
   selected: string | null;
   onSelect: (id: string) => void;
   resetKey: number;
   zoom: ZoomRequest;
+  rotate: RotateRequest;
   reducedMotion: boolean;
   label: string;
+  /** The GPU dropped the WebGL context (low memory, driver reset): show the fallback. */
+  onContextLost: () => void;
 }) {
   const { dec, act } = useMemo(() => positions(view), [view]);
   const focus = selected !== null && dec.has(selected);
@@ -171,7 +189,8 @@ export default function Ripple3D({ view, selected, onSelect, resetKey, zoom, red
   return (
     <div role="img" aria-label={label} className="overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-b from-lavender-50 via-white to-sky-50" style={{ height }}>
       <Canvas frameloop="demand" dpr={[1, 1.75]} camera={{ position: HOME.toArray(), fov: 38 }}
-        gl={{ antialias: true, alpha: true }}>
+        gl={{ antialias: true, alpha: true }}
+        onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); onContextLost(); }, { once: true })}>
         <hemisphereLight args={["#ffffff", "#c7d2fe", 0.95]} />
         <directionalLight position={[6, 9, 8]} intensity={1.5} />
         <directionalLight position={[-8, -2, 4]} intensity={0.35} color="#a5f3fc" />
@@ -189,7 +208,7 @@ export default function Ripple3D({ view, selected, onSelect, resetKey, zoom, red
         {view.activities.map((a) => (
           <ActivityNode key={a.id} a={a} p={act.get(a.id)!} dim={focus && !linked.has(a.id)} />
         ))}
-        <Controls resetKey={resetKey} zoom={zoom} reducedMotion={reducedMotion} />
+        <Controls resetKey={resetKey} zoom={zoom} rotate={rotate} reducedMotion={reducedMotion} />
       </Canvas>
     </div>
   );
