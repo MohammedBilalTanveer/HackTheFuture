@@ -23,7 +23,8 @@ export interface InvitationInfo {
   expires_at: string;
   revoked_at: string | null;
   last_used_at: string | null;
-  status: "active" | "expired" | "revoked";
+  status: "active" | "expired" | "revoked" | "locked";
+  has_passcode: boolean;
 }
 
 export interface ResponseInfo {
@@ -95,4 +96,6 @@ export interface SubmitResponse {
   target_id: string | null;
   decision: ScopeDecision | null;
   body: string;
+  /** The brief version the client was reading; an older one is refused (409). */
+  version_number?: number;
 }

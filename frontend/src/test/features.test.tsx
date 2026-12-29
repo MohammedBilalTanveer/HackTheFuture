@@ -190,7 +190,60 @@ describe("client review page (invited client)", () => {
     await waitFor(() => expect(calls.some((c) => c.path === "/api/v1/review/responses")).toBe(true));
     const sent = calls.find((c) => c.path === "/api/v1/review/responses")!;
     expect(sent.auth).toBe("Bearer bri_clientKeyForTests_0123456789");
-    expect(sent.body).toEqual({ kind: "answer", target_id: "q-1", decision: null, body: "10 February" });
+    expect(sent.body).toEqual({ kind: "answer", target_id: "q-1", decision: null, body: "10 February", version_number: 2 });
+  });
+
+  it("asks for the passcode, then sends it in a header (never in the URL)", async () => {
+    window.history.replaceState(null, "", "/review#bri_clientKeyForTests_0123456789");
+    const err = (code: string) => ({ error: { code, message: code, request_id: "x" } });
+    const { calls, json } = mockBackend({
+      "/api/v1/review": (c) => c.passcode === "blue-cake-42" ? json(clientView)
+        : json(err(c.passcode ? "passcode_incorrect" : "passcode_required"), 401),
+      "/api/v1/review/responses": () => json({ id: "r9" }, 201),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(await screen.findByLabelText("Passcode"), "wrong-one");
+    await user.click(screen.getByRole("button", { name: /Open review/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("not correct");
+    expect(screen.getByLabelText("Passcode")).toHaveAttribute("aria-invalid", "true");
+    await user.clear(screen.getByLabelText("Passcode"));
+    await user.type(screen.getByLabelText("Passcode"), "blue-cake-42");
+    await user.click(screen.getByRole("button", { name: /Open review/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Bakery site" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Your answer to: What date/), "10 February");
+    await user.click(screen.getAllByRole("button", { name: /Send/ })[0]!);
+    await waitFor(() => expect(calls.some((c) => c.path === "/api/v1/review/responses")).toBe(true));
+    expect(calls.find((c) => c.path === "/api/v1/review/responses")!.passcode).toBe("blue-cake-42");
+    expect(calls.every((c) => !c.path.includes("blue-cake"))).toBe(true);
+  });
+
+  it("explains a newer brief and keeps the typed answer", async () => {
+    window.history.replaceState(null, "", "/review#bri_clientKeyForTests_0123456789");
+    let version = 2;
+    const { json } = mockBackend({
+      "/api/v1/review": () => json({ ...clientView, version }),
+      "/api/v1/review/responses": () => {
+        version = 3;
+        return json({ error: { code: "stale_version", message: "updated", request_id: "x" } }, 409);
+      },
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(await screen.findByLabelText(/Your answer to: What date/), "10 February");
+    await user.click(screen.getAllByRole("button", { name: /Send/ })[0]!);
+    expect(await screen.findByRole("alert")).toHaveTextContent("updated the brief");
+    expect(await screen.findByText(/Version 3/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Your answer to: What date/)).toHaveValue("10 February");
+  });
+
+  it("explains a locked link", async () => {
+    window.history.replaceState(null, "", "/review#bri_clientKeyForTests_0123456789");
+    const { json } = mockBackend({
+      "/api/v1/review": () => json({ error: { code: "passcode_locked", message: "locked", request_id: "x" } }, 423),
+    });
+    render(<App />);
+    expect(await screen.findByText(/locked after too many wrong passcodes/)).toBeInTheDocument();
   });
 
   it("requires an explanation when requesting a change", async () => {

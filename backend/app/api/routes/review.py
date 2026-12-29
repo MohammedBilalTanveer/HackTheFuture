@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 
 from app.api.deps import bearer_token, enforce_collab_limit, get_db
 from app.core.errors import AppError
@@ -19,12 +19,13 @@ router = APIRouter(
 )
 Token = Annotated[str | None, Depends(bearer_token)]
 Db = Annotated[Database, Depends(get_db)]
+Passcode = Annotated[str | None, Header(alias="X-Review-Passcode", max_length=64)]
 
 
 @router.get("", response_model=ClientView)
-def view(token: Token, db: Db) -> ClientView:
+def view(token: Token, db: Db, passcode: Passcode = None) -> ClientView:
     with db.session() as s:
-        inv, ws = svc.client_invitation(s, token)
+        inv, ws = svc.client_invitation(s, token, passcode)
         version = repo.latest_version(s, ws.id)
         if version is None:
             raise AppError(404, "not_found", "Nothing to review yet.")
@@ -39,12 +40,20 @@ def view(token: Token, db: Db) -> ClientView:
 
 
 @router.post("/responses", response_model=ResponseInfo, status_code=201)
-def respond(body: SubmitResponseRequest, token: Token, db: Db) -> ResponseInfo:
+def respond(
+    body: SubmitResponseRequest, token: Token, db: Db, passcode: Passcode = None
+) -> ResponseInfo:
     with db.session() as s:
-        inv, ws = svc.client_invitation(s, token)
+        inv, ws = svc.client_invitation(s, token, passcode)
         version = repo.latest_version(s, ws.id)
         if version is None:
             raise AppError(404, "not_found", "Nothing to review yet.")
+        if body.version_number is not None and body.version_number != version.number:
+            raise AppError(
+                409,
+                "stale_version",
+                "The brief was updated after you opened it. Reload to see the latest version.",
+            )
         response = svc.record_response(s, ws, inv, version, body)
         s.flush()
         return svc.response_info(response)

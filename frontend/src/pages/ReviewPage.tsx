@@ -74,22 +74,44 @@ function Reply({ id, label, mine, onSend, decisionMode }: {
   );
 }
 
+const PASSCODE_CODES = ["passcode_required", "passcode_incorrect"];
+
+/** Asks for the passcode the owner shared separately. Kept in memory only, never stored. */
+function PasscodeForm({ wrong, onSubmit }: { wrong: boolean; onSubmit: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  return (
+    <div className="mx-auto max-w-md">
+      <EmptyState icon="lock" title="Enter your passcode">
+        <p>The person who sent this link gave you a passcode separately.</p>
+        <form className="mt-3 space-y-2 text-left" onSubmit={(e) => { e.preventDefault(); if (code.trim()) onSubmit(code.trim()); }}>
+          <label htmlFor="review-passcode" className="text-sm font-medium">Passcode</label>
+          <input id="review-passcode" className="input" type="password" autoComplete="off" maxLength={64} value={code}
+            aria-invalid={wrong} aria-describedby={wrong ? "passcode-error" : undefined} onChange={(e) => setCode(e.target.value)} />
+          {wrong && <p id="passcode-error" role="alert" className="text-sm text-rose-800">That passcode is not correct. Please try again.</p>}
+          <button type="submit" className="btn-primary" disabled={!code.trim()}><Icon name="arrowRight" /> Open review</button>
+        </form>
+      </EmptyState>
+    </div>
+  );
+}
+
 /** The invited client's view: read the brief, answer questions, review each requirement. */
 export function ReviewPage({ announce }: { announce: (m: string) => void }) {
   const token = useInviteToken();
   const [view, setView] = useState<ClientView | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [passcode, setPasscode] = useState<string | undefined>(undefined);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (code: string | undefined = passcode) => {
     if (!token) return;
     try {
-      setView(await review.view(token));
+      setView(await review.view(token, code));
       setError(null);
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError("unknown", "Could not open the review.", 0));
     }
-  }, [token]);
+  }, [token, passcode]);
   useEffect(() => {
     if (!token) return;
     let alive = true;
@@ -106,23 +128,33 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
   useEffect(() => (unreachable ? onServerReady(() => void load()) : undefined), [unreachable, load]);
 
   const send = useCallback(async (body: SubmitResponse) => {
-    if (!token) return false;
+    if (!token || !view) return false;
     setSendError(null);
     try {
-      await review.respond(token, body);
+      await review.respond(token, { ...body, version_number: view.version }, passcode);
       announce("Thank you — your response was sent.");
       // Refresh the list; if that fails (e.g. a busy server) keep the page — the response is saved.
-      try { setView(await review.view(token)); } catch { /* keep the current view */ }
+      try { setView(await review.view(token, passcode)); } catch { /* keep the current view */ }
       return true;
     } catch (err) {
+      if (err instanceof ApiError && err.code === "stale_version") {
+        // The owner published a newer brief: show it, keep the typed text, ask to check again.
+        try { setView(await review.view(token, passcode)); } catch { /* keep the current view */ }
+        setSendError("The project team updated the brief while you were reading. Please check the latest version, then send again — your text is kept.");
+        return false;
+      }
       setSendError(err instanceof ApiError ? err.message : "Sending failed. Your text is kept.");
       return false;
     }
-  }, [token, announce]);
+  }, [token, view, passcode, announce]);
 
   // Only 401/404/410 mean the link itself is bad; anything else (offline, 429, 503, 500) is
   // temporary and must not tell the client their link is invalid.
-  const linkProblem = error !== null && [401, 404, 410].includes(error.status);
+  if (error && PASSCODE_CODES.includes(error.code)) {
+    return <PasscodeForm wrong={error.code === "passcode_incorrect"}
+      onSubmit={(code) => { setPasscode(code); void load(code); }} />;
+  }
+  const linkProblem = error !== null && [401, 404, 410, 423].includes(error.status);
   if (error && !linkProblem) {
     return (
       <EmptyState icon="alert" title={error.status === 0 ? "Cannot reach the server right now" : "The review could not be opened just now"}
@@ -133,7 +165,9 @@ export function ReviewPage({ announce }: { announce: (m: string) => void }) {
   }
   if (!token || error) {
     const title = error?.code === "invitation_revoked" ? "This review link has been withdrawn"
-      : error?.code === "invitation_expired" ? "This review link has expired" : "This review link is not valid";
+      : error?.code === "invitation_expired" ? "This review link has expired"
+      : error?.code === "passcode_locked" ? "This review link is locked after too many wrong passcodes"
+      : "This review link is not valid";
     return <EmptyState icon="lock" title={title}>Ask the person who sent it for a new link.</EmptyState>;
   }
   if (!view) return <p role="status" className="text-sm text-ink-600">Opening your review…</p>;

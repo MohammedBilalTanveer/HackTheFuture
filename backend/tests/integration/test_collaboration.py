@@ -7,12 +7,13 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import create_engine, func, select, text
 
 from app.db.models import AuditEvent, Invitation, Workspace
 from app.db.session import Database, utcnow
 from app.providers.sample import SAMPLE_REQUEST
 from app.schemas.findings import Finding
+from app.services import retention
 from app.services.collaboration import token_hash
 
 Json = dict  # type: ignore[type-arg]
@@ -278,9 +279,13 @@ def test_expired_workspaces_are_hidden_and_purged(collab: TestClient, db_url: st
         assert row is not None
         row.expires_at = utcnow() - timedelta(seconds=1)
     assert collab.get(f"/api/v1/workspaces/{ws}", headers=auth(owner)).status_code == 404
-    share(collab)  # creating a workspace purges expired ones
+    active, _ = share(collab)
+    assert retention.run_once(Database(db_url)) == (1, 0)  # the scheduled pass
+    assert retention.run_once(Database(db_url)) == (0, 0)  # idempotent
     with Database(db_url).session() as s:
         assert s.get(Workspace, ws) is None
+        assert s.get(Workspace, active) is not None  # an active workspace is never touched
+        assert s.scalar(select(func.count()).select_from(AuditEvent)) == 1  # cascaded
 
 
 def test_collaboration_rate_limit(make_client: Callable[..., TestClient], db_url: str) -> None:

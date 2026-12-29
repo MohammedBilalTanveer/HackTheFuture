@@ -25,6 +25,7 @@ from app.schemas.collab import (
 )
 from app.schemas.versions import VersionDiff, VersionSummary
 from app.services import collaboration as svc
+from app.services.passcode import hash_passcode
 from app.services.versions import diff
 
 router = APIRouter(
@@ -42,7 +43,6 @@ def create(
 ) -> WorkspaceCreated:
     token = svc.new_token(svc.OWNER_PREFIX)
     with db.session() as s:
-        repo.purge_expired(s)
         ws = repo.add_workspace(
             s, body.title, svc.token_hash(token), svc.expiry(settings.workspace_retention_days)
         )
@@ -159,9 +159,21 @@ def invite(
     secret = svc.new_token(svc.INVITE_PREFIX)
     with db.session() as s:
         ws = svc.owner_workspace(s, workspace_id, token)
+        svc.lock_workspace(s, ws)
+        if repo.count_invitations(s, ws.id) >= svc.MAX_INVITATIONS:
+            raise AppError(429, "invitation_limit", "This workspace has reached its link limit.")
         expires = min(svc.expiry(days), ws.expires_at)  # never outlives the workspace
-        inv = repo.add_invitation(s, ws.id, svc.token_hash(secret), body.label, expires)
-        repo.audit(s, ws.id, "owner", "invitation_created", invitation=inv.id[:8], days=days)
+        code_hash = hash_passcode(body.passcode) if body.passcode else None
+        inv = repo.add_invitation(s, ws.id, svc.token_hash(secret), body.label, expires, code_hash)
+        repo.audit(
+            s,
+            ws.id,
+            "owner",
+            "invitation_created",
+            invitation=inv.id[:8],
+            days=days,
+            passcode=int(code_hash is not None),
+        )
         return InvitationCreated(invitation=svc.invitation_info(inv), token=secret)
 
 

@@ -1,6 +1,6 @@
 """Consent-Gated Scope Delta endpoints: propose (no state change) and apply accepted."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from app.api.deps import (
     Runtime,
@@ -12,6 +12,7 @@ from app.api.deps import (
 )
 from app.core.config import MAX_REPLIES, Settings, get_settings
 from app.core.errors import AppError
+from app.core.rate_limit import client_ip
 from app.providers.registry import ProviderFactory
 from app.schemas.api import AnalysisResponse, ApplyChangesRequest, CompareRequest, CompareResponse
 from app.schemas.findings import Document
@@ -26,6 +27,7 @@ router = APIRouter(prefix="/api/v1", tags=["scope-delta"])
 
 @router.post("/compare", response_model=CompareResponse, dependencies=[Depends(enforce_rate_limit)])
 async def compare(
+    request: Request,
     body: CompareRequest,
     settings: Settings = Depends(get_settings),
     runtime: Runtime = Depends(get_runtime),
@@ -35,7 +37,12 @@ async def compare(
     if n > MAX_REPLIES:
         raise AppError(400, "too_many_replies", f"At most {MAX_REPLIES} replies per session.")
     adapter, _mode = resolve_provider(
-        body.provider, body.reply_text, settings, factory, runtime.budget
+        body.provider,
+        body.reply_text,
+        settings,
+        factory,
+        runtime.budget,
+        client_ip(request, settings.trusted_proxy_hops),
     )
     request_id = new_request_id()
     extraction = await runtime.runner.run(adapter, body.reply_text, request_id)

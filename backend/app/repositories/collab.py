@@ -4,7 +4,7 @@ import json
 import uuid
 from datetime import datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import AuditEvent, ClientResponse, Invitation, Workspace, WorkspaceVersion
@@ -20,6 +20,27 @@ def get_workspace_by_owner_hash(
             Workspace.owner_token_hash == token_hash,
             Workspace.expires_at > utcnow(),
         )
+    )
+
+
+def lock_workspace(db: Session, workspace_id: str) -> None:
+    """A no-op UPDATE: a row lock on PostgreSQL and the database write lock on SQLite, held
+    until commit, so a following count-then-insert cannot interleave with another writer."""
+    db.execute(
+        update(Workspace)
+        .where(Workspace.id == workspace_id)
+        .values(updated_at=Workspace.updated_at)
+    )
+
+
+def count_invitations(db: Session, workspace_id: str) -> int:
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(Invitation)
+            .where(Invitation.workspace_id == workspace_id)
+        )
+        or 0
     )
 
 
@@ -97,7 +118,12 @@ def add_version(
 
 
 def add_invitation(
-    db: Session, workspace_id: str, token_hash: str, label: str, expires_at: datetime
+    db: Session,
+    workspace_id: str,
+    token_hash: str,
+    label: str,
+    expires_at: datetime,
+    passcode_hash: str | None = None,
 ) -> Invitation:
     inv = Invitation(
         id=uuid.uuid4().hex,
@@ -106,6 +132,8 @@ def add_invitation(
         label=label,
         created_at=utcnow(),
         expires_at=expires_at,
+        passcode_hash=passcode_hash,
+        passcode_failures=0,
     )
     db.add(inv)
     db.flush()
@@ -192,9 +220,3 @@ def list_audit(db: Session, workspace_id: str, limit: int = 50) -> list[AuditEve
             .limit(limit)
         )
     )
-
-
-def purge_expired(db: Session) -> int:
-    """Delete expired workspaces; versions, invitations, responses and audit cascade."""
-    result = db.execute(delete(Workspace).where(Workspace.expires_at <= utcnow()))
-    return int(getattr(result, "rowcount", 0) or 0)

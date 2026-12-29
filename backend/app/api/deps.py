@@ -6,7 +6,7 @@ from fastapi import Depends, Request
 
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
-from app.core.rate_limit import DailyBudget, RateLimiter, client_ip
+from app.core.rate_limit import Budget, RateLimiter, client_ip
 from app.db.session import Database
 from app.providers.base import ExtractionProvider, ProviderError
 from app.providers.registry import ProviderFactory, build_provider
@@ -18,7 +18,7 @@ from app.services.extract import ExtractionRunner
 class Runtime:
     limiter: RateLimiter
     runner: ExtractionRunner
-    budget: DailyBudget
+    budget: Budget
     collab_limiter: RateLimiter
     compute_limiter: RateLimiter
     db: Database | None = None
@@ -82,7 +82,8 @@ def resolve_provider(
     text: str,
     settings: Settings,
     factory: ProviderFactory,
-    budget: DailyBudget | None = None,
+    budget: Budget | None = None,
+    ip: str | None = None,
 ) -> tuple[ExtractionProvider, str]:
     """Return (adapter, mode). Exactly one provider; never a silent fallback to another.
 
@@ -103,5 +104,5 @@ def resolve_provider(
         raise AppError(422, "invalid_request", "Unsupported provider.")
     adapter = factory(name, settings)  # type: ignore[arg-type]
     if budget is not None:
-        budget.consume()
+        budget.consume(ip)
     return adapter, "live"

@@ -42,6 +42,8 @@ interface Options {
   method?: "GET" | "POST";
   body?: unknown;
   token?: string;
+  /** Optional review-link passcode (a second factor; never put in a URL). */
+  passcode?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
   /** Do not report "unreachable" (the wake screen's own pings). */
@@ -50,7 +52,7 @@ interface Options {
 
 async function request<T>(
   path: string,
-  { method = "GET", body, token, signal, timeoutMs = TIMEOUT_MS, quiet = false }: Options = {},
+  { method = "GET", body, token, passcode, signal, timeoutMs = TIMEOUT_MS, quiet = false }: Options = {},
 ): Promise<T> {
   const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
@@ -58,6 +60,7 @@ async function request<T>(
   // the CORS preflight (half the requests for the wake pings and the provider list).
   const headers: Record<string, string> = body === undefined ? {} : { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (passcode) headers["X-Review-Passcode"] = passcode;
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
@@ -134,10 +137,10 @@ export const owner = {
     post<VersionInfo>(`/api/v1/workspaces/${id}/versions/${number}/restore`, {}, { token }),
   diff: (id: string, token: string, base: number, target: number) =>
     request<VersionDiff>(`/api/v1/workspaces/${id}/diff?base=${base}&target=${target}`, { token }),
-  invite: (id: string, token: string, label: string, days: number) =>
+  invite: (id: string, token: string, label: string, days: number, passcode?: string) =>
     post<{ invitation: InvitationInfo; token: string }>(
       `/api/v1/workspaces/${id}/invitations`,
-      { label, expires_in_days: days },
+      passcode ? { label, expires_in_days: days, passcode } : { label, expires_in_days: days },
       { token },
     ),
   revoke: (id: string, token: string, invitationId: string) =>
@@ -150,7 +153,7 @@ export const owner = {
 
 /** Invited-client endpoints (invitation capability token). */
 export const review = {
-  view: (token: string) => request<ClientView>("/api/v1/review", { token }),
-  respond: (token: string, body: SubmitResponse) =>
-    post<ResponseInfo>("/api/v1/review/responses", body, { token }),
+  view: (token: string, passcode?: string) => request<ClientView>("/api/v1/review", { token, passcode }),
+  respond: (token: string, body: SubmitResponse, passcode?: string) =>
+    post<ResponseInfo>("/api/v1/review/responses", body, { token, passcode }),
 };

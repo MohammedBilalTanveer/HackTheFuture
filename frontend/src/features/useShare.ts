@@ -109,8 +109,8 @@ export function useShare(announce: (m: string) => void) {
     withAccess((a) => owner.saveVersion(a.workspaceId, a.token, state, label), "New version published to the client.");
   const restore = (n: number) =>
     withAccess((a) => owner.restore(a.workspaceId, a.token, n), `Version ${n} restored as a new version.`);
-  const invite = (label: string, days: number) =>
-    withAccess((a) => owner.invite(a.workspaceId, a.token, label, days), "Invitation link created.");
+  const invite = (label: string, days: number, passcode?: string) =>
+    withAccess((a) => owner.invite(a.workspaceId, a.token, label, days, passcode), "Invitation link created.");
   const revoke = (id: string) =>
     withAccess((a) => owner.revoke(a.workspaceId, a.token, id), "Invitation revoked.");
   const resolve = (id: string, status: OwnerStatus) =>

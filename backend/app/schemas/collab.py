@@ -37,6 +37,8 @@ class CreateInvitationRequest(BaseModel):
 
     label: str = Field(default="Client", min_length=1, max_length=80)
     expires_in_days: int = Field(default=7, ge=1, le=90)
+    # Optional second factor, shared by the owner outside the link. Never stored in clear.
+    passcode: str | None = Field(default=None, min_length=6, max_length=64)
 
 
 class ResolveResponseRequest(BaseModel):
@@ -52,6 +54,8 @@ class SubmitResponseRequest(BaseModel):
     target_id: str | None = Field(default=None, max_length=80)
     decision: ScopeDecision | None = None
     body: str = Field(default="", max_length=MAX_BODY)
+    # The version the client was looking at. A reply to an older brief is refused (409).
+    version_number: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _shape(self) -> "SubmitResponseRequest":
@@ -85,7 +89,8 @@ class InvitationInfo(BaseModel):
     expires_at: datetime
     revoked_at: datetime | None
     last_used_at: datetime | None
-    status: Literal["active", "expired", "revoked"]
+    status: Literal["active", "expired", "revoked", "locked"]
+    has_passcode: bool = False
 
 
 class ResponseInfo(BaseModel):

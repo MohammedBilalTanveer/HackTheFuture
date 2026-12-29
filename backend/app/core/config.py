@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     workspace_retention_days: int = Field(default=30, ge=1, le=365)
     invite_default_days: int = Field(default=7, ge=1, le=30)
     invite_max_days: int = Field(default=30, ge=1, le=90)
+    retention_interval_minutes: int = Field(default=60, ge=0)  # 0 disables the in-app job
     collab_rate_per_minute: int = Field(default=60, ge=1)
     collab_rate_per_day: int = Field(default=2000, ge=1)
     # Recalculate / apply / version diff: no AI cost, but each re-derives a full workspace.

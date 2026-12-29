@@ -10,6 +10,7 @@ import time
 from bisect import bisect_right
 from collections import deque
 from collections.abc import Callable
+from typing import Protocol
 
 from fastapi import Request
 
@@ -79,7 +80,8 @@ class DailyBudget:
         self._lock = threading.Lock()
         self._clock = clock
 
-    def consume(self) -> None:
+    def consume(self, ip: str | None = None) -> None:
+        """`ip` is accepted for the shared Budget shape; this cap is deployment-wide."""
         now = self._clock()
         with self._lock:
             while self._hits and now - self._hits[0] > 86_400.0:
@@ -92,3 +94,9 @@ class DailyBudget:
                     "sample walkthrough.",
                 )
             self._hits.append(now)
+
+
+class Budget(Protocol):
+    """Spends one live provider request; raises AppError when a limit is reached."""
+
+    def consume(self, ip: str | None = None) -> None: ...

@@ -55,6 +55,9 @@ class Invitation(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Optional second factor shared outside the link: a salted scrypt hash, never the passcode.
+    passcode_hash: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    passcode_failures: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class ClientResponse(Base):
@@ -87,3 +90,17 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(40))
     # Identifiers and counts only — never request text, quotes, answers or tokens.
     detail_json: Mapped[str] = mapped_column(Text)
+
+
+class UsageCounter(Base):
+    """Fixed-window request counters shared by every API instance (no client content).
+
+    Keys hold a purpose and, for per-address limits, a keyed hash of the address: never the
+    address itself.
+    """
+
+    __tablename__ = "usage_counters"
+
+    key: Mapped[str] = mapped_column(String(96), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime, primary_key=True, index=True)
+    count: Mapped[int] = mapped_column(Integer)

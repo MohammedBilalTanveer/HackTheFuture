@@ -30,12 +30,15 @@ from app.schemas.collab import (
 )
 from app.schemas.findings import WorkspaceState
 from app.services.brief import render
+from app.services.passcode import check_passcode
 from app.services.pipeline import derive, new_request_id
 from app.services.versions import summarise
 
 OWNER_PREFIX, INVITE_PREFIX = "bro_", "bri_"
 MAX_RESPONSES = 200
 MAX_VERSIONS = 100  # each version stores a full workspace state; keeps storage bounded
+MAX_INVITATIONS = 20
+MAX_PASSCODE_FAILURES = 10  # then the link is locked; the owner revokes it and invites again
 _STATUS = {
     "answer": "clarification_provided",
     "comment": "clarification_provided",
@@ -70,7 +73,9 @@ def owner_workspace(db: Session, workspace_id: str, token: str | None) -> Worksp
     return ws
 
 
-def client_invitation(db: Session, token: str | None) -> tuple[Invitation, Workspace]:
+def client_invitation(
+    db: Session, token: str | None, passcode: str | None = None
+) -> tuple[Invitation, Workspace]:
     if not token or not token.startswith(INVITE_PREFIX):
         raise AppError(401, "invalid_invitation", "This review link is not valid.")
     inv = repo.get_invitation_by_hash(db, token_hash(token))
@@ -81,7 +86,28 @@ def client_invitation(db: Session, token: str | None) -> tuple[Invitation, Works
         raise AppError(410, "invitation_revoked", "This review link has been withdrawn.")
     if inv.expires_at <= utcnow():
         raise AppError(410, "invitation_expired", "This review link has expired.")
+    if inv.passcode_hash is not None:
+        _check_passcode(db, inv, passcode)
     return inv, ws
+
+
+def _check_passcode(db: Session, inv: Invitation, passcode: str | None) -> None:
+    if inv.passcode_failures >= MAX_PASSCODE_FAILURES:
+        raise AppError(
+            423, "passcode_locked", "Too many wrong passcodes. Ask for a new review link."
+        )
+    if not passcode:
+        raise AppError(401, "passcode_required", "Enter the passcode you were given.")
+    if not check_passcode(passcode, inv.passcode_hash or ""):
+        inv.passcode_failures += 1
+        repo.audit(db, inv.workspace_id, f"client:{inv.id[:8]}", "passcode_failed")
+        db.commit()  # keep the failure count although the request is refused
+        raise AppError(401, "passcode_incorrect", "That passcode is not correct.")
+
+
+def lock_workspace(db: Session, ws: Workspace) -> None:
+    """Serialise capped writes for one workspace; count-then-insert is safe while held."""
+    repo.lock_workspace(db, ws.id)
 
 
 def result_of(version: WorkspaceVersion) -> AnalysisResponse:
@@ -92,6 +118,7 @@ def result_of(version: WorkspaceVersion) -> AnalysisResponse:
 def save_version(
     db: Session, ws: Workspace, state: WorkspaceState, author: str, label: str
 ) -> tuple[WorkspaceVersion, AnalysisResponse]:
+    lock_workspace(db, ws)
     if repo.count_versions(db, ws.id) >= MAX_VERSIONS:
         raise AppError(
             429, "version_limit", "This shared workspace has reached its limit of saved versions."
@@ -110,7 +137,15 @@ def save_version(
 
 def invitation_info(inv: Invitation, now: datetime | None = None) -> InvitationInfo:
     now = now or utcnow()
-    status = "revoked" if inv.revoked_at else "expired" if inv.expires_at <= now else "active"
+    status = (
+        "revoked"
+        if inv.revoked_at
+        else "expired"
+        if inv.expires_at <= now
+        else "locked"
+        if inv.passcode_failures >= MAX_PASSCODE_FAILURES
+        else "active"
+    )
     return InvitationInfo.model_validate(
         {
             "id": inv.id,
@@ -120,6 +155,7 @@ def invitation_info(inv: Invitation, now: datetime | None = None) -> InvitationI
             "revoked_at": inv.revoked_at,
             "last_used_at": inv.last_used_at,
             "status": status,
+            "has_passcode": inv.passcode_hash is not None,
         }
     )
 
@@ -188,6 +224,7 @@ def record_response(
     version: WorkspaceVersion,
     body: SubmitResponseRequest,
 ) -> ClientResponse:
+    lock_workspace(db, ws)
     if repo.count_responses(db, ws.id) >= MAX_RESPONSES:
         raise AppError(429, "response_limit", "This review has reached its response limit.")
     validate_target(body, version)

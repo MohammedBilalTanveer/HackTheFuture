@@ -21,14 +21,15 @@ export interface Call {
   body: unknown;
   auth: string | null;
   contentType: string | null;
+  passcode: string | null;
 }
 
 /** Deterministic mocked backend: no network, no API keys. */
-export function mockBackend(overrides: Partial<Record<string, () => Response>> = {}) {
+export function mockBackend(overrides: Partial<Record<string, (call: Call) => Response>> = {}) {
   const calls: Call[] = [];
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
-  const routes: Record<string, () => Response> = {
+  const routes: Record<string, (call: Call) => Response> = {
     "/health/live": () => json({ status: "ok" }),
     "/api/v1/providers": () => json(fixtures.providers),
     "/api/v1/analyse": () => json(fixtures.analysis),
@@ -41,15 +42,17 @@ export function mockBackend(overrides: Partial<Record<string, () => Response>> =
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const path = new URL(url).pathname;
     const headers = (init?.headers ?? {}) as Record<string, string>;
-    calls.push({
+    const call: Call = {
       path,
       method: init?.method ?? "GET",
       body: init?.body ? JSON.parse(String(init.body)) : null,
       auth: headers.Authorization ?? null,
       contentType: headers["Content-Type"] ?? null,
-    });
+      passcode: headers["X-Review-Passcode"] ?? null,
+    };
+    calls.push(call);
     const handler = routes[path];
-    return handler ? handler() : json({ error: { code: "not_found", message: "nope", request_id: "x" } }, 404);
+    return handler ? handler(call) : json({ error: { code: "not_found", message: "nope", request_id: "x" } }, 404);
   });
   vi.stubGlobal("fetch", fetchMock);
   return { calls, json };
