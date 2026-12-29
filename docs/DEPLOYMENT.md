@@ -4,8 +4,16 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `1e1553e` (the "server is waking up" screen), deployed on 29 Dec 2026.
-Checks on that deploy:
+Latest deploy: commit `53a6365` (fixes from the second review: timeout errors kept, announcement
+order, no CORS preflight on GET requests), deployed on 29 Dec 2026. Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed; Vercel: deployment completed;
+- frontend-only change; the live API is unchanged: `/health/ready` still reports
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}` and
+  `/health/live` answers 200 for the site's origin.
+
+Earlier deploy: commit `1e1553e` (the "server is waking up" screen), the same day. Checks on
+that deploy:
 
 - GitHub Actions on `main`: all four jobs passed; Vercel: deployment completed;
 - the live API answers the wake screen's ping: `GET /health/live` returns `{"status":"ok"}` with

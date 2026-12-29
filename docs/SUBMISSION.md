@@ -103,13 +103,16 @@ Production (29 Dec 2026):
   providers set up;
 - client sharing was tested end to end on the live API: share, review link, client answer,
   owner view and activity log, revoke, delete;
-- after the latest deploy (commit `d825b0e`: independent scroll panels in the workspace and
+- after the `d825b0e` deploy (independent scroll panels in the workspace and
   fixes from an independent code review), all four GitHub Actions jobs passed again, and the
   live API was checked for two of the fixes: private owner notes no longer reach the client,
   and a malformed token no longer causes a server error;
-- latest deploy (commit `1e1553e`): a "server is waking up" screen replaces the error a visitor
+- `1e1553e` deploy: a "server is waking up" screen replaces the error a visitor
   used to see while the free server wakes; all four GitHub Actions jobs passed and the live API
-  answers its ping from the site.
+  answers its ping from the site;
+- latest deploy (commit `53a6365`): fixes from a second review (a slow-AI timeout keeps its error,
+  screen-reader announcement order, no extra CORS preflight on GET requests); all four GitHub
+  Actions jobs passed and the live API health check is unchanged.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

@@ -139,6 +139,8 @@ Production after the upgrade deploy (29 Dec 2026):
 | Live API: owner's private note in a shared workspace | **Passed**: visible to the owner, absent from the client view |
 | GitHub Actions on `main` at `1e1553e` (server wake screen) | **All four jobs passed** |
 | Live API: wake-screen ping from the site's origin (`/health/live`, CORS GET and preflight) | **Passed**: 200, origin allowed |
+| GitHub Actions on `main` at `53a6365` (second-review fixes) | **All four jobs passed** |
+| `/health/ready` after that deploy | **Passed**: signing configured, collaboration true, 2 providers |
 
 Earlier manual checks (28 Dec 2026, before the upgrade; local servers, not CI):
 
