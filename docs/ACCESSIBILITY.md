@@ -15,7 +15,7 @@ claim conformance: no audit by an assistive-technology user has been done.
 | Forced colours (Windows High Contrast emulation) | Playwright `forcedColors: "active"`, axe, focus outline check | `e2e/a11y-responsive.spec.ts` |
 | User text spacing (WCAG 1.4.12 values) | Playwright: injected stylesheet, overflow and clipping check | `e2e/a11y-responsive.spec.ts` |
 
-**Result (29 Dec 2026, Chromium, 21 browser tests):** no serious or critical axe violations on
+**Result (29 Dec 2026, Chromium, 22 browser tests):** no serious or critical axe violations on
 any of these screens:
 
 - start screen;
@@ -45,7 +45,7 @@ No rules are disabled. In CI the same checks run in the `e2e` job.
 | 2.4.1 Bypass blocks | "Skip to content" link | Playwright |
 | 2.4.2 Page titled | Each route sets `document.title` | Playwright |
 | 2.4.3 Focus order, 2.4.11 Focus not obscured | DOM order follows the visual order. The header is short, and sticky regions never cover focused controls. After Accept, Edit or Restore, focus returns to the same finding card (its buttons are `aria-disabled` during the update rather than `disabled`, which would drop focus); after Reject, focus moves to the findings panel. Only the selected tab sets `aria-controls` | manual review; Vitest `keeps focus on the same finding card after Accept` |
-| 2.1.1 Keyboard (scroll panels) | From 1024 px the original request and review panels scroll on their own; both are focusable so the arrow keys scroll them | Playwright `wide workspace: the review panel scrolls on its own` (axe included) |
+| 2.1.1 Keyboard (scroll panels) | From 1024 px the original request, the review panel and the Decision Ripple table scroll on their own; both are focusable so the arrow keys scroll them | Playwright `wide workspace: the review panel scrolls on its own`, `wide Ripple table scrolls in its own panel` (axe included) |
 | 4.1.3 Status messages, 2.2.1 Timing (server wake screen) | The waking-up screen is a native modal dialog (focus kept inside, Escape minimises it to a corner button). Start, ready and give-up are announced in the live region; the elapsed timer is not announced each second. Nothing times out on the user: it waits, then offers Try again. Animations stop with reduced motion | Vitest `wake.test.tsx`; axe in Chromium on the open dialog |
 | 2.4.7 Focus visible | A global `:focus-visible` 2 px ring. Text fields, tabs and the provider menu draw a soft ring with `box-shadow` and keep a transparent outline (`outline-hidden`), which forced colours turns visible; before this fix they used `outline: none`, so focus vanished in High Contrast | Playwright forced-colours test (fails on the old style) |
 | 2.5.3 Label in name | Shortened navigation labels at tablet width keep the full label as the accessible name | Playwright (accessible names match) |

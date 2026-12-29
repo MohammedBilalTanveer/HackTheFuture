@@ -50,6 +50,24 @@ test("wide workspace: the review panel scrolls on its own and the page stays sho
   await expectNoSeriousViolations(page, "wide workspace with scroll panels");
 });
 
+test("wide Ripple table scrolls in its own panel with pinned headings", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await analyseSample(page);
+  await primaryNav(page).getByRole("link", { name: /Decision Ripple/ }).click();
+  await page.getByRole("button", { name: /Table/ }).click();
+  const panel = page.getByRole("region", { name: "Dependency table" });
+  const m = await panel.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+  expect(m.client).toBeLessThanOrEqual(640); // capped height…
+  expect(m.scroll).toBeGreaterThan(m.client); // …with the long table scrolling inside it
+  await panel.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  const pinned = await panel.evaluate((el) =>
+    Math.abs(el.querySelector("thead tr")!.getBoundingClientRect().top - el.getBoundingClientRect().top) < 2);
+  expect(pinned).toBe(true);
+  await expectNoSeriousViolations(page, "ripple table panel");
+});
+
 test("mobile workspace and ripple pass axe", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await analyseSample(page);

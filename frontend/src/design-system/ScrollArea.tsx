@@ -8,10 +8,12 @@ import { Icon } from "./Icon";
  * "more above / below", a styled scrollbar and a Back to top button. Every extra prop goes to
  * the scrolling element, so a tabpanel role and tabIndex make it keyboard scrollable.
  */
-export function ScrollArea({ children, className = "", resetKey, ...rest }: HTMLAttributes<HTMLDivElement> & {
+export function ScrollArea({ children, className = "", resetKey, fadeTopClassName = "", ...rest }: HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   /** Scroll back to the top whenever this changes (e.g. the active tab). */
   resetKey?: string;
+  /** Moves the top fade below a sticky header (e.g. "top-9") so it never washes the header out. */
+  fadeTopClassName?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [edges, setEdges] = useState({ above: false, below: false, far: false });
@@ -54,7 +56,7 @@ export function ScrollArea({ children, className = "", resetKey, ...rest }: HTML
       <div ref={ref} onScroll={measure} {...rest} className={`scroll-area relative min-h-0 flex-1 ${className}`}>
         <div>{children}</div>
       </div>
-      <div aria-hidden="true" className={`scroll-fade-top ${edges.above ? "opacity-100" : "opacity-0"}`} />
+      <div aria-hidden="true" className={`scroll-fade-top ${fadeTopClassName} ${edges.above ? "opacity-100" : "opacity-0"}`} />
       <div aria-hidden="true" className={`scroll-fade-bottom ${edges.below ? "opacity-100" : "opacity-0"}`} />
       {edges.far && (
         <button type="button" onClick={toTop}

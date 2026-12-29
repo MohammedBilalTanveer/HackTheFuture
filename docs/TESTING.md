@@ -51,13 +51,13 @@ concurrency test does catch the race.
 | `wake.test.tsx` | Sleeping server: waking-up dialog, minimise, never-wakes, awake server shows nothing |
 | `units.test.ts`, `a11y.test.tsx` | Pure review actions; axe in jsdom |
 
-## Browser end-to-end — 21 tests (`frontend/e2e/`, Playwright + axe)
+## Browser end-to-end — 22 tests (`frontend/e2e/`, Playwright + axe)
 
 | Spec | Covers |
 |---|---|
 | `journey.spec.ts` | Sample → evidence → accept → readiness → brief → checklist → questions → Ripple → compare → accept one change → Ripple recalculated → undo; server version compare |
 | `collaboration.spec.ts` | Share → invite → client in a separate browser answers → owner endpoints refused → Compare → revoke; forged link; **passcode-protected link**; **export, then import in a fresh browser** |
-| `a11y-responsive.spec.ts` | No overflow at 320, 375, 390, 768, 1024, 1280, 1440, 1680, 1920 px; keyboard-only flow; 3D view by buttons only (rotate, zoom, reset) and WebGL context loss; **forced colours** (focus outline survives); **user text spacing** (WCAG 1.4.12) |
+| `a11y-responsive.spec.ts` | No overflow at 320, 375, 390, 768, 1024, 1280, 1440, 1680, 1920 px; keyboard-only flow; Ripple table scrolls in its own panel with pinned headings; 3D view by buttons only (rotate, zoom, reset) and WebGL context loss; **forced colours** (focus outline survives); **user text spacing** (WCAG 1.4.12) |
 
 Every journey runs axe (WCAG 2.0–2.2 A/AA) and fails on any serious or critical violation.
 
@@ -70,7 +70,7 @@ Every journey runs axe (WCAG 2.0–2.2 A/AA) and fails on any serious or critica
 | Collaboration + hardening on PostgreSQL 16 | **28 passed** |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **54 passed** (40 at `53a6365`) |
-| Playwright + axe | **21 passed** (14 at `53a6365`), no serious/critical violations |
+| Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |
 | Live AI benchmark, 38 cases per provider through the deployed API | Gemini 38/38, OpenAI 37/38 (one timeout); results in `docs/evaluation/README.md` |

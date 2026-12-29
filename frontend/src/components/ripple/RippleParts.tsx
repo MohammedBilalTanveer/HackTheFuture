@@ -127,7 +127,8 @@ export function RippleTable({ view, ripple }: { view: View; ripple: Ripple }) {
       <table className="w-full table-fixed border-collapse text-left text-sm">
         <caption className="sr-only">Decision dependencies: {view.edges.length} relationships</caption>
         <thead>
-          <tr className="border-b border-slate-200 text-xs text-ink-600 uppercase">
+          {/* Sticky: the headings stay visible while the table scrolls inside its panel. */}
+          <tr className="sticky top-0 z-[1] border-b border-slate-200 bg-white text-xs text-ink-600 uppercase shadow-[0_1px_0_var(--color-slate-200)]">
             <th scope="col" className="w-1/4 py-2 pr-2 font-semibold">Decision</th>
             <th scope="col" className="w-1/5 py-2 pr-2 font-semibold">Activity</th>
             <th scope="col" className="w-1/6 py-2 pr-2 font-semibold">Relationship</th>

@@ -106,6 +106,14 @@ wide container never means wide lines.
 - Summary tiles open their tab and bring the two panels fully into view.
 - **Below 1024 px there is one page scrollbar**: the columns stack and grow with the page, and
   none of the scroll UI appears.
+- **Decision Ripple table from 1024 px:** the Table view sits in the same `ScrollArea`, capped at
+  `clamp(22rem, 100dvh − 16rem, 40rem)` (640 px on a 900 px screen), so 35 relationships no
+  longer stretch the page. The column headings are sticky and the top fade starts below them.
+  The 2D map and 3D view keep their natural height. Below 1024 px the table grows with the page.
+- **Page scrollbar:** styled to match the panels: a 14 px indigo gradient thumb (darker on hover
+  and drag) on a pale lavender track. Chromium and Safari use `::-webkit-scrollbar`; Firefox gets
+  `scrollbar-color` (guarded with `@supports`, because setting it in Chromium would turn the
+  custom pseudo-elements off).
 - **Server wake screen** (`WakeScreen`, `useServerWake`): a centred white card over a blurred
   page with the clock icon and soft rings, a progress bar paced on a typical 50 s wake (never
   shown as a promise), elapsed time and three steps (Waking the server → Loading AI providers →

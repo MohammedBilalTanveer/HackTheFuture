@@ -72,5 +72,5 @@ review**; no budget and no payment gateway confirmed.
 
 - Benchmark: `docs/evaluation/README.md` (38 hand-labelled cases, both providers, false
   confirmations counted first).
-- Tests: `docs/TESTING.md` (259 backend, 54 frontend, 21 browser tests with axe).
+- Tests: `docs/TESTING.md` (259 backend, 54 frontend, 22 browser tests with axe).
 - Security: `docs/SECURITY.md`. Accessibility: `docs/ACCESSIBILITY.md`.

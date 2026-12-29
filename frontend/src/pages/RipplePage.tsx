@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 
 import { Icon } from "../design-system/Icon";
+import { ScrollArea } from "../design-system/ScrollArea";
 import { PageHeader, Pill, Stat } from "../design-system/primitives";
 import { CATEGORIES, CATEGORY_LABEL, filterRipple, FILTERS, isOpen, RESOLUTION, type DecisionFilter } from "../components/ripple/model";
 import type { RotateRequest, ZoomRequest } from "../components/ripple/Ripple3D";
@@ -136,7 +137,17 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
             </div>
             <div className="mt-3">
               {mode === "map" && <RippleMap2D view={view} selected={picked} onSelect={setPicked} summary={summary} />}
-              {mode === "table" && <RippleTable view={view} ripple={ripple} />}
+              {mode === "table" && (
+                // From 1024 px the table scrolls inside a capped panel (like the workspace), so a
+                // long list of relationships never stretches the page. Below that it grows with
+                // the page. Focusable and labelled so the arrow keys scroll it.
+                <div className="flex flex-col lg:h-[clamp(22rem,calc(100dvh-16rem),40rem)]">
+                  <ScrollArea tabIndex={0} role="region" aria-label="Dependency table" resetKey={`${filter}-${category}`}
+                    fadeTopClassName="top-9" className="lg:overflow-y-auto">
+                    <RippleTable view={view} ripple={ripple} />
+                  </ScrollArea>
+                </div>
+              )}
               {mode === "3d" && contextLost && (
                 <div role="status" className="surface-muted space-y-2 p-4 text-sm text-ink-700">
                   <p>The 3D view stopped because the browser released its graphics memory. The 2D map and table show the same decisions, activities and relationships.</p>

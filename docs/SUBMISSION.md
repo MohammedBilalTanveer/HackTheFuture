@@ -103,7 +103,7 @@ After the comprehensive upgrade (29 Dec 2026):
 - backend: **259 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
   and Ripple property tests; the 28 collaboration tests also pass on PostgreSQL 16;
 - frontend: **54 tests passed**;
-- browser end-to-end: **21 Playwright tests passed**, with axe reporting no serious or
+- browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or
   critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
 

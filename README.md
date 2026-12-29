@@ -122,7 +122,7 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run build
 npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-**Current results:** 259 backend, 54 frontend and 21 browser tests pass, and the 28
+**Current results:** 259 backend, 54 frontend and 22 browser tests pass, and the 28
 collaboration tests also pass on PostgreSQL. axe finds no serious or critical issues, and both
 audits are clean. Tests never need real API keys.
 See [docs/TESTING.md](docs/TESTING.md).
