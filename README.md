@@ -13,7 +13,9 @@ requirement without a verified quote and your consent.
 - Repository: https://github.com/MohammedBilalTanveer/HackTheFuture (branch `main`)
 - Round 2 report (PDF): [docs/BriefReady_Round2_Report.pdf](docs/BriefReady_Round2_Report.pdf)
 
-![BriefReady analysis workspace: readiness summary, the unchanged request with every quote highlighted, and filterable findings with verified evidence and Accept, Edit and Reject actions](docs/images/workspace.jpg)
+![BriefReady analysis workspace after a live Gemini analysis: readiness summary, the unchanged request with every quote highlighted, and filterable findings with verified evidence; two statements the quotes do not support are held under Needs review instead of being confirmed](docs/images/workspace.jpg)
+
+*Screenshots: a live Gemini analysis of the built-in bakery request, taken on 29 Dec 2026. AI output varies a little between runs; the rules that check it do not.*
 
 ## What it does
 
@@ -41,7 +43,7 @@ requirement without a verified quote and your consent.
 8. **Measured accuracy:** a 38-case hand-labelled benchmark scores Gemini and OpenAI
    separately, counting false confirmations first ([docs/evaluation](docs/evaluation/README.md)).
 
-![Decision Ripple 3D view with camera buttons: the open launch deadline blocks the milestone plan and launch readiness, and may delay resource allocation and test planning](docs/images/ripple-3d.jpg)
+![Decision Ripple 3D view of the same live analysis, with camera buttons: the open launch deadline blocks the milestone plan and launch readiness, and may delay resource allocation and test planning](docs/images/ripple-3d.jpg)
 
 ![BriefReady start screen: the headline and guarantees beside the request form, with the AI provider choice, the privacy notice and the Analyse request button](docs/images/start.jpg)
 
