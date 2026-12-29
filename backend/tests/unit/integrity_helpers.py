@@ -1,4 +1,4 @@
-"""Shared helpers for integrity tests."""
+"""Integrity test helpers: analyse, recalculate, read facts and tamper with one finding."""
 
 from typing import Any
 

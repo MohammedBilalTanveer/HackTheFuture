@@ -3,18 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import App from "../App";
+import { analyseSample } from "./flows";
 import { fixtures, mockBackend } from "./helpers";
 
 afterEach(() => vi.unstubAllGlobals());
-
-async function analyseSample() {
-  const user = userEvent.setup();
-  render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Load sample request" }));
-  await user.click(screen.getByRole("button", { name: "Run sample walkthrough" }));
-  await screen.findByText(/Sample walkthrough — not a live AI analysis/);
-  return user;
-}
 
 describe("request input", () => {
   it("says it is connecting, not 'no provider', while the server wakes up", async () => {

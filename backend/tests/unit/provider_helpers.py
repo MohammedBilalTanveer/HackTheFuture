@@ -1,4 +1,4 @@
-"""Shared helpers for providers tests."""
+"""Provider test helpers: mocked Gemini and OpenAI clients and error-code extraction."""
 
 from types import SimpleNamespace
 from typing import Any

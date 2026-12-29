@@ -1,4 +1,4 @@
-"""Shared helpers for collaboration tests."""
+"""Collaboration test helpers: share the sample workspace, invite a client, build replies."""
 
 from fastapi.testclient import TestClient
 

@@ -1,0 +1,33 @@
+/* Forced colours (Windows High Contrast), reduced motion and the wake-screen animation. */
+
+@media (forced-colors: active) {
+  mark {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
+  .btn-primary,
+  .chip[aria-pressed="true"] {
+    border: 2px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Wake screen: soft rings expanding from the server icon (off with reduced motion). */
+@keyframes wake-ring {
+  from { transform: scale(0.75); opacity: 0.9; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.wake-ring { animation: wake-ring 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wake-ring { animation: none; opacity: 0.4; }
+}

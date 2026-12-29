@@ -1,4 +1,4 @@
-"""Shared helpers for classify tests."""
+"""Classification test helpers: the status of one candidate, with or without conflict checks."""
 
 from app.schemas.findings import ORIGINAL_DOC, Finding, WorkspaceState
 from app.services.conflicts import mark_conflicts

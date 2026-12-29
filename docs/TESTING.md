@@ -8,7 +8,7 @@ separate and manual (the AI benchmark, `docs/evaluation/README.md`).
 
 ```bash
 cd backend  && ruff check . && ruff format --check . && mypy app evaluation && pytest
-cd backend  && TEST_DATABASE_URL=postgresql://… pytest tests/integration/test_collaboration.py tests/integration/test_collab_hardening.py
+cd backend  && TEST_DATABASE_URL=postgresql://… pytest tests/integration/collab
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npm run test:e2e      # Playwright: real API (sample provider, SQLite) + production build
 python scripts/measure_backend.py                 # server-side latency (PERFORMANCE.md)
@@ -22,19 +22,19 @@ CI jobs: `backend` (also runs the collaboration and hardening tests on **Postgre
 | File | Tests | Covers |
 |---|---|---|
 | `unit/test_evidence.py` | 9 | Exact offsets, Unicode/whitespace, repeated phrases, unsupported quotes, dates must match |
-| `unit/test_integrity.py` | 35 | Forged, replayed or remapped evidence; token bound to document; Unclear → Confirmed and user → client tampering; signing-secret validation |
-| `unit/test_classify.py` | 21 | Exclusions, negation idioms ("not decided yet", "without your help"), conditionals, questions, deadlines, payment and one-page conflicts, vague terms |
+| `unit/test_integrity.py`, `test_integrity_edits.py` | 35 | Forged, replayed or remapped evidence; token bound to document; Unclear → Confirmed and user → client tampering; signing-secret validation |
+| `unit/test_classify.py`, `test_classify_wording.py` | 21 | Exclusions, negation idioms ("not decided yet", "without your help"), conditionals, questions, deadlines, payment and one-page conflicts, vague terms |
 | `unit/test_request_check.py` | 12 | Mobile-app and online-shop warnings, non-English and mixed-language detection |
 | `unit/test_readiness.py`, `test_questions_brief.py`, `test_coverage.py` | 24 | Readiness rules, max six questions, confirmed-only brief, Not yet classified |
-| `unit/test_scope_delta.py` | 24 | Omission ≠ removal, conflicts, every apply-time tampering case |
+| `unit/test_scope_delta.py`, `test_scope_apply_guards.py` | 24 | Omission ≠ removal, conflicts, every apply-time tampering case |
 | `unit/test_ripple.py` | 9 | Curated map validity, blocking and clearing, impact ranking, risk signals, Hypothesis property test |
 | `unit/test_rate_limit.py`, `test_providers.py` | 24 | Rate windows, budget fails closed; provider parsing and failure modes |
-| `integration/test_api.py`, `test_intel_api.py` | 34 | Contracts, validation, limits, CORS, headers, Ripple in responses, version diff, health |
-| `integration/test_collaboration.py` | 15 | Hashed tokens, owner/client separation, least-privilege client view, revoke/expiry, immutable versions, cascade delete, retention job |
-| `integration/test_collab_hardening.py` | 13 | Passcode hashing, lockout after 10 failures, stale-version replies (409), invitation cap, **16 concurrent replies against a cap of 5**, AI budget survives restart and is shared, fails closed, migration 0002 on existing data, unreachable database leaves analysis working |
+| `integration/test_api.py`, `test_api_review.py`, `test_api_hardening.py`, `test_intel_api.py` | 34 | Contracts, validation, limits, CORS, headers, Ripple in responses, version diff, health |
+| `integration/collab/test_access.py`, `test_lifecycle.py` | 15 | Hashed tokens, owner/client separation, least-privilege client view, revoke/expiry, immutable versions, cascade delete, retention job |
+| `integration/collab/test_passcodes_and_caps.py`, `test_shared_limits.py` | 13 | Passcode hashing, lockout after 10 failures, stale-version replies (409), invitation cap, **16 concurrent replies against a cap of 5**, AI budget survives restart and is shared, fails closed, migration 0002 on existing data, unreachable database leaves analysis working |
 | `integration/test_projects.py` | 5 | Import re-verifies evidence; forged tokens demoted; bad format rejected |
 | `evaluation/test_dataset.py`, `test_metrics.py` | 13 | Benchmark labels valid (exact quotes, every category); metric arithmetic |
-| `evaluation/test_adversarial.py` | 20 | The plan's 18 named attacks (prompt injection, invented budget/date, negation, status and provenance tampering, …) through the production pipeline |
+| `evaluation/test_adversarial.py`, `test_adversarial_injection.py` | 20 | The plan's 18 named attacks (prompt injection, invented budget/date, negation, status and provenance tampering, …) through the production pipeline |
 | `evaluation/test_rules_oracle.py` | 1 | Gate: zero false confirmations, planted claims or invented numbers on the 38-case benchmark |
 
 The collaboration files run on SQLite by default and on PostgreSQL when `TEST_DATABASE_URL` is
@@ -46,7 +46,8 @@ concurrency test does catch the race.
 | File | Covers |
 |---|---|
 | `App.test.tsx` | Start screen, validation, provider error, findings, highlights, accept-all → brief, keyboard tabs, compare → apply one → undo |
-| `features.test.tsx` | Ripple (keyboard, filters, table, WebGL fallback), questions, history, sharing, invite passcode, client review (fragment key, passcode prompt, stale-version reload), "could not check" notices |
+| `features.test.tsx` | Ripple (keyboard, filters, table, WebGL fallback), questions, history, focus after Accept, "could not check" notices |
+| `collab-owner.test.tsx`, `review-page.test.tsx` | Sharing, invite passcode, Compare from client words; client review (fragment key, passcode prompt, stale-version reload, locked and withdrawn links) |
 | `project.test.tsx` | Project file build/parse, size and format limits, import preview, server re-verification, damaged history skipped |
 | `wake.test.tsx` | Sleeping server: waking-up dialog, minimise, never-wakes, awake server shows nothing |
 | `units.test.ts`, `a11y.test.tsx` | Pure review actions; axe in jsdom |
@@ -57,9 +58,17 @@ concurrency test does catch the race.
 |---|---|
 | `journey.spec.ts` | Sample → evidence → accept → readiness → brief → checklist → questions → Ripple → compare → accept one change → Ripple recalculated → undo; server version compare |
 | `collaboration.spec.ts` | Share → invite → client in a separate browser answers → owner endpoints refused → Compare → revoke; forged link; **passcode-protected link**; **export, then import in a fresh browser** |
-| `a11y-responsive.spec.ts` | No overflow at 320, 375, 390, 768, 1024, 1280, 1440, 1680, 1920 px; keyboard-only flow; Ripple table scrolls in its own panel with pinned headings; 3D view by buttons only (rotate, zoom, reset) and WebGL context loss; **forced colours** (focus outline survives); **user text spacing** (WCAG 1.4.12) |
+| `a11y-responsive.spec.ts` | No overflow at 320, 375, 390, 768, 1024, 1280, 1440, 1680, 1920 px; workspace and Ripple table scroll in their own panels (pinned headings); axe on mobile |
+| `a11y-modes.spec.ts` | Keyboard-only flow; 3D view by buttons only (rotate, zoom, reset) and WebGL context loss; **forced colours** (focus outline survives); **user text spacing** (WCAG 1.4.12) |
 
 Every journey runs axe (WCAG 2.0–2.2 A/AA) and fails on any serious or critical violation.
+
+## File-size refactor and review (29 Dec 2026)
+
+Every source, style, test and script file is now at most 150 lines (largest: 150; 175 files in
+`frontend/src` and `backend/app`). Splits follow responsibilities; behaviour is unchanged:
+the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
+the PDF text are identical, and the built CSS is byte-identical.
 
 ## Results (29 Dec 2026, Linux container: Python 3.13, Node 22, Chromium, PostgreSQL 16)
 
@@ -67,7 +76,7 @@ Every journey runs axe (WCAG 2.0–2.2 A/AA) and fails on any serious or critica
 |---|---|
 | Ruff lint + format, mypy (`app`, `evaluation`) | Passed |
 | pytest | **259 passed** (188 at `53a6365`) |
-| Collaboration + hardening on PostgreSQL 16 | **28 passed** |
+| Collaboration + hardening on PostgreSQL 16 | **28 passed** (re-run after the file-size refactor) |
 | ESLint, `tsc --noEmit` | Passed |
 | Vitest | **54 passed** (40 at `53a6365`) |
 | Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |

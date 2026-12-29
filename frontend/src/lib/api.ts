@@ -3,7 +3,6 @@
 import type {
   AnalysisProvider,
   AnalysisResponse,
-  ApiErrorBody,
   ChangeProposal,
   ClientDocument,
   CompareResponse,
@@ -22,83 +21,10 @@ import type {
   WorkspaceCreated,
 } from "../types/collab";
 import { FORMAT_VERSION, PROJECT_FORMAT, type ImportResult } from "./projectFile";
-import { reportUnreachable, WAKE } from "./serverWake";
+import { post, request } from "./http";
+import { WAKE } from "./serverWake";
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
-const TIMEOUT_MS = 60_000;
-
-export class ApiError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    public readonly status: number,
-    public readonly requestId?: string,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-interface Options {
-  method?: "GET" | "POST";
-  body?: unknown;
-  token?: string;
-  /** Optional review-link passcode (a second factor; never put in a URL). */
-  passcode?: string;
-  signal?: AbortSignal;
-  timeoutMs?: number;
-  /** Do not report "unreachable" (the wake screen's own pings). */
-  quiet?: boolean;
-}
-
-async function request<T>(
-  path: string,
-  { method = "GET", body, token, passcode, signal, timeoutMs = TIMEOUT_MS, quiet = false }: Options = {},
-): Promise<T> {
-  const timeout = AbortSignal.timeout(timeoutMs);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  // Content-Type only with a body: a GET without it is a "simple" request, so the browser skips
-  // the CORS preflight (half the requests for the wake pings and the provider list).
-  const headers: Record<string, string> = body === undefined ? {} : { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (passcode) headers["X-Review-Passcode"] = passcode;
-  let response: Response;
-  try {
-    response = await fetch(`${BASE_URL}${path}`, {
-      method,
-      signal: combined,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    if (signal?.aborted) throw new ApiError("cancelled", "Analysis cancelled.", 0);
-    if (!quiet) reportUnreachable(); // likely a sleeping free server: show the wake screen
-    if (timeout.aborted) {
-      throw new ApiError("timeout", "The server took too long. Your text is kept; retry.", 0);
-    }
-    throw new ApiError(
-      "network_error",
-      "Cannot reach the BriefReady server. It may be waking up — wait a few seconds and retry.",
-      0,
-    );
-  }
-  const data: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const err = (data as ApiErrorBody | null)?.error;
-    // 502/503/504 without our JSON error body come from the hosting proxy while the app boots.
-    if (!err && !quiet && [502, 503, 504].includes(response.status)) reportUnreachable();
-    throw new ApiError(
-      err?.code ?? "http_error",
-      err?.message ?? `Request failed (${response.status}).`,
-      response.status,
-      err?.request_id,
-    );
-  }
-  return data as T;
-}
-
-const post = <T>(path: string, body: unknown, extra: Omit<Options, "method" | "body"> = {}) =>
-  request<T>(path, { ...extra, method: "POST", body });
+export { ApiError } from "./http";
 
 export const api = {
   /** Cheap liveness ping used by the wake screen. */
@@ -130,29 +56,32 @@ export const api = {
     post<ImportResult>("/api/v1/projects/import", { format: PROJECT_FORMAT, format_version: FORMAT_VERSION, state }),
 };
 
+/** Ids come from stored links; encode them so one can never change which path is called. */
+const seg = encodeURIComponent;
+
 /** Owner endpoints (owner capability token). */
 export const owner = {
   create: (state: WorkspaceState, title: string) =>
     post<WorkspaceCreated>("/api/v1/workspaces", { state, title }),
-  get: (id: string, token: string) => request<OwnerWorkspace>(`/api/v1/workspaces/${id}`, { token }),
+  get: (id: string, token: string) => request<OwnerWorkspace>(`/api/v1/workspaces/${seg(id)}`, { token }),
   saveVersion: (id: string, token: string, state: WorkspaceState, label: string) =>
-    post<VersionInfo>(`/api/v1/workspaces/${id}/versions`, { state, label }, { token }),
+    post<VersionInfo>(`/api/v1/workspaces/${seg(id)}/versions`, { state, label }, { token }),
   restore: (id: string, token: string, number: number) =>
-    post<VersionInfo>(`/api/v1/workspaces/${id}/versions/${number}/restore`, {}, { token }),
+    post<VersionInfo>(`/api/v1/workspaces/${seg(id)}/versions/${number}/restore`, {}, { token }),
   diff: (id: string, token: string, base: number, target: number) =>
-    request<VersionDiff>(`/api/v1/workspaces/${id}/diff?base=${base}&target=${target}`, { token }),
+    request<VersionDiff>(`/api/v1/workspaces/${seg(id)}/diff?base=${base}&target=${target}`, { token }),
   invite: (id: string, token: string, label: string, days: number, passcode?: string) =>
     post<{ invitation: InvitationInfo; token: string }>(
-      `/api/v1/workspaces/${id}/invitations`,
+      `/api/v1/workspaces/${seg(id)}/invitations`,
       passcode ? { label, expires_in_days: days, passcode } : { label, expires_in_days: days },
       { token },
     ),
   revoke: (id: string, token: string, invitationId: string) =>
-    post<{ status: string }>(`/api/v1/workspaces/${id}/invitations/${invitationId}/revoke`, {}, { token }),
+    post<{ status: string }>(`/api/v1/workspaces/${seg(id)}/invitations/${seg(invitationId)}/revoke`, {}, { token }),
   resolve: (id: string, token: string, responseId: string, status: OwnerStatus) =>
-    post<ResponseInfo>(`/api/v1/workspaces/${id}/responses/${responseId}/resolve`, { status }, { token }),
+    post<ResponseInfo>(`/api/v1/workspaces/${seg(id)}/responses/${seg(responseId)}/resolve`, { status }, { token }),
   remove: (id: string, token: string) =>
-    post<{ status: string }>(`/api/v1/workspaces/${id}/delete`, {}, { token }),
+    post<{ status: string }>(`/api/v1/workspaces/${seg(id)}/delete`, {}, { token }),
 };
 
 /** Invited-client endpoints (invitation capability token). */

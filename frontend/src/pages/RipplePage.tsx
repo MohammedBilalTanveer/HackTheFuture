@@ -1,48 +1,19 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Icon } from "../design-system/Icon";
 import { ScrollArea } from "../design-system/ScrollArea";
-import { PageHeader, Pill, Stat } from "../design-system/primitives";
+import { PageHeader, Stat } from "../design-system/primitives";
 import { CATEGORIES, CATEGORY_LABEL, filterRipple, FILTERS, isOpen, RESOLUTION, type DecisionFilter } from "../components/ripple/model";
-import type { RotateRequest, ZoomRequest } from "../components/ripple/Ripple3D";
+import { CameraButtons, Ripple3DView } from "../components/ripple/Ripple3DPanel";
+import { BeforeAfter, RiskSignals } from "../components/ripple/RippleInsights";
+import { useCamera3D } from "../components/ripple/useCamera3D";
 import { RippleMap2D } from "../components/ripple/RippleMap2D";
-import { DecisionDetail, DecisionList, RippleTable } from "../components/ripple/RippleParts";
-import { hasWebGL, prefersReducedMotion } from "../lib/webgl";
+import { DecisionDetail, DecisionList } from "../components/ripple/RippleParts";
+import { RippleTable } from "../components/ripple/RippleTable";
 import type { ActivityCategory, AnalysisResponse } from "../types/api";
 
-const Ripple3D = lazy(() => import("../components/ripple/Ripple3D"));
-
 type ViewMode = "map" | "3d" | "table";
-const RISK_TONE = { high: "red", medium: "amber", low: "slate" } as const;
 
-/** What changed in the Ripple since the last applied change set (no extra API call). */
-function BeforeAfter({ before, after }: { before: AnalysisResponse; after: AnalysisResponse }) {
-  const prev = new Map(before.ripple.decisions.map((d) => [d.item_id, d]));
-  const changed = after.ripple.decisions.filter((d) => prev.get(d.item_id) && prev.get(d.item_id)!.resolution !== d.resolution);
-  if (!changed.length) return null;
-  const blockedBefore = before.ripple.summary.blocked_activities;
-  const blockedAfter = after.ripple.summary.blocked_activities;
-  return (
-    <section aria-labelledby="ba-heading" className="card p-4">
-      <h2 id="ba-heading" className="font-semibold">Since the last applied change set</h2>
-      <p className="mt-1 text-sm text-ink-600">
-        Blocked activities: {blockedBefore} → {blockedAfter}. Open decisions: {before.ripple.summary.open_decisions} → {after.ripple.summary.open_decisions}.
-      </p>
-      <ul className="mt-2 space-y-2">
-        {changed.map((d) => {
-          const b = prev.get(d.item_id)!;
-          return (
-            <li key={d.item_id} className="grid gap-2 rounded-lg border border-slate-200 p-2.5 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-              <span><span className="block text-xs text-ink-600">Before</span><span className="font-medium">{d.label}</span>: {RESOLUTION[b.resolution].label}<span className="block text-xs text-ink-600">{b.reason}</span></span>
-              <Icon name="arrowRight" className="hidden h-4 w-4 text-ink-500 sm:block" />
-              <span><span className="block text-xs text-ink-600">After</span>{RESOLUTION[d.resolution].label}<span className="block text-xs text-ink-600">{d.reason}</span></span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
 
 export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
   result: AnalysisResponse;
@@ -54,12 +25,7 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
   const [filter, setFilter] = useState<DecisionFilter>("all");
   const [category, setCategory] = useState<ActivityCategory | "all">("all");
   const [mode, setMode] = useState<ViewMode>(() => (window.innerWidth < 640 ? "table" : "map"));
-  const [webgl] = useState(hasWebGL);
-  const [reduced] = useState(prefersReducedMotion);
-  const [resetKey, setResetKey] = useState(0);
-  const [zoom, setZoom] = useState<ZoomRequest>({ id: 0, dir: 1 });
-  const [rotate, setRotate] = useState<RotateRequest>({ id: 0, dir: 1 });
-  const [contextLost, setContextLost] = useState(false);
+  const camera = useCamera3D();
   const top = [...ripple.decisions].filter(isOpen).sort((a, b) => b.impact_score - a.impact_score)[0];
   const [picked, setPicked] = useState<string | null>(top?.item_id ?? ripple.decisions[0]?.item_id ?? null);
   const view = useMemo(() => filterRipple(ripple, filter, category), [ripple, filter, category]);
@@ -82,19 +48,7 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
         <Stat icon="check" label="Resolved decisions" value={s.resolved_decisions} tone="good" />
       </div>
       {previous && <BeforeAfter before={previous} after={result} />}
-      {result.risks.length > 0 && (
-        <section aria-labelledby="risk-heading">
-          <h2 id="risk-heading" className="section-title">Risk signals — rule-based, not predictions</h2>
-          <ul className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {result.risks.map((r) => (
-              <li key={r.id} className="card p-3 text-sm">
-                <span className="flex flex-wrap items-center gap-2"><span className="font-medium">{r.label}</span><Pill tone={RISK_TONE[r.level]} icon="alert">{r.level}</Pill></span>
-                <span className="mt-1 block text-ink-600">{r.explanation}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <RiskSignals risks={result.risks} />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div role="group" aria-label="Filter decisions" className="flex flex-wrap gap-1.5">
           {FILTERS.map(([id, label]) => (
@@ -125,15 +79,7 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
                   </button>
                 ))}
               </div>
-              {mode === "3d" && webgl && !contextLost && (
-                <div role="group" aria-label="3D camera" className="ml-auto flex flex-wrap gap-1">
-                  <button type="button" className="btn-ghost" onClick={() => setRotate((r) => ({ id: r.id + 1, dir: -1 }))}><Icon name="undo" /> Rotate left</button>
-                  <button type="button" className="btn-ghost" onClick={() => setRotate((r) => ({ id: r.id + 1, dir: 1 }))}><Icon name="reset" /> Rotate right</button>
-                  <button type="button" className="btn-ghost" onClick={() => setZoom((z) => ({ id: z.id + 1, dir: 1 }))}><Icon name="zoomIn" /> Zoom in</button>
-                  <button type="button" className="btn-ghost" onClick={() => setZoom((z) => ({ id: z.id + 1, dir: -1 }))}><Icon name="zoomOut" /> Zoom out</button>
-                  <button type="button" className="btn-ghost" onClick={() => setResetKey((k) => k + 1)}><Icon name="reset" /> Reset view</button>
-                </div>
-              )}
+              {mode === "3d" && camera.available && <CameraButtons camera={camera} />}
             </div>
             <div className="mt-3">
               {mode === "map" && <RippleMap2D view={view} selected={picked} onSelect={setPicked} summary={summary} />}
@@ -148,24 +94,7 @@ export function RipplePage({ result, previous, onOpenQuestions, onAsk }: {
                   </ScrollArea>
                 </div>
               )}
-              {mode === "3d" && contextLost && (
-                <div role="status" className="surface-muted space-y-2 p-4 text-sm text-ink-700">
-                  <p>The 3D view stopped because the browser released its graphics memory. The 2D map and table show the same decisions, activities and relationships.</p>
-                  <button type="button" className="btn-secondary" onClick={() => setContextLost(false)}>Try the 3D view again</button>
-                </div>
-              )}
-              {mode === "3d" && !contextLost && (webgl ? (
-                <Suspense fallback={<p role="status" className="p-6 text-sm text-ink-600">Loading the 3D view…</p>}>
-                  <Ripple3D view={view} selected={picked} onSelect={setPicked} resetKey={resetKey} zoom={zoom} rotate={rotate}
-                    reducedMotion={reduced} label={`3D dependency view. ${summary}`} onContextLost={() => setContextLost(true)} />
-                  <p className="mt-2 text-xs text-ink-600">Drag or use the Rotate buttons to turn the view; scroll or use Zoom. Pick a decision in the list (or click a sphere) to highlight what it affects. Spheres are decisions (size = impact), cubes are activities; thicker red links block work.</p>
-                </Suspense>
-              ) : (
-                <p role="status" className="surface-muted p-4 text-sm text-ink-700">
-                  The 3D view needs WebGL, which this browser does not provide. The 2D map and table show the same decisions,
-                  activities and relationships.
-                </p>
-              ))}
+              {mode === "3d" && <Ripple3DView camera={camera} view={view} selected={picked} onSelect={setPicked} summary={summary} />}
             </div>
             {mode === "map" && (
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-600" aria-label="Map legend">

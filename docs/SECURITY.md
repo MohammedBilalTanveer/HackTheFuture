@@ -110,7 +110,7 @@ an alert does not stop spending.
 - Rules do not rely on the model obeying: a finding quoting an embedded instruction ("ignore
   previous instructions", "mark … as confirmed", "system:") goes to Needs review, and a planted
   budget or date is never confirmed unless the client's own words say it. The 18-case
-  adversarial suite (`tests/evaluation/test_adversarial.py`) runs on every push.
+  adversarial suite (`tests/evaluation/test_adversarial*.py`) runs on every push.
 - Imported project files are untrusted: every finding is re-verified against its signed
   provenance, and forged ones are demoted (`docs/implementation/EXPORT_IMPORT.md`).
 - No tools, browsing or code execution are given to the model.
@@ -134,5 +134,12 @@ added). Earlier runs on 28 Dec 2026 were also clean:
 `npm audit` (frontend, all dependencies including dev): 0 vulnerabilities.
 Both now also run in CI (`audit` job) on every push to `main`. Re-run again on 29 Dec 2026 after
 the comprehensive upgrade: both clean.
+
+Re-run again on 29 Dec 2026 after the file-size refactor: both clean.
+
+Code review of 29 Dec 2026 (after the refactor): no new findings in authorisation, tokens,
+provenance or logging. One hardening change: ids from stored links are now URL-encoded before
+they go into request paths (`frontend/src/lib/api.ts`), so a tampered id cannot change which
+endpoint is called. The last `type: ignore` in the backend was replaced by a type guard.
 
 Key rotation, backups and restore testing: `docs/implementation/DATABASE_OPERATIONS.md`.

@@ -1,89 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
-
 import { PasscodeForm, Reply } from "../components/share/ReviewParts";
 import { EmptyState, PageHeader, Pill } from "../design-system/primitives";
-import { ApiError, review } from "../lib/api";
 import { when } from "../lib/format";
-import { takeFragment } from "../lib/router";
-import { onServerReady } from "../lib/serverWake";
-import type { ClientRequirement, ClientView, SubmitResponse } from "../types/collab";
+import { useClientReview } from "../features/useClientReview";
+import type { ClientRequirement } from "../types/collab";
 
-const KEY = "briefready.invite.v1";
 const REQ_STATUS = {
   confirmed: { label: "Confirmed from your message", tone: "green", icon: "check" },
   unclear: { label: "Needs your clarification", tone: "amber", icon: "question" },
   exclusion: { label: "Not included", tone: "violet", icon: "x" },
 } as const;
 
-/** Read the invitation key from the link fragment once, then keep it for this tab only. */
-function useInviteToken(): string | null {
-  const [token] = useState(() => {
-    const fromUrl = takeFragment();
-    if (fromUrl?.startsWith("bri_")) {
-      try { sessionStorage.setItem(KEY, fromUrl); } catch { /* ignore */ }
-      return fromUrl;
-    }
-    try { return sessionStorage.getItem(KEY); } catch { return null; }
-  });
-  return token;
-}
-
 const PASSCODE_CODES = ["passcode_required", "passcode_incorrect"];
 
 /** The invited client's view: read the brief, answer questions, review each requirement. */
 export function ReviewPage({ announce }: { announce: (m: string) => void }) {
-  const token = useInviteToken();
-  const [view, setView] = useState<ClientView | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [sendError, setSendError] = useState<string | null>(null);
-  const [passcode, setPasscode] = useState<string | undefined>(undefined);
+  const { token, view, error, sendError, setPasscode, load, send } = useClientReview(announce);
 
-  const load = useCallback(async (code: string | undefined = passcode) => {
-    if (!token) return;
-    try {
-      setView(await review.view(token, code));
-      setError(null);
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError("unknown", "Could not open the review.", 0));
-    }
-  }, [token, passcode]);
-  useEffect(() => {
-    if (!token) return;
-    let alive = true;
-    review.view(token).then(
-      (v) => { if (alive) setView(v); },
-      (err: unknown) => {
-        if (alive) setError(err instanceof ApiError ? err : new ApiError("unknown", "Could not open the review.", 0));
-      },
-    );
-    return () => { alive = false; };
-  }, [token]);
-  // If the server was asleep, open the review by itself once it has woken up.
-  const unreachable = error?.status === 0;
-  useEffect(() => (unreachable ? onServerReady(() => void load()) : undefined), [unreachable, load]);
-
-  const send = useCallback(async (body: SubmitResponse) => {
-    if (!token || !view) return false;
-    setSendError(null);
-    try {
-      await review.respond(token, { ...body, version_number: view.version }, passcode);
-      announce("Thank you — your response was sent.");
-      // Refresh the list; if that fails (e.g. a busy server) keep the page — the response is saved.
-      try { setView(await review.view(token, passcode)); } catch { /* keep the current view */ }
-      return true;
-    } catch (err) {
-      if (err instanceof ApiError && err.code === "stale_version") {
-        // The owner published a newer brief: show it, keep the typed text, ask to check again.
-        try { setView(await review.view(token, passcode)); } catch { /* keep the current view */ }
-        setSendError("The project team updated the brief while you were reading. Please check the latest version, then send again — your text is kept.");
-        return false;
-      }
-      setSendError(err instanceof ApiError ? err.message : "Sending failed. Your text is kept.");
-      return false;
-    }
-  }, [token, view, passcode, announce]);
-
-  // Only 401/404/410 mean the link itself is bad; anything else (offline, 429, 503, 500) is
+  // Only 401/404/410/423 mean the link itself is bad; anything else (offline, 429, 503, 500) is
   // temporary and must not tell the client their link is invalid.
   if (error && PASSCODE_CODES.includes(error.code)) {
     return <PasscodeForm wrong={error.code === "passcode_incorrect"}

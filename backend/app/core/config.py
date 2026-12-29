@@ -2,12 +2,18 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeGuard, get_args
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ProviderName = Literal["gemini", "openai"]
+
+
+def is_provider_name(value: str) -> TypeGuard[ProviderName]:
+    return value in get_args(ProviderName)
+
+
 AppEnv = Literal["development", "test", "production"]
 
 MAX_REQUEST_CHARS = 3000

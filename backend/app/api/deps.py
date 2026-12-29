@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, get_settings, is_provider_name
 from app.core.errors import AppError
 from app.core.rate_limit import Budget, RateLimiter, client_ip
 from app.db.session import Database
@@ -105,9 +105,9 @@ def resolve_provider(
     name = requested or settings.resolved_default()
     if name is None:
         raise ProviderError("provider_not_configured", "none configured")
-    if name not in ("gemini", "openai"):
+    if not is_provider_name(name):
         raise AppError(422, "invalid_request", "Unsupported provider.")
-    adapter = factory(name, settings)  # type: ignore[arg-type]
+    adapter = factory(name, settings)
     if budget is not None:
         budget.consume(ip)
     return adapter, "live"

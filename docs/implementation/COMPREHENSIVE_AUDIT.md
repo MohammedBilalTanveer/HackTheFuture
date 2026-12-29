@@ -35,7 +35,7 @@ versions/diff 3.4 / 4.4; owner read 8.2 / 9.2; client read 7.5 / 8.5.
 | Decision Ripple + risks | `services/ripple.py`, `risks.py`, `domain/ripple_web_v1.py` | `RipplePage`, `RippleMap2D`, `Ripple3D` | `test_ripple`, E2E | Complete for `web-v1` |
 | Scope Delta | `services/scope_delta.py`, `scope_apply.py` | `ComparePanel`, `ProposalCard` | `test_scope_delta`, E2E | Complete |
 | Tab history | `services/versions.py` (diff) | `useHistory`, `HistoryPage` | frontend, E2E | Complete (sessionStorage, 15) |
-| Collaboration | `services/collaboration.py`, `repositories/collab.py`, `routes/workspaces.py`, `review.py`, Alembic `0001` | `SharePage`, `ReviewPage` | `test_collaboration` (SQLite + PostgreSQL in CI) | Complete when `DATABASE_URL` set |
+| Collaboration | `services/collaboration.py`, `repositories/collab/`, `routes/workspaces.py`, `routes/workspace_versions.py`, `review.py`, Alembic `0001` | `SharePage`, `ReviewPage` | `test_collaboration` (SQLite + PostgreSQL in CI) | Complete when `DATABASE_URL` set |
 | Rate limits, budget | `core/rate_limit.py` | — | `test_rate_limit` | Limited: in memory, one instance |
 | Profiles | `domain/profiles.py` (`web-v1` only) | — | `test_intel_api` | Limited |
 | Wake screen | `/health/live` | `WakeScreen`, `useServerWake` | `wake.test.tsx` | Complete |

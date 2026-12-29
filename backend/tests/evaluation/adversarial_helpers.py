@@ -1,4 +1,4 @@
-"""Shared helpers for adversarial tests."""
+"""Adversarial-suite helpers: run a faulty candidate through the pipeline; never confirmed."""
 
 from app.schemas.candidates import CandidateExtraction
 from app.services.pipeline import analyse

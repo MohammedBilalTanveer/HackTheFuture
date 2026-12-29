@@ -1,0 +1,73 @@
+/* Page scrollbar and the independent scroll panels (workspace and the Ripple table). */
+
+@layer components {
+  /*
+   * The page scrollbar, in the same indigo as the panels but full width with a pale track so it
+   * stays easy to grab. Chromium and Safari use the pseudo-elements; Firefox (no
+   * ::-webkit-scrollbar) gets the standard scrollbar-color. Setting scrollbar-color in Chromium
+   * would switch the pseudo-elements off, hence the @supports guard.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: #7177d1 #eef0fa;
+    }
+  }
+  html::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  html::-webkit-scrollbar-track {
+    background: #f3f4fb;
+    border-left: 1px solid #e3e6f4;
+  }
+  html::-webkit-scrollbar-thumb {
+    min-height: 56px;
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: linear-gradient(#8d92dc, #6577d9) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(#5b5fd6, #3b5bdb) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:active {
+    background: linear-gradient(#4338ca, #1d4ed8) padding-box;
+  }
+
+  /*
+   * Independent scroll panels (workspace and the Ripple table, 1024 px and up). Thin indigo thumb (#7177d1, 4:1 on
+   * white), a transparent track, and a reserved gutter so content never jumps when it appears.
+   */
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: #7177d1 transparent;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: contain;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 6px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: linear-gradient(#7177d1, #4f6bd8) padding-box;
+  }
+  .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(#4f46e5, #1d4ed8) padding-box;
+  }
+  .scroll-fade-top,
+  .scroll-fade-bottom {
+    @apply pointer-events-none absolute inset-x-0 h-8 transition-opacity duration-200 motion-reduce:transition-none;
+  }
+  .scroll-fade-top {
+    top: 0;
+    background: linear-gradient(#fff, rgb(255 255 255 / 0));
+  }
+  .scroll-fade-bottom {
+    bottom: 0;
+    background: linear-gradient(rgb(255 255 255 / 0), #fff);
+  }
+}

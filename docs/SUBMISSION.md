@@ -49,6 +49,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
 | Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
 | Start screen and Ripple table polish | Hero aligned with the request form; the AI provider choice above a full-width privacy strip with a "Privacy details" disclosure; clearer copy; a styled page scrollbar; the Decision Ripple table scrolls in its own panel with pinned headings from 1024 px |
+| File-size refactor and review | Every code, style, test and script file is now 150 lines or fewer, split by responsibility with no behaviour change (same tests, identical benchmark numbers and CSS); review fixes: ids URL-encoded in request paths, the last backend `type: ignore` removed, duplicated helpers and a duplicated test fixture removed |
 
 ## Comprehensive upgrade (29 Dec 2026, deployed as `3671fa1`)
 
@@ -57,7 +58,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | **AI accuracy benchmark** | Done: 38 hand-labelled requests (201 requirements, 30+ categories, 4 prompt-injection cases); Gemini and OpenAI run separately through the deployed API; false confirmations counted first | [evaluation/README.md](evaluation/README.md) |
 | Live results | Gemini 2 false confirmations, OpenAI 3, both from three rule gaps now fixed (replay with current rules: 0 for both, in-sample). Precision 0.995–1.0; recall 0.85 (Gemini), 0.93 (OpenAI); planted claims confirmed: 0 | reports in `backend/evaluation/reports/` |
 | Adversarial protection | 18 named attacks run through the production pipeline on every push; embedded instructions go to Needs review | `tests/evaluation/test_adversarial.py` |
-| Collaboration hardening | Optional passcode per link (scrypt, lockout); concurrency-safe caps (tested with 16 threads on PostgreSQL); stale-reply guard; durable shared AI budget that fails closed; hourly retention job; API stays up if the database is unreachable | `test_collab_hardening.py` |
+| Collaboration hardening | Optional passcode per link (scrypt, lockout); concurrency-safe caps (tested with 16 threads on PostgreSQL); stale-reply guard; durable shared AI budget that fails closed; hourly retention job; API stays up if the database is unreachable | `tests/integration/collab/` |
 | Project backup | Export with history; import re-verifies every finding on the server | `test_projects.py`, E2E |
 | Honest limits in the product | "What BriefReady could not check" notices for mobile apps, online shops and non-English text | `test_request_check.py` |
 | Accessibility | Focus kept visible in forced colours (bug found and fixed); 3D camera fully usable by buttons; text-spacing and 9-width reflow tests | [ACCESSIBILITY.md](ACCESSIBILITY.md) |

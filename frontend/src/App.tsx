@@ -1,18 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { ErrorBanner } from "./components/common/ErrorBanner";
-import { WakeScreen } from "./components/common/WakeScreen";
 import { ProviderSelect } from "./components/common/ProviderSelect";
-import { Footer } from "./components/layout/Footer";
+import { AppShell } from "./components/layout/AppShell";
+import { SampleNotice } from "./components/common/SampleNotice";
 import { Header } from "./components/layout/Header";
 import { ResultsView, type WorkspaceTab } from "./components/layout/ResultsView";
 import { RequestPanel } from "./components/request/RequestPanel";
 import { Icon } from "./design-system/Icon";
-import { EmptyState, Toast } from "./design-system/primitives";
+import { EmptyState } from "./design-system/primitives";
 import { useCompare } from "./features/useCompare";
 import { useHistory } from "./features/useHistory";
 import { useProviders } from "./features/useProviders";
-import { type ServerWake, useServerWake } from "./features/useServerWake";
+import { useServerWake } from "./features/useServerWake";
 import { parseOwnerFragment, useShare } from "./features/useShare";
 import { useWorkspace } from "./features/useWorkspace";
 import { navigate, takeFragment, useRoute } from "./lib/router";
@@ -20,18 +20,9 @@ import { onServerReady } from "./lib/serverWake";
 import { Link } from "./components/common/Link";
 import { StartPage } from "./pages/StartPage";
 import { ProjectBackup } from "./components/history/ProjectBackup";
-import type { ImportedProject } from "./features/useProjectImport";
+import { useProjectActions } from "./features/useProjectActions";
 import type { AnalysisProvider, AnalysisResponse } from "./types/api";
-
-// Secondary views load on demand so the first screen ships only what it needs.
-const RipplePage = lazy(() => import("./pages/RipplePage").then((m) => ({ default: m.RipplePage })));
-const HistoryPage = lazy(() => import("./pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
-const SharePage = lazy(() => import("./pages/SharePage").then((m) => ({ default: m.SharePage })));
-const ReviewPage = lazy(() => import("./pages/ReviewPage").then((m) => ({ default: m.ReviewPage })));
-
-function PageFallback() {
-  return <p role="status" className="py-16 text-center text-sm text-ink-600">Loading…</p>;
-}
+import { HistoryPage, ReviewPage, RipplePage, SharePage } from "./pages/lazyPages";
 
 const TITLES = { "/": "Workspace", "/ripple": "Decision Ripple", "/history": "Version history", "/share": "Client review", "/review": "Project review" };
 
@@ -88,31 +79,15 @@ export default function App() {
       document.getElementById("main")?.focus({ preventScroll: true });
     }
   };
-  /** Import a verified backup: older versions join the history, the file's current state
-   *  becomes the workspace and the one it replaces stays undoable. */
-  const importProject = (p: ImportedProject) => {
-    if (ws.result) history.record("Before import", ws.result);
-    for (const h of [...p.history].reverse()) history.record(`Imported: ${h.label}`, h.result, h.at);
-    ws.replaceWithUndo(p.current.result);
-    history.record("Imported project", p.current.result);
-    const lost = p.current.integrity.demoted.length;
-    announce(lost ? `Project imported. ${lost} findings could not be verified and need review.` : "Project imported and verified.");
-    navigate("/");
-  };
-
-  const saveVersion = () => {
-    if (!ws.result) return;
-    history.record(`Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, ws.result);
-    announce("Version saved to history.");
-  };
+  const { importProject, saveVersion, restoreSnapshot } = useProjectActions(ws, history, announce);
   const openTab = (t: WorkspaceTab) => { setTab(t); navigate("/"); };
 
   if (route === "/review") {
     return (
-      <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast} wake={wake}
+      <AppShell announcement={announcement} toast={toast} clearToast={clearToast} wake={wake}
         header={<Header route={route} showNav={false} mode={null} hasWork={false} onNew={() => navigate("/")} minimal />}>
         <ReviewPage announce={announce} />
-      </Shell>
+      </AppShell>
     );
   }
 
@@ -138,11 +113,7 @@ export default function App() {
     page = <RipplePage result={result} previous={ws.previous} onOpenQuestions={() => openTab("questions")} onAsk={() => navigate("/share")} />;
   } else if (route === "/history") {
     page = <HistoryPage history={history} result={result} onSave={saveVersion} onImport={importProject} busy={ws.phase !== "idle"}
-      onRestore={async (s) => {
-        history.record("Before restore", result);
-        const data = await ws.restore(s.state, `Restored “${s.label}”.`);
-        if (data) history.record(`Restored “${s.label}”`, data);
-      }} />;
+      onRestore={restoreSnapshot} />;
   } else if (route === "/share") {
     page = <SharePage share={share} result={result} onBring={(text) => { flow.setReply(text); openTab("changes"); announce("Client words copied into Compare reply."); }} />;
   } else {
@@ -152,7 +123,7 @@ export default function App() {
   }
 
   return (
-    <Shell route={route} announcement={announcement} toast={toast} clearToast={clearToast} wake={wake} hero={!result && route === "/"}
+    <AppShell announcement={announcement} toast={toast} clearToast={clearToast} wake={wake} hero={!result && route === "/"}
       header={<Header route={route} showNav={Boolean(result)} mode={result?.mode ?? null} hasWork={Boolean(result || ws.input)}
         onNew={() => { ws.reset(); flow.discard(); setTab("findings"); navigate("/"); }} />}>
       {providers.error && (
@@ -162,42 +133,8 @@ export default function App() {
         <ErrorBanner message={ws.error.message} requestId={ws.error.requestId}
           onRetry={ws.result ? undefined : () => void runAnalysis()} onDismiss={() => ws.setError(null)} />
       )}
-      {result?.mode === "sample" && route !== "/share" && (
-        <div role="note" className="flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-          <Icon name="info" className="mt-0.5 h-4 w-4" />
-          <p><strong>Sample walkthrough — not a live AI analysis.</strong> The candidate statements were written by the team for
-            this sample text. Evidence checks, classification, readiness, questions and the Decision Ripple are computed for real
-            by BriefReady's rules.</p>
-        </div>
-      )}
+      {result?.mode === "sample" && route !== "/share" && <SampleNotice />}
       {page}
-    </Shell>
-  );
-}
-
-function Shell({ header, children, announcement, toast, clearToast, wake, hero = false }: {
-  route: string;
-  wake: ServerWake;
-  hero?: boolean;
-  header: React.ReactNode;
-  children: React.ReactNode;
-  announcement: string;
-  toast: string;
-  clearToast: () => void;
-}) {
-  return (
-    <div className={`flex min-h-screen flex-col ${hero ? "hero-bg" : ""}`}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
-        Skip to content
-      </a>
-      {header}
-      <div aria-live="polite" role="status" className="sr-only">{announcement}</div>
-      <main id="main" tabIndex={-1} className="page-container flex-1 space-y-5 py-6 focus:outline-none lg:py-8">
-        <Suspense fallback={<PageFallback />}>{children}</Suspense>
-      </main>
-      <Footer />
-      <Toast message={toast} onDone={clearToast} />
-      <WakeScreen wake={wake} />
-    </div>
+    </AppShell>
   );
 }

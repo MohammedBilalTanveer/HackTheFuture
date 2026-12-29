@@ -49,32 +49,33 @@ time** go to Needs review before any rule can confirm them.
 | `core/config.py` | Settings from env; secrets as `SecretStr` |
 | `core/errors.py` | `AppError`, safe JSON error envelope, status mapping |
 | `core/middleware.py`, `core/rate_limit.py`, `core/durable_budget.py` | Request ID, body cap, headers; per-IP limiter; in-memory or database-backed AI budget (fails closed) |
-| `domain/checklist.py` | Fixed, versioned checklist (`web-v1`), priorities |
+| `domain/checklist.py`, `domain/question_templates.py` | Fixed, versioned checklist (`web-v1`); team-written question templates and priority order |
 | `domain/profiles.py`, `domain/ripple_web_v1.py` | Profile registry (only `web-v1` supported); curated activities and dependency edges |
-| `domain/lexicon.py`, `domain/aliases.py` | Vague terms, negation/condition/removal cues; word aliases |
+| `domain/lexicon.py`, `domain/vague_terms.py`, `domain/aliases.py` | Negation/condition/removal cues; vague terms by field; word aliases |
 | `schemas/` | Candidate (model output), Finding/WorkspaceState, outputs, HTTP contracts |
 | `providers/` | `gemini_adapter`, `openai_adapter`, `sample`, `registry`, shared `prompt` |
-| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity`, `coverage`, `readiness`, `ripple`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, versions), `client_review` (client projection, replies), `passcode` (scrypt), `retention`, `request_check`, `extract`, `pipeline` |
-| `db/`, `repositories/collab.py`, `repositories/usage.py` | Models, session, migrations (`0001`, `0002`); every query scoped by workspace; atomic usage-counter upsert |
-| `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `projects` (import), `workspaces` (owner), `review` (invited client) |
-| `backend/evaluation/` | Benchmark: gold dataset, sources (oracle, provider, API, replay), metrics, reports (not imported by the app) |
+| `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity` (re-verification), `conflicts`, `coverage`, `readiness`, `ripple` + `ripple_scoring`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, versions), `collab_views` (read models), `client_review` (client projection, replies), `passcode` (scrypt), `retention`, `request_check`, `extract`, `pipeline` |
+| `db/`, `repositories/collab/` (workspaces, invitations), `repositories/usage.py` | Models, session, migrations (`0001`, `0002`); every query scoped by workspace; atomic usage-counter upsert |
+| `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `projects` (import), `workspaces` and `workspace_versions` (owner), `review` (invited client) |
+| `backend/evaluation/` | Benchmark: gold dataset, sources (oracle, provider, API, replay), metrics, summary, reports (not imported by the app) |
 
 ## Frontend layout (`frontend/src/`)
 
 | Path | Responsibility |
 |---|---|
-| `lib/api.ts` | The only API client (timeouts, cancel, typed errors) |
+| `lib/api.ts`, `lib/http.ts` | The only API client (endpoints; ids encoded in paths) and its fetch wrapper (timeouts, cancel, typed errors) |
 | `lib/format.ts`, `lib/clipboard.ts`, `lib/session.ts` | Copy text, clipboard fallback, tab storage |
 | `lib/router.ts` | Tiny history-API router (`useRoute`, `navigate`, fragment reading) |
 | `lib/projectFile.ts`, `features/useProjectImport.ts` | Versioned project file (build, parse, limits); server re-verification on import |
 | `features/useWorkspace.ts` | Input, analysis, recalculation, undo, restore, reset |
 | `features/reviewActions.ts` | Pure state transitions for review actions |
 | `features/useCompare.ts`, `useProviders.ts` | Scope Delta flow; provider status |
-| `features/useHistory.ts`, `useShare.ts` | Tab version history; owner collaboration state |
+| `features/useHistory.ts`, `useShare.ts`, `useProjectActions.ts`, `useClientReview.ts` | Tab version history; owner collaboration state; save/restore/import; the invited client's data |
 | `design-system/` | Icon, ProgressRing/Meter, Dialog, EmptyState, Stat, Toast, PageHeader |
 | `pages/` | `StartPage`, `RipplePage`, `HistoryPage`, `SharePage`, `ReviewPage` (all but Start lazy-loaded) |
-| `components/` | `layout`, `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D), `history`, `share`, `common` |
-| `types/api.ts`, `intel.ts`, `collab.ts` | Typed mirror of backend contracts |
+| `components/` | `layout` (shell, workspace, summary), `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D split into layout, nodes and controls), `history`, `share`, `common` |
+| `index.css`, `styles/` | Tokens and base; component styles in cascade order (surfaces, scroll, controls) and accessibility modes |
+| `types/api.ts`, `outputs.ts`, `intel.ts`, `collab.ts` | Typed mirror of backend contracts |
 
 ## Key decisions
 
@@ -95,6 +96,5 @@ time** go to Needs review before any rule can confirm them.
   personal data and cost; hashed, expiring, revocable tokens with an audit log are the
   smallest design that is still safe. See implementation/CLIENT_COLLABORATION.md.
 - **Sample texts served by the API** (`/providers`) so the frontend and fixtures never drift.
-- File-size guideline: ~100–200 lines. Exceptions: `domain/lexicon.py`,
-  `domain/ripple_web_v1.py` and `types/api.ts` are data/type listings that would lose cohesion
-  if split.
+- File size: every source, style, test and script file is at most 150 lines (checked on
+  29 Dec 2026; the largest is 150). Modules were split by responsibility, not cut mid-function.

@@ -17,7 +17,7 @@ deterministic: no model call is involved, and nothing is invented.
   there are no duplicate edges, every rationale is a full sentence, the graph is bipartite (so
   it cannot have cycles), and every checklist item has at least one mapped consequence.
 
-## Engine (`backend/app/services/ripple.py`)
+## Engine (`backend/app/services/ripple.py`, scoring in `ripple_scoring.py`)
 
 For each checklist item the engine takes the current readiness state. Explicit, Partial,
 Missing, not applicable and Conflict are computed by the existing readiness rules, so the

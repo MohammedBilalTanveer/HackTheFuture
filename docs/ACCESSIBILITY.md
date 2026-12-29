@@ -9,11 +9,11 @@ claim conformance: no audit by an assistive-technology user has been done.
 |---|---|---|
 | Real browser, axe rules `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` (colour contrast included) | Playwright + `@axe-core/playwright`, Chromium | `frontend/e2e/*.spec.ts` |
 | jsdom, axe (contrast cannot be computed there) | Vitest + axe-core | `frontend/src/test/a11y.test.tsx` |
-| Keyboard-only journey, focus return, visible focus | Playwright | `e2e/a11y-responsive.spec.ts` |
+| Keyboard-only journey, focus return, visible focus | Playwright | `e2e/a11y-modes.spec.ts` |
 | Reflow at 320 / 375 / 390 / 768 / 1024 / 1280 / 1440 / 1680 / 1920 px | Playwright (`scrollWidth ≤ clientWidth` on every view) | `e2e/a11y-responsive.spec.ts` |
-| Reduced motion with the 3D view; 3D camera by buttons only; WebGL context loss | Playwright `reducedMotion: "reduce"` | `e2e/a11y-responsive.spec.ts` |
-| Forced colours (Windows High Contrast emulation) | Playwright `forcedColors: "active"`, axe, focus outline check | `e2e/a11y-responsive.spec.ts` |
-| User text spacing (WCAG 1.4.12 values) | Playwright: injected stylesheet, overflow and clipping check | `e2e/a11y-responsive.spec.ts` |
+| Reduced motion with the 3D view; 3D camera by buttons only; WebGL context loss | Playwright `reducedMotion: "reduce"` | `e2e/a11y-modes.spec.ts` |
+| Forced colours (Windows High Contrast emulation) | Playwright `forcedColors: "active"`, axe, focus outline check | `e2e/a11y-modes.spec.ts` |
+| User text spacing (WCAG 1.4.12 values) | Playwright: injected stylesheet, overflow and clipping check | `e2e/a11y-modes.spec.ts` |
 
 **Result (29 Dec 2026, Chromium, 22 browser tests):** no serious or critical axe violations on
 any of these screens:

@@ -1,4 +1,4 @@
-"""Shared helpers for api tests."""
+"""Integration fixtures, helpers and the sample analysis call used across API tests."""
 
 from fastapi.testclient import TestClient
 

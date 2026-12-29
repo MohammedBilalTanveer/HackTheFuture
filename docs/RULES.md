@@ -54,7 +54,7 @@ Order of checks for a verified candidate:
 Deadline idioms (`no later than`, `no more than`) are removed before negation checks.
 Coordinated lists inherit negation ("No gateway, login or blog").
 
-**Conflicts** (`services/integrity.py`): two different statements for a single-valued item
+**Conflicts** (`services/conflicts.py`): two different statements for a single-valued item
 (deadline, product, audience, style), or an exclusion vs an included statement about the same
 thing ("no online payment" vs "pay by card online") → both Needs review with a shared
 `conflict_group`. "Payment on pickup" adds distinguishing detail, so it does not conflict.

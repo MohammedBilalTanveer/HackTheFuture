@@ -1,0 +1,56 @@
+/* Page grid, surfaces and accents. */
+
+@layer components {
+  /*
+   * Shared page grid. Header, main and footer all use this one container so their edges line up.
+   * Gutter grows with the viewport (16 → 24 → 32 → 48 px); content caps at 92rem (1472 px) so
+   * ultra-wide screens do not stretch lines. Text blocks keep their own narrower max-widths.
+   */
+  .page-container {
+    width: min(100% - 2rem, 92rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .page-container { width: min(100% - 3rem, 92rem); }
+  }
+  @media (min-width: 64rem) {
+    .page-container { width: min(100% - 4rem, 92rem); }
+  }
+  @media (min-width: 90rem) {
+    .page-container { width: min(100% - 6rem, 92rem); }
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-[var(--radius-card)] border border-slate-200/90 bg-white shadow-[var(--shadow-soft)];
+  }
+  .icon-tile {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-lavender-100 text-brand-700;
+  }
+  .card-selected {
+    border-color: transparent;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(120deg, #a78bfa, #60a5fa 55%, #2dd4bf) border-box;
+    box-shadow: var(--shadow-lift);
+  }
+  .surface-muted {
+    @apply rounded-lg bg-navy-50/70;
+  }
+  .hero-bg {
+    background:
+      radial-gradient(60rem 28rem at 12% -10%, rgb(196 181 253 / 0.45), transparent 60%),
+      radial-gradient(48rem 26rem at 95% 0%, rgb(125 211 252 / 0.4), transparent 60%),
+      radial-gradient(40rem 20rem at 60% 110%, rgb(94 234 212 / 0.22), transparent 60%),
+      var(--color-canvas);
+  }
+  .accent-bar {
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6 50%, #14b8a6);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #4338ca, #2563eb 50%, #0f766e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

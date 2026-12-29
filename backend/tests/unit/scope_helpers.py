@@ -1,4 +1,4 @@
-"""Shared helpers for scope_delta tests."""
+"""Scope Delta test helpers: a base workspace, a compare call and proposal labels."""
 
 import pytest
 

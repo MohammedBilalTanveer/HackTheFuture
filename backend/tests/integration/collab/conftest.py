@@ -1,4 +1,4 @@
-"""Fixtures for these tests."""
+"""Collaboration fixtures: a fresh SQLite file per test, or PostgreSQL via TEST_DATABASE_URL."""
 
 import os
 from collections.abc import Callable
