@@ -12,6 +12,7 @@ from sqlalchemy import create_engine, func, select, text
 
 from app.db.models import ClientResponse, Invitation, UsageCounter
 from app.db.session import Database
+from app.services import client_review
 from app.services import collaboration as svc
 from app.services.passcode import check_passcode, hash_passcode
 from tests.integration.test_collaboration import auth, db_url, invite, share  # noqa: F401
@@ -128,7 +129,7 @@ def test_concurrent_replies_never_exceed_the_cap(
     db_url: str,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(svc, "MAX_RESPONSES", 5)
+    monkeypatch.setattr(client_review, "MAX_RESPONSES", 5)
     ws, owner = share(collab)
     _, token = invite(collab, ws, owner)
 

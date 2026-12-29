@@ -10,6 +10,7 @@ from app.core.errors import AppError
 from app.db.session import Database, utcnow
 from app.repositories import collab as repo
 from app.schemas.collab import ClientView, ResponseInfo, SubmitResponseRequest
+from app.services import client_review
 from app.services import collaboration as svc
 
 router = APIRouter(
@@ -36,7 +37,7 @@ def view(token: Token, db: Db, passcode: Passcode = None) -> ClientView:
         if inv.last_used_at is None or now - inv.last_used_at > timedelta(minutes=5):
             inv.last_used_at = now
         own = repo.list_responses(s, ws.id, inv.id)
-        return svc.client_view(ws, version, inv, own)
+        return client_review.client_view(ws, version, inv, own)
 
 
 @router.post("/responses", response_model=ResponseInfo, status_code=201)
@@ -54,6 +55,6 @@ def respond(
                 "stale_version",
                 "The brief was updated after you opened it. Reload to see the latest version.",
             )
-        response = svc.record_response(s, ws, inv, version, body)
+        response = client_review.record_response(s, ws, inv, version, body)
         s.flush()
         return svc.response_info(response)

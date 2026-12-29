@@ -48,14 +48,16 @@ jobs:
       - name: Format check
         run: ruff format --check .
       - name: Type check
-        run: mypy app
+        run: mypy app evaluation
       - name: Tests (mocked providers, no API keys; SQLite for collaboration)
+        # Includes tests/evaluation: dataset validity, metric arithmetic, the 18-case adversarial
+        # suite and the rules-oracle regression gate. No provider is called.
         run: pytest
         env:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""
-      - name: Collaboration tests and migrations on PostgreSQL
-        run: pytest tests/integration/test_collaboration.py
+      - name: Collaboration, hardening (row locks, shared counters) and migrations on PostgreSQL
+        run: pytest tests/integration/test_collaboration.py tests/integration/test_collab_hardening.py
         env:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""
