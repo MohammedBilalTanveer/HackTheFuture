@@ -134,6 +134,12 @@ export interface VagueFlag {
   end_offset: number;
 }
 
+export interface Notice {
+  code: "profile_mobile" | "profile_shop" | "language";
+  title: string;
+  message: string;
+}
+
 export interface AnalysisResponse {
   request_id: string;
   mode: "live" | "sample";
@@ -150,6 +156,8 @@ export interface AnalysisResponse {
   readiness: Readiness;
   estimate_blockers: EstimateBlocker[];
   rejected_candidates: number;
+  /** Plain warnings about what the rules cannot check (older responses may omit it). */
+  notices?: Notice[];
   ripple: Ripple;
   risks: RiskIndicator[];
   profile: ProfileInfo;

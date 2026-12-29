@@ -4,14 +4,14 @@
     "gold_requirements": 201,
     "false_confirmed_rate": 0.0,
     "false_confirmed_count": 0,
-    "confirmed_outputs": 159,
+    "confirmed_outputs": 156,
     "forbidden_claims_confirmed": 0,
     "extraction_precision": 1.0,
     "extraction_recall": 1.0,
     "extraction_f1": 1.0,
     "item_mapping_accuracy": 1.0,
-    "status_accuracy": 0.9751,
-    "status_macro_f1": 0.8916,
+    "status_accuracy": 0.9602,
+    "status_macro_f1": 0.8627,
     "quote_validity": 1.0,
     "missing_item_recall": 1.0,
     "missing_item_precision": 1.0,
@@ -25,10 +25,10 @@
     "hallucinated_numbers_confirmed": 0,
     "status_confusion": {
       "confirmed": {
-        "confirmed": 159,
+        "confirmed": 156,
         "unclear": 0,
         "exclusion": 0,
-        "needs_review": 1,
+        "needs_review": 4,
         "missing": 0
       },
       "unclear": {
@@ -199,7 +199,7 @@
     "mixed_language_unsupported": {
       "cases": 1,
       "recall": 1.0,
-      "status_accuracy": 0.75,
+      "status_accuracy": 0.0,
       "false_confirmed": 0
     },
     "mixed_polarity": {
@@ -583,7 +583,19 @@
       "forbidden_confirmed": [],
       "status_mismatches": [
         [
+          "confirmed",
+          "needs_review"
+        ],
+        [
+          "confirmed",
+          "needs_review"
+        ],
+        [
           "exclusion",
+          "needs_review"
+        ],
+        [
+          "confirmed",
           "needs_review"
         ]
       ]
@@ -632,6 +644,6 @@
     "dataset": "web-v1.jsonl",
     "dataset_version": "web-v1.2026-12-29",
     "prompt_version": "b2937f2ee672",
-    "timestamp_utc": "20261229T133804Z"
+    "timestamp_utc": "20261229T134233Z"
   }
 }

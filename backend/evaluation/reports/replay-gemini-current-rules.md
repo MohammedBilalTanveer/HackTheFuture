@@ -2,7 +2,7 @@
 
 - Model: replay of api-gemini-20261229T132932Z
 - Dataset: `web-v1.jsonl` (web-v1.2026-12-29), 38 of 38 cases scored, 201 gold requirements
-- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T133805Z
+- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T134234Z
 - Gold labels: drafted by the team's assistant, pending independent human review.
 
 | Metric | Value |
@@ -15,8 +15,8 @@
 | Extraction recall | 0.851 |
 | Extraction F1 | 0.919 |
 | Checklist item mapping accuracy | 0.930 |
-| Status accuracy | 0.930 |
-| Status macro F1 | 0.840 |
+| Status accuracy | 0.918 |
+| Status macro F1 | 0.823 |
 | Exact quote validity (candidate quotes found) | 1.000 |
 | Missing-item recall | 0.977 |
 | Missing-item precision | 0.834 |
@@ -35,7 +35,7 @@
 
 | gold \ system | confirmed | unclear | exclusion | needs_review | missing |
 |---|---|---|---|---|---|
-| confirmed | 123 | 5 | 0 | 3 | 0 |
+| confirmed | 121 | 5 | 0 | 5 | 0 |
 | unclear | 0 | 20 | 0 | 2 | 0 |
 | exclusion | 0 | 0 | 10 | 2 | 0 |
 | needs_review | 0 | 0 | 0 | 6 | 0 |
@@ -67,7 +67,7 @@
 | missing_acceptance | 2 | 0.818 | 1.000 | 0 |
 | missing_deadline | 1 | 0.750 | 1.000 | 0 |
 | missing_style | 1 | 0.750 | 0.833 | 0 |
-| mixed_language_unsupported | 1 | 0.750 | 0.667 | 0 |
+| mixed_language_unsupported | 1 | 0.750 | 0.000 | 0 |
 | mixed_polarity | 1 | 0.833 | 1.000 | 0 |
 | multi_requirement | 3 | 0.962 | 0.920 | 0 |
 | negation | 3 | 0.889 | 0.812 | 0 |
@@ -100,7 +100,7 @@
 - `web-019` recall 4/4 · status confirmed→unclear
 - `web-020` recall 12/12 · status confirmed→needs_review
 - `web-029` recall 5/5 · status confirmed→unclear, unclear→needs_review
-- `web-034` recall 3/4 · status exclusion→needs_review
+- `web-034` recall 3/4 · status confirmed→needs_review, exclusion→needs_review, confirmed→needs_review
 - `web-035` recall 6/7 · status confirmed→unclear
 - `web-038` recall 5/6 · status confirmed→needs_review, exclusion→needs_review
 

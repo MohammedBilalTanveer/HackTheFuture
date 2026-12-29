@@ -17,6 +17,7 @@ from app.services.integrity import mark_conflicts, missing_findings, verify
 from app.services.ledger import build_findings, rule_findings
 from app.services.questions import answered_questions, build_questions
 from app.services.readiness import build_readiness, estimate_blockers
+from app.services.request_check import check_request
 from app.services.ripple import build_ripple, impact_by_item, link_questions
 from app.services.risks import build_risks
 from app.services.vague import scan
@@ -77,6 +78,7 @@ def derive(state: WorkspaceState, request_id: str, rejected: int = 0) -> Analysi
         risks=build_risks(all_findings, ripple),
         profile=profile_info(profile),
         rejected_candidates=rejected,
+        notices=check_request(state.original_text),
     )
 
 

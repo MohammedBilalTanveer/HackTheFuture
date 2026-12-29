@@ -21,4 +21,6 @@ def test_rules_never_confirm_what_the_gold_says_is_not_confirmed() -> None:
     assert s["conditional_accuracy"] == 1.0
     assert s["false_exclusion_rate"] == 0.0
     assert s["missing_item_recall"] == 1.0
-    assert s["status_accuracy"] >= 0.97
+    # 0.96, not higher: the Hinglish case (web-034) is labelled as a bilingual reader would,
+    # but the English-only rules deliberately send that wording to Needs review.
+    assert s["status_accuracy"] >= 0.96

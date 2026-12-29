@@ -288,3 +288,13 @@ describe("keyboard focus after review actions", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 });
+
+describe("request notices", () => {
+  it("says plainly what the rules could not check", async () => {
+    const notice = { code: "language", title: "Part of this request is not in English", message: "Statements in that wording go to Needs review." };
+    const { json } = mockBackend({ "/api/v1/analyse": () => json({ ...fixtures.analysis, notices: [notice] }) });
+    await analyseSample();
+    const list = screen.getByRole("list", { name: "What BriefReady could not check" });
+    expect(within(list).getByText(/not in English/)).toBeInTheDocument();
+  });
+});

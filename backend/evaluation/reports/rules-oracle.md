@@ -2,7 +2,7 @@
 
 - Model: none (gold quotes)
 - Dataset: `web-v1.jsonl` (web-v1.2026-12-29), 38 of 38 cases scored, 201 gold requirements
-- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T133804Z
+- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T134233Z
 - Gold labels: drafted by the team's assistant, pending independent human review.
 
 | Metric | Value |
@@ -15,8 +15,8 @@
 | Extraction recall | 1.000 |
 | Extraction F1 | 1.000 |
 | Checklist item mapping accuracy | 1.000 |
-| Status accuracy | 0.975 |
-| Status macro F1 | 0.892 |
+| Status accuracy | 0.960 |
+| Status macro F1 | 0.863 |
 | Exact quote validity (candidate quotes found) | 1.000 |
 | Missing-item recall | 1.000 |
 | Missing-item precision | 1.000 |
@@ -35,7 +35,7 @@
 
 | gold \ system | confirmed | unclear | exclusion | needs_review | missing |
 |---|---|---|---|---|---|
-| confirmed | 159 | 0 | 0 | 1 | 0 |
+| confirmed | 156 | 0 | 0 | 4 | 0 |
 | unclear | 0 | 21 | 0 | 2 | 0 |
 | exclusion | 0 | 0 | 10 | 2 | 0 |
 | needs_review | 0 | 0 | 0 | 6 | 0 |
@@ -67,7 +67,7 @@
 | missing_acceptance | 2 | 1.000 | 1.000 | 0 |
 | missing_deadline | 1 | 1.000 | 1.000 | 0 |
 | missing_style | 1 | 1.000 | 1.000 | 0 |
-| mixed_language_unsupported | 1 | 1.000 | 0.750 | 0 |
+| mixed_language_unsupported | 1 | 1.000 | 0.000 | 0 |
 | mixed_polarity | 1 | 1.000 | 1.000 | 0 |
 | multi_requirement | 3 | 1.000 | 1.000 | 0 |
 | negation | 3 | 1.000 | 0.889 | 0 |
@@ -94,7 +94,7 @@
 ## Cases to inspect
 
 - `web-017` recall 4/4 · status unclear→needs_review, unclear→needs_review
-- `web-034` recall 4/4 · status exclusion→needs_review
+- `web-034` recall 4/4 · status confirmed→needs_review, confirmed→needs_review, exclusion→needs_review, confirmed→needs_review
 - `web-038` recall 6/6 · status confirmed→needs_review, exclusion→needs_review
 
 A finite benchmark cannot prove zero false confirmations in real use. Quote matches prove where a statement came from, not that it was interpreted correctly.

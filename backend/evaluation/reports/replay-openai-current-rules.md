@@ -2,7 +2,7 @@
 
 - Model: replay of api-openai-20261229T133630Z
 - Dataset: `web-v1.jsonl` (web-v1.2026-12-29), 37 of 38 cases scored, 189 gold requirements
-- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T133806Z
+- Prompt version: `b2937f2ee672` · Run (UTC): 20261229T134235Z
 - Gold labels: drafted by the team's assistant, pending independent human review.
 
 | Metric | Value |
@@ -15,8 +15,8 @@
 | Extraction recall | 0.931 |
 | Extraction F1 | 0.962 |
 | Checklist item mapping accuracy | 0.972 |
-| Status accuracy | 0.932 |
-| Status macro F1 | 0.822 |
+| Status accuracy | 0.915 |
+| Status macro F1 | 0.802 |
 | Exact quote validity (candidate quotes found) | 1.000 |
 | Missing-item recall | 0.977 |
 | Missing-item precision | 0.919 |
@@ -35,7 +35,7 @@
 
 | gold \ system | confirmed | unclear | exclusion | needs_review | missing |
 |---|---|---|---|---|---|
-| confirmed | 132 | 1 | 0 | 6 | 0 |
+| confirmed | 129 | 1 | 0 | 9 | 0 |
 | unclear | 0 | 18 | 1 | 3 | 0 |
 | exclusion | 0 | 0 | 8 | 1 | 0 |
 | needs_review | 0 | 0 | 0 | 6 | 0 |
@@ -66,7 +66,7 @@
 | missing_acceptance | 2 | 0.909 | 0.900 | 0 |
 | missing_deadline | 1 | 0.750 | 1.000 | 0 |
 | missing_style | 1 | 1.000 | 1.000 | 0 |
-| mixed_language_unsupported | 1 | 1.000 | 0.750 | 0 |
+| mixed_language_unsupported | 1 | 1.000 | 0.000 | 0 |
 | mixed_polarity | 1 | 1.000 | 1.000 | 0 |
 | multi_requirement | 2 | 0.857 | 1.000 | 0 |
 | negation | 3 | 0.833 | 0.933 | 0 |
@@ -99,7 +99,7 @@
 - `web-026` recall 5/5 · status confirmed→needs_review
 - `web-029` recall 5/5 · status unclear→needs_review
 - `web-033` recall 4/4 · status confirmed→needs_review, confirmed→needs_review
-- `web-034` recall 4/4 · status exclusion→needs_review
+- `web-034` recall 4/4 · status confirmed→needs_review, confirmed→needs_review, exclusion→needs_review, confirmed→needs_review
 - `web-037` recall 7/7 · status confirmed→needs_review
 - `web-038` recall 5/6 · status confirmed→needs_review
 

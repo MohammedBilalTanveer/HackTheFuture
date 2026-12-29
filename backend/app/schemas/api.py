@@ -11,6 +11,7 @@ from app.schemas.outputs import (
     Brief,
     ChecklistEntry,
     EstimateBlocker,
+    Notice,
     Question,
     Readiness,
     Span,
@@ -115,6 +116,7 @@ class AnalysisResponse(BaseModel):
     risks: list[RiskIndicator]
     profile: ProfileInfo
     rejected_candidates: int = 0
+    notices: list[Notice] = []
 
 
 class ProviderInfo(BaseModel):

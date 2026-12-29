@@ -124,6 +124,16 @@ export function ResultsView({ result, ws, flow, canCompare, sampleReply, onCompa
         </div>
       </div>
       <SummaryRow result={result} onTab={openTab} />
+      {(result.notices ?? []).length > 0 && (
+        <ul aria-label="What BriefReady could not check" className="space-y-2">
+          {(result.notices ?? []).map((n) => (
+            <li key={n.code} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
+              <Icon name="alert" className="mt-0.5 h-4 w-4 text-amber-700" />
+              <span><strong className="font-semibold">{n.title}.</strong> {n.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {/*
         From 1024 px both columns get a fixed, viewport-sized height and scroll on their own, so a
         long findings list never stretches the page. Below that they stack and scroll with the page.

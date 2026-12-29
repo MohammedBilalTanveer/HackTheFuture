@@ -96,3 +96,11 @@ class VagueFlag(BaseModel):
     category: str
     start_offset: int
     end_offset: int
+
+
+class Notice(BaseModel):
+    """A plain warning about what the rules could not check (heuristic; never a finding)."""
+
+    code: Literal["profile_mobile", "profile_shop", "language"]
+    title: str
+    message: str

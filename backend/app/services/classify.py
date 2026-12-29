@@ -12,6 +12,7 @@ from app.domain.lexicon import (
     TIME_CUES,
 )
 from app.schemas.findings import Status
+from app.services.request_check import non_english
 from app.services.text import Clause, clause_containing, is_question
 from app.services.vague import relevant_terms
 
@@ -59,6 +60,11 @@ def classify(
         return Verdict(
             "needs_review",
             "This sentence reads like an instruction to the AI, not a project requirement.",
+        )
+    if non_english(clause.text):
+        return Verdict(
+            "needs_review",
+            "This wording is not in English; BriefReady's rules check English only.",
         )
     if item_id == "timeline.deadline" and not TIME_CUES.search(document[start:end]):
         return Verdict("needs_review", "The quote does not mention a date or time frame.")
