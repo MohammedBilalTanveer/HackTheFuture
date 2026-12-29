@@ -1,40 +1,31 @@
-"""Owner endpoints for shared workspaces. Every call needs the owner bearer token."""
-
-from typing import Annotated
+"""Owner endpoints for shared workspaces and their client links. Every call needs the owner
+bearer token. Version endpoints live in `workspace_versions.py`."""
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import bearer_token, enforce_collab_limit, get_db
+from app.api.deps import Db, Token, enforce_collab_limit
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
-from app.db.session import Database, utcnow
+from app.db.session import utcnow
 from app.repositories import collab as repo
-from app.schemas.api import AnalysisResponse
 from app.schemas.collab import (
-    AuditInfo,
     CreateInvitationRequest,
     CreateWorkspaceRequest,
     InvitationCreated,
     OwnerWorkspace,
     ResolveResponseRequest,
     ResponseInfo,
-    SaveVersionRequest,
-    VersionInfo,
     WorkspaceCreated,
 )
-from app.schemas.versions import VersionDiff, VersionSummary
 from app.services import collaboration as svc
+from app.services.collab_views import invitation_info, owner_workspace_view, response_info
 from app.services.passcode import hash_passcode
-from app.services.versions import diff
 
 router = APIRouter(
     prefix="/api/v1/workspaces",
     tags=["collaboration-owner"],
     dependencies=[Depends(enforce_collab_limit)],
 )
-Token = Annotated[str | None, Depends(bearer_token)]
-Db = Annotated[Database, Depends(get_db)]
 
 
 @router.post("", response_model=WorkspaceCreated, status_code=201)
@@ -56,95 +47,7 @@ def create(
 @router.get("/{workspace_id}", response_model=OwnerWorkspace)
 def get(workspace_id: str, token: Token, db: Db) -> OwnerWorkspace:
     with db.session() as s:
-        ws = svc.owner_workspace(s, workspace_id, token)
-        versions = repo.list_versions(s, ws.id)
-        now = utcnow()
-        return OwnerWorkspace(
-            workspace_id=ws.id,
-            title=ws.title,
-            created_at=ws.created_at,
-            expires_at=ws.expires_at,
-            current_version=versions[0].number,
-            result=svc.result_of(versions[0]),
-            versions=[
-                VersionInfo(
-                    number=v.number,
-                    label=v.label,
-                    author=v.author,
-                    created_at=v.created_at,
-                    summary=VersionSummary.model_validate_json(v.summary_json),
-                )
-                for v in versions
-            ],
-            invitations=[svc.invitation_info(i, now) for i in repo.list_invitations(s, ws.id)],
-            responses=[svc.response_info(r) for r in repo.list_responses(s, ws.id)],
-            audit=[
-                AuditInfo(
-                    at=e.at, actor=e.actor, action=e.action, detail=svc.audit_detail(e.detail_json)
-                )
-                for e in repo.list_audit(s, ws.id)
-            ],
-        )
-
-
-@router.post("/{workspace_id}/versions", response_model=VersionInfo, status_code=201)
-def save(workspace_id: str, body: SaveVersionRequest, token: Token, db: Db) -> VersionInfo:
-    try:
-        with db.session() as s:
-            ws = svc.owner_workspace(s, workspace_id, token)
-            version, _ = svc.save_version(s, ws, body.state, "owner", body.label)
-            repo.audit(s, ws.id, "owner", "version_saved", version=version.number)
-            return VersionInfo(
-                number=version.number,
-                label=version.label,
-                author=version.author,
-                created_at=version.created_at,
-                summary=VersionSummary.model_validate_json(version.summary_json),
-            )
-    except IntegrityError:
-        raise AppError(409, "version_conflict", "Another save happened at the same time.") from None
-
-
-@router.get("/{workspace_id}/versions/{number}", response_model=AnalysisResponse)
-def version(workspace_id: str, number: int, token: Token, db: Db) -> AnalysisResponse:
-    with db.session() as s:
-        ws = svc.owner_workspace(s, workspace_id, token)
-        v = repo.get_version(s, ws.id, number)
-        if v is None:
-            raise AppError(404, "not_found", "Version not found.")
-        return svc.result_of(v)
-
-
-@router.post("/{workspace_id}/versions/{number}/restore", response_model=VersionInfo)
-def restore(workspace_id: str, number: int, token: Token, db: Db) -> VersionInfo:
-    """Restoring never rewrites history: it copies an old version into a new one."""
-    with db.session() as s:
-        ws = svc.owner_workspace(s, workspace_id, token)
-        old = repo.get_version(s, ws.id, number)
-        if old is None:
-            raise AppError(404, "not_found", "Version not found.")
-        state = svc.result_of(old).state
-        new, _ = svc.save_version(s, ws, state, "owner", f"Restored from version {number}")
-        repo.audit(s, ws.id, "owner", "version_restored", source=number, version=new.number)
-        return VersionInfo(
-            number=new.number,
-            label=new.label,
-            author=new.author,
-            created_at=new.created_at,
-            summary=VersionSummary.model_validate_json(new.summary_json),
-        )
-
-
-@router.get("/{workspace_id}/diff", response_model=VersionDiff)
-def compare_versions(
-    workspace_id: str, base: int, target: int, token: Token, db: Db
-) -> VersionDiff:
-    with db.session() as s:
-        ws = svc.owner_workspace(s, workspace_id, token)
-        a, b = repo.get_version(s, ws.id, base), repo.get_version(s, ws.id, target)
-        if a is None or b is None:
-            raise AppError(404, "not_found", "Version not found.")
-        return diff(svc.result_of(a), svc.result_of(b))
+        return owner_workspace_view(s, svc.owner_workspace(s, workspace_id, token))
 
 
 @router.post("/{workspace_id}/invitations", response_model=InvitationCreated, status_code=201)
@@ -174,7 +77,7 @@ def invite(
             days=days,
             passcode=int(code_hash is not None),
         )
-        return InvitationCreated(invitation=svc.invitation_info(inv), token=secret)
+        return InvitationCreated(invitation=invitation_info(inv), token=secret)
 
 
 @router.post("/{workspace_id}/invitations/{invitation_id}/revoke", response_model=dict[str, str])
@@ -202,7 +105,7 @@ def resolve(
             raise AppError(404, "not_found", "Response not found.")
         r.owner_status, r.resolved_at = body.status, utcnow()
         repo.audit(s, ws.id, "owner", "response_resolved", response_id=r.id, status=body.status)
-        return svc.response_info(r)
+        return response_info(r)
 
 
 @router.post("/{workspace_id}/delete", response_model=dict[str, str])

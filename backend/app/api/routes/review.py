@@ -5,21 +5,21 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header
 
-from app.api.deps import bearer_token, enforce_collab_limit, get_db
+from app.api.deps import Db, Token, enforce_collab_limit
 from app.core.errors import AppError
-from app.db.session import Database, utcnow
+from app.db.session import utcnow
 from app.repositories import collab as repo
-from app.schemas.collab import ClientView, ResponseInfo, SubmitResponseRequest
+from app.schemas.client_view import ClientView
+from app.schemas.collab import ResponseInfo, SubmitResponseRequest
 from app.services import client_review
 from app.services import collaboration as svc
+from app.services.collab_views import response_info
 
 router = APIRouter(
     prefix="/api/v1/review",
     tags=["collaboration-client"],
     dependencies=[Depends(enforce_collab_limit)],
 )
-Token = Annotated[str | None, Depends(bearer_token)]
-Db = Annotated[Database, Depends(get_db)]
 Passcode = Annotated[str | None, Header(alias="X-Review-Passcode", max_length=64)]
 
 
@@ -57,4 +57,4 @@ def respond(
             )
         response = client_review.record_response(s, ws, inv, version, body)
         s.flush()
-        return svc.response_info(response)
+        return response_info(response)

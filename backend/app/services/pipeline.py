@@ -12,8 +12,9 @@ from app.schemas.candidates import CandidateExtraction
 from app.schemas.findings import ORIGINAL_DOC, WorkspaceState
 from app.schemas.intel import ProfileInfo
 from app.services.brief import build_brief, build_checklist
+from app.services.conflicts import mark_conflicts
 from app.services.coverage import uncovered_spans
-from app.services.integrity import mark_conflicts, missing_findings, verify
+from app.services.integrity import missing_findings, verify
 from app.services.ledger import build_findings, rule_findings
 from app.services.questions import answered_questions, build_questions
 from app.services.readiness import build_readiness, estimate_blockers

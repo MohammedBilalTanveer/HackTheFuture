@@ -57,7 +57,7 @@ jobs:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""
       - name: Collaboration, hardening (row locks, shared counters) and migrations on PostgreSQL
-        run: pytest tests/integration/test_collaboration.py tests/integration/test_collab_hardening.py
+        run: pytest tests/integration/collab
         env:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""

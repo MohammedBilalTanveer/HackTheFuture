@@ -2,7 +2,7 @@
 
 import re
 
-from app.domain.lexicon import VAGUE_CATEGORY_FIELDS, VAGUE_TERMS
+from app.domain.vague_terms import VAGUE_CATEGORY_FIELDS, VAGUE_TERMS
 from app.schemas.outputs import VagueFlag
 
 

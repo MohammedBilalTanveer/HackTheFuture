@@ -13,14 +13,11 @@ from app.db.models import ClientResponse, Invitation, Workspace, WorkspaceVersio
 from app.db.session import utcnow
 from app.domain.checklist import FIELD_BY_ID, ITEM_BY_ID
 from app.repositories import collab as repo
-from app.schemas.collab import (
-    ClientQuestion,
-    ClientRequirement,
-    ClientView,
-    SubmitResponseRequest,
-)
+from app.schemas.client_view import ClientQuestion, ClientRequirement, ClientView
+from app.schemas.collab import SubmitResponseRequest
 from app.services.brief import render
-from app.services.collaboration import lock_workspace, response_info, result_of
+from app.services.collab_views import response_info
+from app.services.collaboration import lock_workspace, result_of
 
 MAX_RESPONSES = 200
 _STATUS = {

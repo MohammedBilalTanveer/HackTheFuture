@@ -11,41 +11,10 @@ from google.genai import errors as gerrors
 
 from app.core.config import Settings
 from app.providers.base import ProviderError
-from app.providers.gemini_adapter import GeminiProvider
-from app.providers.openai_adapter import OpenAIProvider
 from app.providers.registry import build_provider, provider_infos
-from app.schemas.candidates import CandidateExtraction
 from app.services.extract import ExtractionRunner
-from tests.conftest import FakeProvider, cand
-
-GOOD = CandidateExtraction(candidates=[cand("features.pages", "Menu page", "a menu page")])
-REQ = httpx2.Request("POST", "https://example.invalid")
-
-
-def gemini_with(result: Any) -> GeminiProvider:
-    def generate_content(**_: Any) -> Any:
-        if isinstance(result, BaseException):
-            raise result
-        return result
-
-    client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
-    return GeminiProvider("k", "m", 5, 1000, client_factory=lambda *_: client)
-
-
-def openai_with(result: Any) -> OpenAIProvider:
-    def parse(**_: Any) -> Any:
-        if isinstance(result, BaseException):
-            raise result
-        return result
-
-    client = SimpleNamespace(responses=SimpleNamespace(parse=parse))
-    return OpenAIProvider("k", "m", 5, 1000, client_factory=lambda *_: client)
-
-
-def code_of(provider: Any) -> str:
-    with pytest.raises(ProviderError) as exc:
-        provider.extract_candidates("text")
-    return exc.value.code
+from tests.conftest import FakeProvider
+from tests.unit.provider_helpers import GOOD, REQ, code_of, gemini_with, openai_with, status
 
 
 def test_gemini_parses_json_text() -> None:
@@ -78,10 +47,6 @@ def test_openai_parses_structured_output() -> None:
     assert openai_with(resp).extract_candidates("x") == GOOD
 
 
-def _status(code: int) -> httpx2.Response:
-    return httpx2.Response(code, request=REQ)
-
-
 @pytest.mark.parametrize(
     ("result", "code"),
     [
@@ -105,13 +70,13 @@ def _status(code: int) -> httpx2.Response:
             "invalid_model_output",
         ),
         (
-            openai.RateLimitError("slow down", response=_status(429), body=None),
+            openai.RateLimitError("slow down", response=status(429), body=None),
             "provider_rate_limited",
         ),
         (openai.APITimeoutError(request=REQ), "provider_timeout"),
         (openai.APIConnectionError(request=REQ), "provider_unavailable"),
         (
-            openai.InternalServerError("boom", response=_status(500), body=None),
+            openai.InternalServerError("boom", response=status(500), body=None),
             "provider_unavailable",
         ),
     ],

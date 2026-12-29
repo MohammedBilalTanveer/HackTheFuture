@@ -1,6 +1,7 @@
 """Dependency wiring. Tests override `get_provider_factory` to inject mocked adapters."""
 
 from dataclasses import dataclass
+from typing import Annotated
 
 from fastapi import Depends, Request
 
@@ -75,6 +76,10 @@ def bearer_token(request: Request) -> str | None:
     if scheme.lower() != "bearer":
         return None
     return value.strip() or None
+
+
+Token = Annotated[str | None, Depends(bearer_token)]
+Db = Annotated[Database, Depends(get_db)]
 
 
 def resolve_provider(

@@ -10,46 +10,20 @@ Without impact data (unit tests, old callers) only the tie-break order applies.
 
 from collections.abc import Mapping
 
-from app.domain.checklist import ITEM_BY_ID, ITEMS, QUESTION_FIELD_PRIORITY
+from app.domain.checklist import ITEM_BY_ID, ITEMS
+from app.domain.question_templates import (
+    COMBINED_MISSING,
+    CONFLICT_TEMPLATE,
+    MISSING_TEMPLATES,
+    QUESTION_FIELD_PRIORITY,
+    UNCLEAR_TEMPLATE,
+    UNCLEAR_TEMPLATES,
+)
 from app.schemas.findings import Finding
 from app.schemas.intel import RippleDecision
 from app.schemas.outputs import Question, QuestionKind, Readiness
 
 MAX_QUESTIONS = 6
-
-MISSING_TEMPLATES: dict[str, str] = {
-    "features.pages": "Which pages or screens should the first version include?",
-    "features.core": "What should visitors be able to do on the site "
-    "(for example browse, order, book or contact you)?",
-    "timeline.deadline": "Is there a launch date or deadline we should plan around?",
-    "responsibilities.content": "Who will write and provide the page text?",
-    "responsibilities.media": "Who will provide the images and logo?",
-    "acceptance.criteria": "What must work for you to consider the project finished?",
-    "design.style": "Do you have a preferred style, or one or two example sites you like?",
-    "deliverables.product": "What exactly should be built (for example a website, "
-    "online shop or app)?",
-    "deliverables.audience": "Who is the site for — your business, your customers, or both?",
-}
-# Related pairs asked as one question (docs/08).
-COMBINED_MISSING: dict[frozenset[str], str] = {
-    frozenset(
-        {"responsibilities.content", "responsibilities.media"}
-    ): "Who will provide the page text, images and logo?",
-    frozenset(
-        {"deliverables.product", "deliverables.audience"}
-    ): "What exactly should be built, and who is it for?",
-}
-UNCLEAR_TEMPLATE = 'You mentioned "{quote}". Could you clarify this ({label})?'
-UNCLEAR_TEMPLATES: dict[str, str] = {
-    "responsibilities.content": 'You mentioned "{quote}". Who will write and provide the '
-    "page text?",
-    "responsibilities.media": 'You mentioned "{quote}". Who will provide the images and logo?',
-    "features.later": 'You mentioned "{quote}". Should this be in the first version, or later?',
-    "timeline.deadline": 'You mentioned "{quote}". What date should the site be live by?',
-    "design.style": 'You described the look as "{quote}". Could you share an example site '
-    "that matches what you mean?",
-}
-CONFLICT_TEMPLATE = 'Your request mentions both "{a}" and "{b}". Which one is correct?'
 
 
 def _short(quote: str | None, limit: int = 80) -> str:

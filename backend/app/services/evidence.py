@@ -10,7 +10,7 @@ _TRIM = " \t\n\"'.,;:!?()[]"
 # Date words must appear in the quote itself, like numbers ("1 March" is not "1 June").
 # Abbreviations that are also ordinary words (may, sun, sat, wed) are left out.
 # fmt: off
-_DATE_WORDS = frozenset({
+DATE_WORDS = frozenset({
     "january", "february", "march", "april", "june", "july", "august", "september",
     "october", "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug",
     "sep", "sept", "oct", "nov", "dec", "monday", "tuesday", "wednesday", "thursday",
@@ -68,7 +68,7 @@ def support_ratio(candidate_text: str, quote: str) -> float:
 
 def is_supported(candidate_text: str, quote: str, threshold: float = 0.5) -> bool:
     claimed = content_words(candidate_text, drop_labels=True)
-    exact = {w for w in claimed if w[:1].isdigit() or w in _DATE_WORDS}
+    exact = {w for w in claimed if w[:1].isdigit() or w in DATE_WORDS}
     if exact - content_words(quote):
         return False  # a date, day, price or quantity the client did not write is unsupported
     if not claimed:

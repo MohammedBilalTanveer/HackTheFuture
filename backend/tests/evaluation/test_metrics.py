@@ -2,7 +2,8 @@
 
 from app.schemas.findings import Finding
 from evaluation.gold import GoldCase
-from evaluation.metrics import score_case, summarise
+from evaluation.metrics import score_case
+from evaluation.summary import summarise
 
 TEXT = "We need a website for our cafe. No online payment. Maybe a blog later."
 

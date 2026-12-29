@@ -20,9 +20,10 @@ from pathlib import Path
 from app.core.config import get_settings
 from app.providers.prompt import SYSTEM_INSTRUCTION
 from evaluation.gold import DATASETS, GoldCase, load
-from evaluation.metrics import by_tag, score_case, summarise
+from evaluation.metrics import score_case
 from evaluation.report import markdown
 from evaluation.sources import CaseRun, run_api, run_oracle, run_provider, run_stored
+from evaluation.summary import by_tag, summarise
 
 HERE = Path(__file__).parent
 

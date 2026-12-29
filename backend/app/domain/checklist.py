@@ -127,17 +127,6 @@ FIELD_BY_ID: dict[str, FieldDef] = {f.id: f for f in FIELDS}
 ITEM_BY_ID: dict[str, ItemDef] = {i.id: i for i in ITEMS}
 ITEM_IDS: tuple[str, ...] = tuple(i.id for i in ITEMS)
 
-# Question priority order (docs/08): Features → Timeline → Responsibilities →
-# Acceptance → Design → Deliverables.
-QUESTION_FIELD_PRIORITY: tuple[FieldId, ...] = (
-    "features",
-    "timeline",
-    "responsibilities",
-    "acceptance",
-    "design",
-    "deliverables",
-)
-
 # Items that hold one value; two different client statements are a conflict.
 SINGLE_VALUED_ITEMS: frozenset[str] = frozenset(
     {"timeline.deadline", "deliverables.product", "deliverables.audience", "design.style"}

@@ -8,7 +8,7 @@ from app.domain.checklist import ITEM_BY_ID, SINGLE_VALUED_ITEMS
 from app.domain.lexicon import REMOVAL_CUES
 from app.schemas.api import ChangeProposal
 from app.schemas.findings import Document, Finding
-from app.services.integrity import key_words, refers_to_same
+from app.services.conflicts import key_words, refers_to_same
 from app.services.text import clause_containing
 
 MATCH_THRESHOLD = 0.5

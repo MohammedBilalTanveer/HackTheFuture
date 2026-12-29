@@ -8,21 +8,16 @@
 """
 
 import hashlib
-import json
 import secrets
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.db.models import ClientResponse, Invitation, Workspace, WorkspaceVersion
+from app.db.models import Invitation, Workspace, WorkspaceVersion
 from app.db.session import utcnow
 from app.repositories import collab as repo
 from app.schemas.api import AnalysisResponse
-from app.schemas.collab import (
-    InvitationInfo,
-    ResponseInfo,
-)
 from app.schemas.findings import WorkspaceState
 from app.services.passcode import check_passcode
 from app.services.pipeline import derive, new_request_id
@@ -118,39 +113,5 @@ def save_version(
     return version, result
 
 
-def invitation_info(inv: Invitation, now: datetime | None = None) -> InvitationInfo:
-    now = now or utcnow()
-    status = (
-        "revoked"
-        if inv.revoked_at
-        else "expired"
-        if inv.expires_at <= now
-        else "locked"
-        if inv.passcode_failures >= MAX_PASSCODE_FAILURES
-        else "active"
-    )
-    return InvitationInfo.model_validate(
-        {
-            "id": inv.id,
-            "label": inv.label,
-            "created_at": inv.created_at,
-            "expires_at": inv.expires_at,
-            "revoked_at": inv.revoked_at,
-            "last_used_at": inv.last_used_at,
-            "status": status,
-            "has_passcode": inv.passcode_hash is not None,
-        }
-    )
-
-
-def response_info(r: ClientResponse) -> ResponseInfo:
-    return ResponseInfo.model_validate(r, from_attributes=True)
-
-
 def expiry(days: int) -> datetime:
     return utcnow() + timedelta(days=days)
-
-
-def audit_detail(detail_json: str) -> dict[str, str | int | None]:
-    data = json.loads(detail_json)
-    return {str(k): v for k, v in data.items() if isinstance(v, str | int) or v is None}

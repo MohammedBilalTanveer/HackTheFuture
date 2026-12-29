@@ -1,4 +1,4 @@
-"""Collaboration data access. Every query is scoped by workspace id; no domain rules here."""
+"""Workspaces, their versions and the audit log. Every query is scoped by workspace id."""
 
 import json
 import uuid
@@ -9,6 +9,20 @@ from sqlalchemy.orm import Session
 
 from app.db.models import AuditEvent, ClientResponse, Invitation, Workspace, WorkspaceVersion
 from app.db.session import utcnow
+
+
+def count_rows(
+    db: Session, model: type[Invitation | WorkspaceVersion | ClientResponse], workspace_id: str
+) -> int:
+    """Rows of one workspace in a workspace-scoped table (caps are checked against this)."""
+    return (
+        db.scalar(select(func.count()).select_from(model).where(model.workspace_id == workspace_id))
+        or 0
+    )
+
+
+def count_versions(db: Session, workspace_id: str) -> int:
+    return count_rows(db, WorkspaceVersion, workspace_id)
 
 
 def get_workspace_by_owner_hash(
@@ -31,21 +45,6 @@ def lock_workspace(db: Session, workspace_id: str) -> None:
         .where(Workspace.id == workspace_id)
         .values(updated_at=Workspace.updated_at)
     )
-
-
-def count_invitations(db: Session, workspace_id: str) -> int:
-    return (
-        db.scalar(
-            select(func.count())
-            .select_from(Invitation)
-            .where(Invitation.workspace_id == workspace_id)
-        )
-        or 0
-    )
-
-
-def get_invitation_by_hash(db: Session, token_hash: str) -> Invitation | None:
-    return db.scalar(select(Invitation).where(Invitation.token_hash == token_hash))
 
 
 def get_workspace(db: Session, workspace_id: str) -> Workspace | None:
@@ -115,86 +114,6 @@ def add_version(
     ws.updated_at = version.created_at
     db.flush()  # the (workspace_id, number) unique constraint rejects a concurrent duplicate
     return version
-
-
-def add_invitation(
-    db: Session,
-    workspace_id: str,
-    token_hash: str,
-    label: str,
-    expires_at: datetime,
-    passcode_hash: str | None = None,
-) -> Invitation:
-    inv = Invitation(
-        id=uuid.uuid4().hex,
-        workspace_id=workspace_id,
-        token_hash=token_hash,
-        label=label,
-        created_at=utcnow(),
-        expires_at=expires_at,
-        passcode_hash=passcode_hash,
-        passcode_failures=0,
-    )
-    db.add(inv)
-    db.flush()
-    return inv
-
-
-def list_invitations(db: Session, workspace_id: str) -> list[Invitation]:
-    return list(
-        db.scalars(
-            select(Invitation)
-            .where(Invitation.workspace_id == workspace_id)
-            .order_by(Invitation.created_at.desc())
-        )
-    )
-
-
-def get_invitation(db: Session, workspace_id: str, invitation_id: str) -> Invitation | None:
-    return db.scalar(
-        select(Invitation).where(
-            Invitation.id == invitation_id, Invitation.workspace_id == workspace_id
-        )
-    )
-
-
-def list_responses(
-    db: Session, workspace_id: str, invitation_id: str | None = None
-) -> list[ClientResponse]:
-    query = select(ClientResponse).where(ClientResponse.workspace_id == workspace_id)
-    if invitation_id is not None:
-        query = query.where(ClientResponse.invitation_id == invitation_id)
-    return list(db.scalars(query.order_by(ClientResponse.created_at.desc())))
-
-
-def count_versions(db: Session, workspace_id: str) -> int:
-    return (
-        db.scalar(
-            select(func.count())
-            .select_from(WorkspaceVersion)
-            .where(WorkspaceVersion.workspace_id == workspace_id)
-        )
-        or 0
-    )
-
-
-def count_responses(db: Session, workspace_id: str) -> int:
-    return (
-        db.scalar(
-            select(func.count())
-            .select_from(ClientResponse)
-            .where(ClientResponse.workspace_id == workspace_id)
-        )
-        or 0
-    )
-
-
-def get_response(db: Session, workspace_id: str, response_id: str) -> ClientResponse | None:
-    return db.scalar(
-        select(ClientResponse).where(
-            ClientResponse.id == response_id, ClientResponse.workspace_id == workspace_id
-        )
-    )
 
 
 def audit(

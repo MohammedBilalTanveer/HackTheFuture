@@ -12,10 +12,9 @@ import re
 from pathlib import Path
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     CondPageBreak,
     Image,
@@ -24,77 +23,15 @@ from reportlab.platypus import (
     Paragraph,
     SimpleDocTemplate,
     Spacer,
-    Table,
-    TableStyle,
 )
+
+from report_parts import BODY, H1, H2, inline, table
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "SUBMISSION.md"
 TARGET = ROOT / "docs" / "BriefReady_Round2_Report.pdf"
 SCREENSHOT = ROOT / "docs" / "images" / "workspace.jpg"
 FOOTER = "BriefReady - Team Gryffindors - HackTheFuture Round 2"
-TEAL = colors.HexColor("#0f766e")
-# Characters the built-in Helvetica cannot draw.
-GLYPHS = {"→": "->", "≠": "!=", "≤": "<=", "≥": ">="}
-
-base = getSampleStyleSheet()
-BODY = ParagraphStyle(
-    "body",
-    parent=base["BodyText"],
-    fontName="Helvetica",
-    fontSize=9.5,
-    leading=13,
-    alignment=TA_LEFT,
-    spaceAfter=4,
-)
-CELL = ParagraphStyle("cell", parent=BODY, fontSize=8.5, leading=11, spaceAfter=0)
-H1 = ParagraphStyle(
-    "h1",
-    parent=base["Title"],
-    fontName="Helvetica-Bold",
-    fontSize=18,
-    leading=22,
-    alignment=TA_LEFT,
-    spaceAfter=8,
-)
-H2 = ParagraphStyle(
-    "h2",
-    parent=base["Heading2"],
-    fontName="Helvetica-Bold",
-    fontSize=12.5,
-    leading=16,
-    textColor=TEAL,
-    spaceBefore=8,
-    spaceAfter=4,
-)
-
-
-def inline(text: str) -> str:
-    for src, dst in GLYPHS.items():
-        text = text.replace(src, dst)
-    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    return re.sub(r"`([^`]+)`", r'<font face="Courier">\1</font>', text)
-
-
-def table(rows: list[list[str]], width: float) -> Table:
-    data = [[Paragraph(inline(c), CELL) for c in row] for row in rows]
-    cols = len(rows[0])
-    widths = [width * 0.35, width * 0.65] if cols == 2 else [width / cols] * cols
-    t = Table(data, colWidths=widths, repeatRows=1)
-    t.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e2e8f0")),
-                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#94a3b8")),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-            ]
-        )
-    )
-    return t
 
 
 def blocks(lines: list[str]) -> list[tuple[str, list[str]]]:
@@ -121,7 +58,9 @@ def blocks(lines: list[str]) -> list[tuple[str, list[str]]]:
         )
         if kind == "cont":
             out[-1][1][-1] += " " + s.strip()
-        elif out and kind == out[-1][0] and kind in ("table", "para", "bullet", "number"):
+        elif (
+            out and kind == out[-1][0] and kind in ("table", "para", "bullet", "number")
+        ):
             out[-1][1].append(s)
         else:
             out.append((kind, [s]))
@@ -135,7 +74,10 @@ def story(width: float) -> list[object]:
             flow.append(Paragraph(inline(lines[0][2:]), H1))
             if SCREENSHOT.exists():
                 img = Image(str(SCREENSHOT))
-                img.drawWidth, img.drawHeight = width, width * img.imageHeight / img.imageWidth
+                img.drawWidth, img.drawHeight = (
+                    width,
+                    width * img.imageHeight / img.imageWidth,
+                )
                 flow += [img, Spacer(1, 6)]
         elif kind == "h2":
             # Start a new page if less than ~4 cm is left, so a heading is never stranded.
@@ -151,7 +93,10 @@ def story(width: float) -> list[object]:
             items = [re.sub(r"^(- |\d+\. )", "", ln) for ln in lines]
             flow.append(
                 ListFlowable(
-                    [ListItem(Paragraph(inline(i), BODY), leftIndent=12) for i in items],
+                    [
+                        ListItem(Paragraph(inline(i), BODY), leftIndent=12)
+                        for i in items
+                    ],
                     bulletType="bullet" if kind == "bullet" else "1",
                     bulletFontSize=7 if kind == "bullet" else 8,
                     leftIndent=12,
@@ -160,15 +105,13 @@ def story(width: float) -> list[object]:
     return flow
 
 
-def footer(canvas: object, doc: SimpleDocTemplate) -> None:
-    canvas.saveState()  # type: ignore[attr-defined]
-    canvas.setFont("Helvetica", 7.5)  # type: ignore[attr-defined]
-    canvas.setFillColor(colors.HexColor("#64748b"))  # type: ignore[attr-defined]
-    canvas.drawString(doc.leftMargin, 10 * mm, FOOTER)  # type: ignore[attr-defined]
-    canvas.drawRightString(  # type: ignore[attr-defined]
-        A4[0] - doc.rightMargin, 10 * mm, f"Page {doc.page}"
-    )
-    canvas.restoreState()  # type: ignore[attr-defined]
+def footer(canvas: Canvas, doc: SimpleDocTemplate) -> None:
+    canvas.saveState()
+    canvas.setFont("Helvetica", 7.5)
+    canvas.setFillColor(colors.HexColor("#64748b"))
+    canvas.drawString(doc.leftMargin, 10 * mm, FOOTER)
+    canvas.drawRightString(A4[0] - doc.rightMargin, 10 * mm, f"Page {doc.page}")
+    canvas.restoreState()
 
 
 def main() -> None:
