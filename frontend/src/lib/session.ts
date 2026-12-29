@@ -5,7 +5,7 @@ import { isAnalysisResponse, isObject } from "./guards";
 
 const KEY = "briefready.session.v1";
 
-export interface SavedSession {
+interface SavedSession {
   input: string;
   result: AnalysisResponse | null;
   previous: AnalysisResponse | null;

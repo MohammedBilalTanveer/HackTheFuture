@@ -6,7 +6,7 @@ import type { WorkspaceState } from "../types/api";
 import type { OwnerStatus, OwnerWorkspace } from "../types/collab";
 
 /** Owner access to one shared workspace. Kept for this tab only (sessionStorage). */
-export interface OwnerAccess {
+interface OwnerAccess {
   workspaceId: string;
   token: string;
 }

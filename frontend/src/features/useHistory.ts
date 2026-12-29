@@ -15,7 +15,7 @@ export interface Snapshot {
 const KEY = "briefready.history.v1";
 export const MAX_SNAPSHOTS = 15;
 
-export function summarise(r: AnalysisResponse): VersionSummary {
+function summarise(r: AnalysisResponse): VersionSummary {
   const active = r.findings.filter((f) => f.review_state !== "rejected");
   return {
     readiness: r.readiness.score,

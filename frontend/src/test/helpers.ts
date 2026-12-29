@@ -15,7 +15,7 @@ export const fixtures = {
   diff: diff as unknown as VersionDiff,
 };
 
-export interface Call {
+interface Call {
   path: string;
   method: string;
   body: unknown;

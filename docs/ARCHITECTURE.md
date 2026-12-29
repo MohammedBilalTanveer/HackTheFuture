@@ -57,7 +57,7 @@ time** go to Needs review before any rule can confirm them.
 | `services/` | `text`, `evidence`, `classify`, `vague`, `ledger`, `provenance`, `integrity` (re-verification), `conflicts`, `coverage`, `readiness`, `ripple` + `ripple_scoring`, `questions`, `risks`, `brief`, `scope_delta`, `scope_apply`, `versions` (summary + diff), `collaboration` (tokens, authorisation, versions), `collab_views` (read models), `client_review` (client projection, replies), `passcode` (scrypt), `retention`, `request_check`, `extract`, `pipeline` |
 | `db/`, `repositories/collab/` (workspaces, invitations), `repositories/usage.py` | Models, session, migrations (`0001`, `0002`); every query scoped by workspace; atomic usage-counter upsert |
 | `api/routes/` | `health`, `analysis`, `compare`, `intel` (profiles, version diff), `projects` (import), `workspaces` and `workspace_versions` (owner), `review` (invited client) |
-| `backend/evaluation/` | Benchmark: gold dataset, sources (oracle, provider, API, replay), metrics, summary, reports (not imported by the app) |
+| `backend/evaluation/` | Benchmark: gold dataset, sources (oracle, provider, API, replay), `matching` (finding ↔ gold by quote position), metrics, summary, reports (not imported by the app) |
 
 ## Frontend layout (`frontend/src/`)
 
@@ -72,7 +72,7 @@ time** go to Needs review before any rule can confirm them.
 | `features/useCompare.ts`, `useProviders.ts` | Scope Delta flow; provider status |
 | `features/useHistory.ts`, `useShare.ts`, `useProjectActions.ts`, `useClientReview.ts` | Tab version history; owner collaboration state; save/restore/import; the invited client's data |
 | `design-system/` | Icon, ProgressRing/Meter, Dialog, EmptyState, Stat, Toast, PageHeader |
-| `pages/` | `StartPage`, `RipplePage`, `HistoryPage`, `SharePage`, `ReviewPage` (all but Start lazy-loaded) |
+| `pages/` | `StartPage`, `RipplePage`, `HistoryPage`, `SharePage`, `ReviewPage` (all but Start lazy-loaded; `lazyPages.ts` also lazy-loads the analysis workspace and prefetches it when an analysis starts) |
 | `components/` | `common` includes the app-wide `ErrorBoundary`; `layout` (shell, workspace, summary), `request`, `findings`, `readiness`, `output`, `compare`, `ripple` (2D map, table, lazy 3D split into layout, nodes and controls), `history`, `share`, `common` |
 | `index.css`, `styles/` | Tokens and base; component styles in cascade order (surfaces, scroll, controls) and accessibility modes |
 | `types/api.ts`, `outputs.ts`, `intel.ts`, `collab.ts` | Typed mirror of backend contracts |

@@ -71,6 +71,29 @@ Every source, style, test and script file is now at most 150 lines (largest: 150
 the same 259 backend, 54 frontend and 22 browser tests pass, the benchmark report numbers and
 the PDF text are identical, and the built CSS is byte-identical.
 
+## Seventh review: repeated until a round found nothing (29 Dec 2026)
+
+Each round reviewed everything first, then fixed every finding in one pass, then ran all checks
+once. Tools added this time (run from a scratch folder, not project dependencies): bandit,
+vulture, ruff complexity (C901 > 10) and extra rule sets, knip, eslint-plugin-jsx-a11y (strict),
+Lighthouse 12, and a scan of the whole git history for API keys and database passwords.
+
+| Round | Found | Fixed |
+|---|---|---|
+| 1 | Benchmark `score_case` complexity 20; 11 exports used only in their own file | Split into `evaluation/matching.py` and focused helpers; all 9 benchmark reports identical except their timestamp. Exports made private (knip clean) |
+| 2 | Lighthouse: no `robots.txt` (best practices 96, SEO 90); 50 kB of the 97 kB first-screen JS unused there; no API preconnect | `public/robots.txt`; workspace lazy-loaded and prefetched when analysis starts (98.1 → 86.6 kB); preconnect injected at build time |
+| 3 | No cache rule for content-hashed `/assets/`; `apply_changes` mixes deciding and applying | Immutable caching in `vercel.json`; `_retirements` extracted |
+| 4 | Nothing new | — |
+
+Kept on purpose (reviewed each round): `classify` and `_classify` are flat ordered rule lists;
+the middleware's catch-all logs only the error type; the rate-limit `ip` argument is part of a
+shared interface; four list-append loops; jsx-a11y flags the focusable scroll panel (needed for
+keyboard scrolling) and the clickable highlights (each finding card has a keyboard button,
+`aria-pressed`, that does the same). Secret scan: nothing found. Dependency audits: 0.
+
+Final checks: 263 backend (30 also on PostgreSQL 16), 58 frontend, 22 browser tests with axe;
+axe sweep of every page and tab clean; no file over 150 lines.
+
 ## Sixth review (29 Dec 2026)
 
 Done end to end before any change: all automated checks; every API route's rate limit and input

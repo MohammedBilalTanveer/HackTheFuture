@@ -76,6 +76,24 @@ def _check_accepted(
             )
 
 
+def _retirements(
+    p: ChangeProposal, new: Finding, reply: Document, choice: str | None
+) -> tuple[list[str], str]:
+    """Existing findings one accepted change retires, and the note recorded on them."""
+    targets = list(p.old_finding_ids)
+    if p.label == "ambiguous_mapping":
+        if choice is not None and choice not in p.alternatives:
+            raise _invalid("The chosen item is not one of the offered matches.")
+        targets = [choice] if choice else []
+    if p.label == "explicit_removal":
+        if not has_removal_wording(reply, new):
+            raise _invalid("Removal needs explicit client wording.")
+        return targets, "Removed by the client (accepted by you)."
+    if p.label in _SUPERSEDING or (p.label == "ambiguous_mapping" and targets):
+        return targets, f"Replaced by a statement in {reply.label}."
+    return [], ""
+
+
 def apply_changes(
     state: WorkspaceState,
     reply: Document,
@@ -100,20 +118,7 @@ def apply_changes(
         if not p.actionable or p.new_finding is None:
             continue  # unchanged/omitted proposals never change anything
         new = p.new_finding
-        targets = list(p.old_finding_ids)
-        if p.label == "ambiguous_mapping":
-            choice = choices.get(pid)
-            if choice is not None and choice not in p.alternatives:
-                raise _invalid("The chosen item is not one of the offered matches.")
-            targets = [choice] if choice else []
-        if p.label == "explicit_removal":
-            if not has_removal_wording(reply, new):
-                raise _invalid("Removal needs explicit client wording.")
-            note = "Removed by the client (accepted by you)."
-        elif p.label in _SUPERSEDING or (p.label == "ambiguous_mapping" and targets):
-            note = f"Replaced by a statement in {reply.label}."
-        else:
-            targets, note = [], ""
+        targets, note = _retirements(p, new, reply, choices.get(pid))
         for fid in targets:
             if fid in by_id and by_id[fid].active:
                 by_id[fid] = _retire(by_id[fid], note)

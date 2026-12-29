@@ -5,7 +5,7 @@ import { ProviderSelect } from "./components/common/ProviderSelect";
 import { AppShell } from "./components/layout/AppShell";
 import { SampleNotice } from "./components/common/SampleNotice";
 import { Header } from "./components/layout/Header";
-import { ResultsView, type WorkspaceTab } from "./components/layout/ResultsView";
+import type { WorkspaceTab } from "./components/layout/ResultsView";
 import { RequestPanel } from "./components/request/RequestPanel";
 import { Icon } from "./design-system/Icon";
 import { EmptyState } from "./design-system/primitives";
@@ -22,7 +22,7 @@ import { StartPage } from "./pages/StartPage";
 import { ProjectBackup } from "./components/history/ProjectBackup";
 import { useProjectActions } from "./features/useProjectActions";
 import type { AnalysisProvider, AnalysisResponse } from "./types/api";
-import { HistoryPage, ReviewPage, RipplePage, SharePage } from "./pages/lazyPages";
+import { HistoryPage, ResultsView, ReviewPage, RipplePage, SharePage, prefetchWorkspace } from "./pages/lazyPages";
 
 const TITLES = { "/": "Workspace", "/ripple": "Decision Ripple", "/history": "Version history", "/share": "Client review", "/review": "Project review" };
 
@@ -71,6 +71,7 @@ export default function App() {
   const compareProvider = ws.result?.mode === "sample" ? pick(flow.reply, sampleReply) : providers.selected;
   const runAnalysis = async () => {
     if (!analyseProvider) return;
+    prefetchWorkspace();
     const data = await ws.analyse(analyseProvider);
     if (data) {
       history.record("Initial analysis", data);

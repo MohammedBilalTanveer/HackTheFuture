@@ -68,7 +68,7 @@ export const FILTERS: [DecisionFilter, string][] = [
 export const isOpen = (d: RippleDecision) =>
   d.resolution === "missing" || d.resolution === "needs_client_input" || d.resolution === "awaiting_review";
 
-export function matchesFilter(d: RippleDecision, f: DecisionFilter, edges: RippleEdge[]): boolean {
+function matchesFilter(d: RippleDecision, f: DecisionFilter, edges: RippleEdge[]): boolean {
   switch (f) {
     case "all":
       return true;
@@ -101,7 +101,7 @@ export function filterRipple(r: Ripple, filter: DecisionFilter, category: Activi
   return { decisions, activities, edges };
 }
 
-export interface Layout {
+interface Layout {
   width: number;
   height: number;
   decisions: Map<string, { x: number; y: number }>;

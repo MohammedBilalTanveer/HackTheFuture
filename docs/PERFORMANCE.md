@@ -8,8 +8,9 @@ Render's free-tier cold start.
 
 | Chunk | Raw | Gzip | Loaded when |
 |---|---|---|---|
-| `index` (app shell, start screen, workspace) | 313.5 kB | **97.3 kB** | First visit |
-| CSS | 66.0 kB | 11.6 kB | First visit |
+| `index` (app shell, start screen) | 271.3 kB | **86.6 kB** | First visit |
+| CSS | 67.1 kB | 11.9 kB | First visit |
+| `ResultsView` (analysis workspace) | 42.3 kB | 12.2 kB | Fetched when an analysis starts (during the AI call), or when a saved or imported project opens |
 | `RipplePage` | 17.3 kB | 5.3 kB | Decision Ripple opened |
 | `SharePage` / `ReviewPage` / `HistoryPage` / `DiffView` | 14.6 / 8.1 / 4.5 / 4.5 kB | 4.6 / 3.0 / 1.8 / 1.4 kB | That page opened |
 | `Ripple3D` (three.js + React Three Fiber) | 950.0 kB | 249.4 kB | **Only when "3D view" is selected** |
@@ -20,7 +21,8 @@ chunk grew by 0.1 kB (rotate buttons, context-loss handling).
 
 **Budgets:**
 
-- first-screen JS at most 100 kB gzip (currently 97.3 kB, with little headroom left);
+- first-screen JS at most 100 kB gzip (currently 86.6 kB: the workspace was split out on
+  29 Dec 2026, which took the first screen from 98.1 kB to 86.6 kB);
 - 3D chunk lazy only, never on the first screen.
 
 ## Backend latency (`scripts/measure_backend.py`)
@@ -83,5 +85,18 @@ cd frontend && npm run build                     # chunk sizes
 python scripts/measure_backend.py                # server-side latency, from the repo root
 ```
 
-**Not measured:** Lighthouse or real-device runs on a low-powered phone, and the 3D view's frame
-rate. The 3D view stays optional, and the 2D map and table are full alternatives.
+**Lighthouse 12** (production build served locally, start screen, 29 Dec 2026):
+
+| Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Desktop | 100 | 100 | 100 | 100 | 0.4 s | 0 ms | 0 |
+| Mobile (simulated slow 4G, 4× CPU) | 99 | 100 | 100 | 100 | 1.8 s | 50 ms | 0 |
+
+Before this pass: best practices 96, SEO 90 (no `robots.txt`: Vercel's catch-all rewrite served
+the HTML page). Now `public/robots.txt` exists, the page preconnects to the API origin (set at
+build time from `VITE_API_BASE_URL`), and built assets under `/assets/` are sent with
+`Cache-Control: public, max-age=31536000, immutable` (file names carry a content hash). The live
+Vercel headers were not checked from here.
+
+**Not measured:** real-device runs on a low-powered phone, and the 3D view's frame rate. The 3D
+view stays optional, and the 2D map and table are full alternatives.

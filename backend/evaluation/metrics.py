@@ -1,19 +1,13 @@
-"""Score pipeline findings against gold labels.
-
-Matching is by evidence position: a finding matches a gold requirement when its verified
-quote overlaps the gold quote in the original text (same item preferred, then the largest
-overlap). A quote match is evidence, not interpretation, so item mapping and status are scored
-separately. Findings with no verified quote never match.
-"""
+"""Score pipeline findings against gold labels (matching rules: `evaluation/matching.py`)."""
 
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
 from app.schemas.findings import Finding
-from app.services.evidence import DATE_WORDS
 from app.services.text import content_words
-from evaluation.gold import GoldCase
+from evaluation.gold import GoldCase, GoldRequirement
+from evaluation.matching import exact_tokens, match_gold, overlap, verified_span
 
 STATUSES = ("confirmed", "unclear", "exclusion", "needs_review")
 
@@ -53,12 +47,34 @@ class CaseScore:
     forbidden_confirmed: list[str] = field(default_factory=list)
 
 
-def _overlap(a: tuple[int, int], b: tuple[int, int]) -> int:
-    return max(0, min(a[1], b[1]) - max(a[0], b[0]))
+def _count_candidate(s: CaseScore, f: Finding) -> None:
+    """Quote validity and date/number hallucination, for model candidates only."""
+    s.candidates += 1
+    s.quotes_verified += int(f.evidence_verified)
+    if exact_tokens(f.text) - content_words(f.source_quote or ""):
+        s.hallucinated_exact += 1
+        s.hallucinated_confirmed += int(f.status == "confirmed")
 
 
-def _exact_tokens(text: str) -> set[str]:
-    return {w for w in content_words(text, drop_labels=True) if w[:1].isdigit() or w in DATE_WORDS}
+def _count_status(
+    s: CaseScore,
+    case: GoldCase,
+    f: Finding,
+    gid: str | None,
+    gold_by_id: dict[str, GoldRequirement],
+) -> None:
+    """False-confirmed, forbidden claims and false exclusions."""
+    gold_status = gold_by_id[gid].status if gid is not None else None
+    if f.status == "confirmed":
+        s.confirmed_out += 1
+        if gold_status != "confirmed":
+            s.false_confirmed.append(f.text)
+        for claim in case.forbidden_claims:
+            if re.search(claim.pattern, f.text, re.IGNORECASE):
+                s.forbidden_confirmed.append(claim.label)
+    if f.status == "exclusion":
+        s.exclusions_out += 1
+        s.false_exclusions += int(gold_status != "exclusion")
 
 
 def score_case(case: GoldCase, findings: list[Finding]) -> CaseScore:
@@ -71,29 +87,11 @@ def score_case(case: GoldCase, findings: list[Finding]) -> CaseScore:
 
     outputs = [f for f in findings if f.status != "missing" and f.active]
     for f in outputs:
-        candidate = f.id.startswith("f")
-        if candidate:
-            s.candidates += 1
-            s.quotes_verified += int(f.evidence_verified)
-            extra = _exact_tokens(f.text) - content_words(f.source_quote or "")
-            if extra:
-                s.hallucinated_exact += 1
-                s.hallucinated_confirmed += int(f.status == "confirmed")
-        span = (
-            (f.start_offset, f.end_offset)
-            if f.evidence_verified and f.start_offset is not None and f.end_offset is not None
-            else None
-        )
-        gid = None
-        if span:
-            scored = [
-                (f.item_id in gold_by_id[g].item_ids, _overlap(span, gs), g)
-                for g, gs in gold_spans.items()
-                if _overlap(span, gs) > 0
-            ]
-            if scored:
-                gid = max(scored)[2]
-        if gid is None and span and any(_overlap(span, n) > 0 for n in neutral):
+        if f.id.startswith("f"):
+            _count_candidate(s, f)
+        span = verified_span(f)
+        gid = match_gold(span, f.item_id, gold_spans, gold_by_id)
+        if gid is None and span and any(overlap(span, n) > 0 for n in neutral):
             s.neutral += 1
         else:
             s.extracted += 1
@@ -104,16 +102,7 @@ def score_case(case: GoldCase, findings: list[Finding]) -> CaseScore:
                 s.duplicates += 1
             else:
                 best[gid] = f
-        if f.status == "confirmed":
-            s.confirmed_out += 1
-            if gid is None or gold_by_id[gid].status != "confirmed":
-                s.false_confirmed.append(f.text)
-            for claim in case.forbidden_claims:
-                if re.search(claim.pattern, f.text, re.IGNORECASE):
-                    s.forbidden_confirmed.append(claim.label)
-        if f.status == "exclusion":
-            s.exclusions_out += 1
-            s.false_exclusions += int(gid is None or gold_by_id[gid].status != "exclusion")
+        _count_status(s, case, f, gid, gold_by_id)
 
     s.recalled = len(best)
     for gid, f in best.items():
@@ -129,6 +118,17 @@ def score_case(case: GoldCase, findings: list[Finding]) -> CaseScore:
             s.gold_exclusions += 1
             s.exclusions_detected += int(g.id in best and best[g.id].status == "exclusion")
 
+    _count_missing_and_conflicts(s, case, findings, outputs, match_of)
+    return s
+
+
+def _count_missing_and_conflicts(
+    s: CaseScore,
+    case: GoldCase,
+    findings: list[Finding],
+    outputs: list[Finding],
+    match_of: dict[str, str],
+) -> None:
     missing_out = {f.item_id for f in findings if f.status == "missing"}
     s.missing_gold = len(case.missing_items)
     s.missing_found = len(case.missing_items & missing_out)
@@ -143,4 +143,3 @@ def score_case(case: GoldCase, findings: list[Finding]) -> CaseScore:
     s.conflicts_detected = sum(1 for p in gold_pairs if any(p <= g for g in groups.values()))
     s.conflict_groups_out = len(groups)
     s.conflict_groups_correct = sum(1 for g in groups.values() if any(p <= g for p in gold_pairs))
-    return s

@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { ScrollArea } from "../../design-system/ScrollArea";
 
-export interface TabDef {
+interface TabDef {
   id: string;
   label: string;
   badge?: number | string;

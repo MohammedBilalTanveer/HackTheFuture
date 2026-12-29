@@ -9,10 +9,10 @@ import { isObject, isState } from "./guards";
 
 export const PROJECT_FORMAT = "briefready.project";
 export const FORMAT_VERSION = 1;
-export const MAX_FILE_BYTES = 3_000_000;
-export const MAX_HISTORY = 15;
+const MAX_FILE_BYTES = 3_000_000;
+const MAX_HISTORY = 15;
 
-export interface ProjectFile {
+interface ProjectFile {
   format: typeof PROJECT_FORMAT;
   format_version: typeof FORMAT_VERSION;
   exported_at: string;
@@ -43,7 +43,7 @@ export function buildProjectFile(result: AnalysisResponse, snapshots: Snapshot[]
   };
 }
 
-export function projectFileName(now = new Date()): string {
+function projectFileName(now = new Date()): string {
   return `briefready-project-${now.toISOString().slice(0, 10)}.json`;
 }
 
