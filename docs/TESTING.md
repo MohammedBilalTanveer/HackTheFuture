@@ -114,6 +114,9 @@ Production after the upgrade deploy (29 Dec 2026):
 | GitHub Actions on `main` (backend, frontend, e2e, audit) | **All four jobs passed** |
 | `/health/ready` after adding the signing secret, `APP_ENV` and `DATABASE_URL` | **Passed**: `signing` configured, `collaboration` true, 2 providers |
 | Live client sharing on the deployed API (sample provider, no AI calls) | **Passed**: share, review link, client answer, owner view and activity log, client blocked from owner endpoints, revoke, delete |
+| GitHub Actions on `main` at `d825b0e` (scroll panels + review fixes) | **All four jobs passed** |
+| Live API runs the review fixes: non-ASCII provenance token | **Passed**: 200 (500 before the fix), security headers present |
+| Live API: owner's private note in a shared workspace | **Passed**: visible to the owner, absent from the client view |
 
 Earlier manual checks (28 Dec 2026, before the upgrade; local servers, not CI):
 

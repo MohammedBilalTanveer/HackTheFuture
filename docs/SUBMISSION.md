@@ -45,6 +45,8 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Version history | Snapshots, server-side diffs (decisions resolved, blockers, scope) and confirmed restore; history is never rewritten |
 | Client collaboration | Hashed, expiring, revocable capability links; least-privilege client view; answers, comments and scope decisions return through consent-gated Compare; audit log; 30-day retention; PostgreSQL with Alembic migrations |
 | Accessibility | Playwright + axe in a real browser (WCAG 2.0–2.2 A/AA, contrast included), keyboard-only flow, reflow at 320–1440 px, reduced motion |
+| Workspace scroll panels | From 1024 px the original request and the review panel each scroll on their own, so long findings lists never stretch the page; the tab bar and filters stay pinned; styled scrollbar, fade edges and Back to top. Phones keep one page scroll |
+| Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
 
 ## Technology and implementation
 
@@ -99,7 +101,11 @@ Production (29 Dec 2026):
 - `/health/ready` reports the signing secret configured, collaboration enabled and both
   providers set up;
 - client sharing was tested end to end on the live API: share, review link, client answer,
-  owner view and activity log, revoke, delete.
+  owner view and activity log, revoke, delete;
+- after the latest deploy (commit `d825b0e`: independent scroll panels in the workspace and
+  fixes from an independent code review), all four GitHub Actions jobs passed again, and the
+  live API was checked for two of the fixes: private owner notes no longer reach the client,
+  and a malformed token no longer causes a server error.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

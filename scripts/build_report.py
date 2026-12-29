@@ -17,6 +17,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    CondPageBreak,
     Image,
     ListFlowable,
     ListItem,
@@ -137,6 +138,8 @@ def story(width: float) -> list[object]:
                 img.drawWidth, img.drawHeight = width, width * img.imageHeight / img.imageWidth
                 flow += [img, Spacer(1, 6)]
         elif kind == "h2":
+            # Start a new page if less than ~4 cm is left, so a heading is never stranded.
+            flow.append(CondPageBreak(40 * mm))
             flow.append(Paragraph(inline(lines[0][3:]), H2))
         elif kind == "table":
             rows = [[c.strip() for c in ln.strip("|").split("|")] for ln in lines]

@@ -4,7 +4,20 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Production checks after the deploy:
+Latest deploy: commit `d825b0e` (independent scroll panels and the review fixes), deployed on
+29 Dec 2026. Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed (backend, frontend, browser + axe, audit);
+- Vercel: deployment completed for the commit;
+- the live API runs the new code: a malformed (non-ASCII) provenance token, which returned 500
+  before the fix, now returns 200 with the finding sent to Needs review, and the response
+  carries the security headers;
+- the live API keeps the owner's private notes out of the client view: a shared workspace with
+  a note showed it to the owner and not to the invited client (test workspace deleted);
+- the live sharing flow still passes (share, review link, client answer, owner view, activity
+  log, revoke, delete).
+
+Checks on the first upgrade deploy (earlier the same day):
 
 - `scripts/smoke_check.py`: 20/20;
 - live Gemini analysis in the redesigned UI: passed;
