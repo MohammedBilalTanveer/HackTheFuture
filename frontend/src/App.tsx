@@ -19,6 +19,8 @@ import { navigate, takeFragment, useRoute } from "./lib/router";
 import { onServerReady } from "./lib/serverWake";
 import { Link } from "./components/common/Link";
 import { StartPage } from "./pages/StartPage";
+import { ProjectBackup } from "./components/history/ProjectBackup";
+import type { ImportedProject } from "./features/useProjectImport";
 import type { AnalysisProvider, AnalysisResponse } from "./types/api";
 
 // Secondary views load on demand so the first screen ships only what it needs.
@@ -86,6 +88,18 @@ export default function App() {
       document.getElementById("main")?.focus({ preventScroll: true });
     }
   };
+  /** Import a verified backup: older versions join the history, the file's current state
+   *  becomes the workspace and the one it replaces stays undoable. */
+  const importProject = (p: ImportedProject) => {
+    if (ws.result) history.record("Before import", ws.result);
+    for (const h of [...p.history].reverse()) history.record(`Imported: ${h.label}`, h.result, h.at);
+    ws.replaceWithUndo(p.current.result);
+    history.record("Imported project", p.current.result);
+    const lost = p.current.integrity.demoted.length;
+    announce(lost ? `Project imported. ${lost} findings could not be verified and need review.` : "Project imported and verified.");
+    navigate("/");
+  };
+
   const saveVersion = () => {
     if (!ws.result) return;
     history.record(`Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, ws.result);
@@ -110,7 +124,8 @@ export default function App() {
         <RequestPanel input={ws.input} setInput={ws.setInput} phase={ws.phase} onAnalyse={() => void runAnalysis()}
           onSample={() => sampleRequest && ws.setInput(sampleRequest)} onCancel={ws.cancel}
           canAnalyse={Boolean(analyseProvider)} liveAvailable={providers.info || providers.error ? providers.anyConfigured : null}
-          sampleText={sampleRequest} providerSlot={<ProviderSelect providers={providers} />} />
+          sampleText={sampleRequest} providerSlot={<ProviderSelect providers={providers} />}
+          footer={<ProjectBackup result={null} snapshots={[]} onImport={importProject} compact />} />
       } />
     ) : (
       <EmptyState icon="doc" title="Start with a client request"
@@ -122,7 +137,7 @@ export default function App() {
   } else if (route === "/ripple") {
     page = <RipplePage result={result} previous={ws.previous} onOpenQuestions={() => openTab("questions")} onAsk={() => navigate("/share")} />;
   } else if (route === "/history") {
-    page = <HistoryPage history={history} onSave={saveVersion} busy={ws.phase !== "idle"}
+    page = <HistoryPage history={history} result={result} onSave={saveVersion} onImport={importProject} busy={ws.phase !== "idle"}
       onRestore={async (s) => {
         history.record("Before restore", result);
         const data = await ws.restore(s.state, `Restored “${s.label}”.`);

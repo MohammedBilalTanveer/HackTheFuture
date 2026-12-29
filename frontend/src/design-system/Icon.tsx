@@ -31,6 +31,8 @@ const PATHS = {
   user: "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10a5 5 0 0 0 0 10z",
   shield: "M12 22s8-4 8-10V5l-8-3l-8 3v7c0 6 8 10 8 10z",
   save: "M5 3h11l3 3v15H5zM8 3v5h8M8 21v-7h8v7",
+  download: "M12 3v12M7 10l5 5l5-5M4 21h16",
+  upload: "M12 15V3M7 8l5-5l5 5M4 21h16",
   arrowRight: "M5 12h14M13 6l6 6l-6 6",
   target: "M12 22a10 10 0 1 0 0-20a10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12a6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4a2 2 0 0 0 0 4z",
   reset: "M4 4v6h6M20 20v-6h-6M5.5 15a7 7 0 0 0 12.3 2.3M18.5 9A7 7 0 0 0 6.2 6.7",

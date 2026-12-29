@@ -1,20 +1,24 @@
 import { useState } from "react";
 
 import { DiffView } from "../components/history/DiffView";
+import { ProjectBackup } from "../components/history/ProjectBackup";
 import { Dialog } from "../design-system/Dialog";
 import { Icon } from "../design-system/Icon";
 import { EmptyState, PageHeader } from "../design-system/primitives";
 import { MAX_SNAPSHOTS, type History, type Snapshot } from "../features/useHistory";
+import type { ImportedProject } from "../features/useProjectImport";
 import { api, ApiError } from "../lib/api";
-import type { VersionDiff } from "../types/api";
+import type { AnalysisResponse, VersionDiff } from "../types/api";
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 /** Browser-held version history: compare any two versions, restore one (undoable). */
-export function HistoryPage({ history, onSave, onRestore, busy }: {
+export function HistoryPage({ history, result, onSave, onRestore, onImport, busy }: {
   history: History;
+  result: AnalysisResponse;
   onSave: () => void;
   onRestore: (s: Snapshot) => void;
+  onImport: (p: ImportedProject) => void;
   busy: boolean;
 }) {
   const snaps = history.snapshots;
@@ -44,10 +48,15 @@ export function HistoryPage({ history, onSave, onRestore, busy }: {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Traceability" title="Version history"
-        actions={<button type="button" className="btn-primary" onClick={onSave} disabled={busy}><Icon name="save" /> Save current version</button>}>
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <ProjectBackup result={result} snapshots={snaps} onImport={onImport} />
+            <button type="button" className="btn-primary" onClick={onSave} disabled={busy}><Icon name="save" /> Save current version</button>
+          </div>
+        }>
         <p>Versions are saved at the first analysis, after every applied client change set and whenever you choose.
           Older versions are never edited. They stay in this browser tab (up to {MAX_SNAPSHOTS}); share the workspace to keep a
-          server-side history the client can see.</p>
+          server-side history the client can see. Export the project to keep a copy as a file.</p>
       </PageHeader>
       {snaps.length === 0 ? (
         <EmptyState icon="history" title="No versions yet">Save a version to start the history.</EmptyState>

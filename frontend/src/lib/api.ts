@@ -21,6 +21,7 @@ import type {
   VersionInfo,
   WorkspaceCreated,
 } from "../types/collab";
+import { FORMAT_VERSION, PROJECT_FORMAT, type ImportResult } from "./projectFile";
 import { reportUnreachable, WAKE } from "./serverWake";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
@@ -124,6 +125,9 @@ export const api = {
     }),
   versionsDiff: (before: WorkspaceState, after: WorkspaceState) =>
     post<VersionDiff>("/api/v1/versions/diff", { before, after }),
+  /** Re-verify one state from a backup file; the server reports which evidence it rejected. */
+  importState: (state: WorkspaceState) =>
+    post<ImportResult>("/api/v1/projects/import", { format: PROJECT_FORMAT, format_version: FORMAT_VERSION, state }),
 };
 
 /** Owner endpoints (owner capability token). */

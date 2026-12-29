@@ -5,7 +5,7 @@ import type { Phase } from "../../features/useWorkspace";
 import { MAX_CHARS } from "../../lib/format";
 
 export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, phase, canAnalyse,
-  liveAvailable, sampleText, providerSlot }: {
+  liveAvailable, sampleText, providerSlot, footer }: {
   input: string;
   setInput: (v: string) => void;
   onAnalyse: () => void;
@@ -17,6 +17,8 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
   liveAvailable: boolean | null;
   sampleText: string | null;
   providerSlot: ReactNode;
+  /** Rendered below the form (outside it), e.g. project import. */
+  footer?: ReactNode;
 }) {
   const count = input.length;
   const over = count > MAX_CHARS;
@@ -99,6 +101,12 @@ export function RequestPanel({ input, setInput, onAnalyse, onSample, onCancel, p
           )}
         </div>
       </form>
+      {footer && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 bg-slate-50/60 px-5 py-2.5 text-sm text-ink-600 sm:px-7">
+          <span>Have a saved project file?</span>
+          {footer}
+        </div>
+      )}
     </section>
   );
 }

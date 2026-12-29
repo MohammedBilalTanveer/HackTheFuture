@@ -51,11 +51,11 @@ export function useHistory() {
     }
   }, [snapshots]);
 
-  const record = useCallback((label: string, result: AnalysisResponse) => {
+  const record = useCallback((label: string, result: AnalysisResponse, at?: string) => {
     const snap: Snapshot = {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       label,
-      at: new Date().toISOString(),
+      at: at || new Date().toISOString(),
       state: result.state,
       summary: summarise(result),
     };
