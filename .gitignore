@@ -35,3 +35,15 @@ frontend/blob-report/
 
 # Raw benchmark output (provider responses); reports in evaluation/reports are kept
 backend/evaluation/results/
+
+# Private Round 2 submission deliverables
+/submission-private/
+
+# Exact generated submission files, in case stored outside submission-private
+/BriefReady_Round2_Technical_Project_Report.docx
+/BriefReady_Round2_Technical_Project_Report.pdf
+/BriefReady_Round2_Pitch_Deck.pptx
+/BriefReady_Round2_Pitch_Deck.pdf
+/BriefReady_Round2_Product_Showcase.pptx
+/BriefReady_Round2_Product_Showcase.pdf
+/BriefReady_Round2_Google_Form_Responses.md
