@@ -47,7 +47,7 @@ platform. Each item is implemented end to end and tested; see [FEATURES.md](FEAT
 | Accessibility | Playwright + axe in a real browser (WCAG 2.0–2.2 A/AA, contrast included), keyboard-only flow, reflow at 320–1440 px, reduced motion |
 | Workspace scroll panels | From 1024 px the original request and the review panel each scroll on their own, so long findings lists never stretch the page; the tab bar and filters stay pinned; styled scrollbar, fade edges and Back to top. Phones keep one page scroll |
 | Independent code review | Security, efficiency and accessibility gaps found and fixed, each with a regression test: private owner notes kept out of the client view, malformed-token crash, headers on 500s, streamed body limit, version cap, bounded rate limiter, keyboard focus kept after review actions (details in [TESTING.md](TESTING.md)) |
-| Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers |
+| Server wake screen | The free server sleeps when idle; instead of an error, visitors see a "server is waking up" card (timer, steps, progress) that continues by itself once the server answers, can be minimised to a corner button, and offers Try again if the server never answers. A scheduled workflow pings the API every 10 minutes to keep it awake (best effort), and the page's HTML carries a short product summary for link previews and tools that do not run JavaScript |
 | Start screen and Ripple table polish | Hero aligned with the request form; the AI provider choice above a full-width privacy strip with a "Privacy details" disclosure; clearer copy; a styled page scrollbar; the Decision Ripple table scrolls in its own panel with pinned headings from 1024 px |
 | File-size refactor and review | Every code, style, test and script file is now 150 lines or fewer, split by responsibility with no behaviour change (same tests, identical benchmark numbers and CSS); review fixes: ids URL-encoded in request paths, the last backend `type: ignore` removed, duplicated helpers and a duplicated test fixture removed |
 | Third review | HTTPS-only header (HSTS) on the API and the site; the owner page no longer reads every saved version's full brief (only the current one); remaining script type-ignore removed |
@@ -109,7 +109,7 @@ After the comprehensive upgrade (29 Dec 2026):
 
 - backend: **263 tests passed**, including tampering, adversarial, concurrency, benchmark-gate
   and Ripple property tests; the 30 collaboration tests also pass on PostgreSQL 16;
-- frontend: **58 tests passed**;
+- frontend: **61 tests passed** (58 at the seventh review, plus 3 for the static page summary);
 - browser end-to-end: **22 Playwright tests passed**, with axe reporting no serious or
   critical issues, including forced colours;
 - Ruff, mypy, ESLint, tsc, the production build, pip-audit and npm audit all pass.
@@ -176,7 +176,7 @@ Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 - English-only rule lists; heuristics are conservative and send uncertain cases to Needs review.
 - Benchmark labels await an independent human review; rule-replay results are in-sample.
 - No user tests with freelancers yet (protocol ready).
-- Free-tier cold starts on Render (the app shows a waking-up screen and continues by itself).
+- Free-tier cold starts on Render: the app shows a waking-up screen and continues by itself, and a 10-minute keep-warm ping reduces them, but GitHub may delay scheduled runs; only a paid instance removes them.
 - Only the `web-v1` checklist profile (websites and small web apps) is supported.
 - Collaboration needs `DATABASE_URL`; links prove possession, plus an optional passcode, not
   identity. The deployed demo uses Render's free PostgreSQL, which expires and has no backups.

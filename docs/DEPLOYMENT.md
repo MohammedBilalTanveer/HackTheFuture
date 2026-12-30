@@ -205,8 +205,15 @@ new `DATABASE_URL` is set.
 6. Open `https://<service>.onrender.com/health/ready` →
    `{"status":"ok","providers_configured":N,"signing":"configured","collaboration":true|false}`.
 
-Free instances sleep when idle; the first request can take ~30–60 s. Open the health URL a few
-minutes before a demo. Instead of an error, the frontend shows a "the server is waking up" screen (elapsed time,
+Free instances sleep after about 15 minutes idle; the first request can then take ~30–60 s, and
+tools that call the API at once (AI checkers, link previews) see failed requests while it wakes.
+To avoid that, `.github/workflows/keep-warm.yml` pings `/health/live` every 10 minutes. It runs
+only from the default branch (`main`), GitHub may delay scheduled runs, and it pauses after 60
+days without repository activity; for more reliability add a free outside monitor (for example
+UptimeRobot or cron-job.org, every 5 minutes) on the same URL, and check Render's current
+free-tier terms. One always-on free service fits within Render's 750 free hours a month. The
+complete fix is a paid instance, which never sleeps. Opening the health URL a minute before a
+demo still helps if a ping was missed. Instead of an error, the frontend shows a "the server is waking up" screen (elapsed time,
 steps, "Browse while it wakes up"); it pings `/health/live` every 3 s and continues by itself
 once the server answers. It appears only if the server has not answered within 1.5 s, and offers
 "Try again" after 2.5 minutes without an answer.

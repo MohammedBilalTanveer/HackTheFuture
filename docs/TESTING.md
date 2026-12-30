@@ -94,6 +94,15 @@ keyboard scrolling) and the clickable highlights (each finding card has a keyboa
 Final checks: 263 backend (30 also on PostgreSQL 16), 58 frontend, 22 browser tests with axe;
 axe sweep of every page and tab clean; no file over 150 lines.
 
+Keep-warm and static summary (30 Dec 2026, `a7068eb`): `index.html` now carries a short product
+summary and link-preview tags inside `#root`, replaced by React on load, so tools that do not run
+JavaScript (link previews, AI and text-only readers) see content instead of an empty page. New
+`static-page.test.ts` (3 tests) checks the heading, summary, source link, preview tags and that
+the page uses no inline style or script (the CSP blocks both). In a browser: with JavaScript off
+the summary renders; with it on, the app replaces it; axe on the summary (app script blocked):
+no violations. Results: Vitest **61 passed**, Playwright + axe **22 passed**, lint, types and
+build pass. A scheduled workflow (`keep-warm.yml`) pings `/health/live` every 10 minutes.
+
 ## Sixth review (29 Dec 2026)
 
 Done end to end before any change: all automated checks; every API route's rate limit and input
@@ -173,7 +182,7 @@ no clickable non-buttons, no positive `tabIndex`.
 | pytest | **263 passed** (188 at `53a6365`) |
 | Collaboration + hardening on PostgreSQL 16 | **30 passed**, three runs in a row (after the fourth review) |
 | ESLint, `tsc --noEmit` | Passed |
-| Vitest | **58 passed** (40 at `53a6365`) |
+| Vitest | **61 passed** (58 at the seventh review; 40 at `53a6365`) |
 | Playwright + axe | **22 passed** (14 at `53a6365`), no serious/critical violations |
 | Vite production build | Passed (sizes in PERFORMANCE.md) |
 | `pip-audit -r requirements.txt`, `npm audit` | No known vulnerabilities |

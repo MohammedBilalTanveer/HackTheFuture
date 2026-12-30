@@ -127,7 +127,7 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run build
 npm run test:e2e   # Playwright + axe against the real API (sample provider, no keys)
 ```
 
-**Current results:** 263 backend, 58 frontend and 22 browser tests pass, and the 30
+**Current results:** 263 backend, 61 frontend and 22 browser tests pass, and the 30
 collaboration tests also pass on PostgreSQL. axe finds no serious or critical issues, and both
 audits are clean. Tests never need real API keys.
 See [docs/TESTING.md](docs/TESTING.md).
@@ -171,4 +171,7 @@ CORS, provenance and forged-fact refusal using only the free sample.
 - Accessibility is tested automatically in a real browser. A screen-reader audit by a user
   has not been done (see docs/ACCESSIBILITY.md).
 - Free-tier hosting: the API sleeps when idle, so the first visit can take 30–60 s. The app shows
-  a "server is waking up" screen and continues by itself instead of showing an error.
+  a "server is waking up" screen and continues by itself instead of showing an error, and a
+  scheduled workflow pings the API every 10 minutes to keep it awake (best effort; a paid
+  instance is the complete fix). The page's HTML also carries a short summary for tools that do
+  not run JavaScript.

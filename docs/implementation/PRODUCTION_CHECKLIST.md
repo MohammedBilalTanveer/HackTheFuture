@@ -30,6 +30,11 @@ test.
       `render.yaml` values were not applied). Without it the startup log shows a
       `TRUSTED_PROXY_HOPS=0 in production` warning.
 - [ ] Render logs show `0002_hardening` applied, with no errors.
+- [ ] GitHub → Actions → **Keep API warm** shows scheduled runs succeeding every ~10 minutes
+  (it starts only once `keep-warm.yml` is on `main`; **Run workflow** triggers one by hand).
+- [ ] Optional, more reliable: a free outside monitor (UptimeRobot or cron-job.org) pinging
+  `https://hackthefuture-ds6l.onrender.com/health/live` every 5 minutes.
+- [ ] With JavaScript turned off, the live start page shows the BriefReady summary, not a blank page.
 - [ ] `python scripts/smoke_check.py --frontend https://hack-the-future-alpha.vercel.app --api
       https://hackthefuture-ds6l.onrender.com` → 20/20 (sample only, no AI cost).
 - [x] CORS: an `OPTIONS` request from the site's origin with header `x-review-passcode` is
