@@ -84,3 +84,4 @@ test.
 | 29 Dec 2026 | `e804f7a` | Sixth review: CI 4/4, Vercel deployed, live `/docs` and `/openapi.json` 404, health ok; `TRUSTED_PROXY_HOPS` still to check | Claude Code session |
 | 30 Dec 2026 | `4178e41` | Seventh review: CI 4/4, Vercel deployed, health ok; live `robots.txt`, caching and Lighthouse not checked from here; `TRUSTED_PROXY_HOPS` still to check | Claude Code session |
 | 30 Dec 2026 | `808691b` | `.gitignore` only (private submission files kept out of git): CI passed, Vercel deployed, health ok; no product change | Claude Code session |
+| 30 Dec 2026 | `48d912b` | Keep-warm ping and static page summary: CI 4/4, Vercel deployed, keep-warm run by hand HTTP 200 in 1.2 s, health ok; scheduled runs and the live page summary still to check | Claude Code session |
