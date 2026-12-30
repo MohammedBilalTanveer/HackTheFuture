@@ -217,6 +217,7 @@ Checks on the deployed site and API (29 Dec 2026):
 | Live API `/docs` and `/openapi.json` after `e804f7a` | **404** (was 200); health check ok |
 | GitHub Actions on `main` at `4178e41` (seventh review) | **All four jobs passed**; live health check ok |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
+| GitHub Actions on `main` at `808691b` (`.gitignore` only) | **Passed**; Vercel deployed; live health check ok |
 
 Not yet done on the deployed site: the browser and live-AI items in
 `docs/implementation/PRODUCTION_CHECKLIST.md`.

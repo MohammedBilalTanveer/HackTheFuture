@@ -4,7 +4,12 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `4178e41` (seventh review, repeated until clean: workspace lazy-loaded,
+Latest deploy: commit `808691b` (`.gitignore` only: keeps the private Round 2 submission
+files in `submission-private/` out of git), deployed on 30 Dec 2026. GitHub Actions on `main`
+passed and Vercel deployed; no product code changed, and `/health/ready` still returns
+`{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`.
+
+Earlier deploy: commit `4178e41` (seventh review, repeated until clean: workspace lazy-loaded,
 `robots.txt`, API preconnect, immutable caching for `/assets/`, refactors), deployed on
 30 Dec 2026. Checks on that deploy:
 

@@ -159,8 +159,12 @@ Production (29 Dec 2026):
   check is ok;
 - `e804f7a` deploy: the sixth review; all four GitHub Actions jobs passed, and the live API no
   longer serves its docs page or schema (404);
-- latest deploy (commit `4178e41`): the seventh review; all four GitHub Actions jobs passed and
-  the live health check is ok.
+- `4178e41` deploy: the seventh review; all four GitHub Actions jobs passed and the live health
+  check is ok;
+- latest deploy (commit `808691b`): `.gitignore` only, so the formal Round 2 submission package
+  (technical report, pitch deck, product showcase, form answers) stays local in
+  `submission-private/` and out of the repository; GitHub Actions passed and the live health
+  check is ok.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
