@@ -161,10 +161,13 @@ Production (29 Dec 2026):
   longer serves its docs page or schema (404);
 - `4178e41` deploy: the seventh review; all four GitHub Actions jobs passed and the live health
   check is ok;
-- latest deploy (commit `808691b`): `.gitignore` only, so the formal Round 2 submission package
+- `808691b` deploy: `.gitignore` only, so the formal Round 2 submission package
   (technical report, pitch deck, product showcase, form answers) stays local in
   `submission-private/` and out of the repository; GitHub Actions passed and the live health
-  check is ok.
+  check is ok;
+- latest deploy (commit `48d912b`): a 10-minute keep-warm ping for the free API and a static
+  page summary for tools that do not run JavaScript; all four GitHub Actions jobs passed, the
+  keep-warm workflow run by hand got HTTP 200 in 1.2 s, and the live health check is ok.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).

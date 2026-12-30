@@ -227,6 +227,8 @@ Checks on the deployed site and API (29 Dec 2026):
 | GitHub Actions on `main` at `4178e41` (seventh review) | **All four jobs passed**; live health check ok |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 | GitHub Actions on `main` at `808691b` (`.gitignore` only) | **Passed**; Vercel deployed; live health check ok |
+| GitHub Actions on `main` at `48d912b` (keep-warm, static summary) | **All four jobs passed** (run 52782768773); Vercel deployed |
+| Keep API warm, run by hand after that deploy | **Passed**: `/health/live` HTTP 200 in 1.2 s; health check ok |
 
 Not yet done on the deployed site: the browser and live-AI items in
 `docs/implementation/PRODUCTION_CHECKLIST.md`.
