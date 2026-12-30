@@ -5,10 +5,33 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="BriefReady turns one pasted client request into an evidence-linked draft brief, checklist and client questions." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BriefReady — evidence-linked project brief review" />
+    <meta property="og:description" content="Turn a vague client request into an evidence-linked brief: confirmed facts, open decisions and what they hold up, and client changes applied only with your consent." />
+    <meta property="og:url" content="https://hack-the-future-alpha.vercel.app/" />
     <title>BriefReady — evidence-linked project brief review</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static summary for readers that do not run JavaScript (link previews, AI and
+           text-only tools). React replaces it as soon as the app loads. -->
+      <main class="mx-auto max-w-3xl px-6 py-12 text-slate-800">
+        <h1 class="text-3xl font-bold text-slate-900">BriefReady</h1>
+        <p class="mt-3 text-lg">Turn vague client requests into briefs your team can trust.</p>
+        <p class="mt-4">BriefReady separates what a client has confirmed from what still needs clarification. Paste one client request, choose Google Gemini or OpenAI, and review findings that each link to the client's exact words.</p>
+        <h2 class="mt-8 text-xl font-semibold text-slate-900">What it does</h2>
+        <ul class="mt-3 list-disc space-y-1 pl-6">
+          <li>Evidence Ledger: every finding cites an exact, verified quote from the request; rules classify it as Confirmed, Unclear, Missing, Exclusion or Needs review.</li>
+          <li>Decision Readiness Map: a deterministic completeness score, estimate blockers and up to six client questions ranked by impact.</li>
+          <li>Decision Ripple: what each open decision holds up, across 15 delivery activities and 35 explained dependencies (2D map, table and optional 3D view).</li>
+          <li>Consent-Gated Scope Delta: compare a client reply, accept each change individually, apply and undo.</li>
+          <li>Client review links, version history and project backup; a brief built only from findings you approve.</li>
+        </ul>
+        <p class="mt-8">No sign-in is needed. A labelled sample walkthrough works without AI keys. The API runs on a free server that sleeps when idle, so the first request can take up to a minute while it wakes.</p>
+        <p class="mt-4">Source code and documentation: <a class="text-indigo-700 underline" href="https://github.com/MohammedBilalTanveer/HackTheFuture">github.com/MohammedBilalTanveer/HackTheFuture</a></p>
+        <noscript><p class="mt-6 font-semibold">The interactive app needs JavaScript. Please enable it to analyse a request.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

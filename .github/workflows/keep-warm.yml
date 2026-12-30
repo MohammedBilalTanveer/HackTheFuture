@@ -1,0 +1,29 @@
+name: Keep API warm
+
+# Render's free web service sleeps after about 15 minutes without traffic, and the first
+# request then fails or waits while it wakes. A cheap health ping every 10 minutes keeps the
+# demo API awake. GitHub may delay scheduled runs and pauses them after 60 days without
+# repository activity; Render's paid plan is the complete fix. Runs only from the default branch.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping /health/live
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the API (waits up to about 3 minutes for a cold start)
+        run: |
+          curl --silent --show-error --fail --location \
+            --retry 5 --retry-delay 20 --retry-all-errors --max-time 60 \
+            --output /dev/null --write-out "HTTP %{http_code} in %{time_total}s\n" \
+            https://hackthefuture-ds6l.onrender.com/health/live
