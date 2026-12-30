@@ -4,7 +4,19 @@ Status: **the upgrade was deployed on 29 Dec 2026** (auto-deploy from `main`). F
 https://hack-the-future-alpha.vercel.app (Vercel). API: https://hackthefuture-ds6l.onrender.com
 (Render). Both Gemini and OpenAI are configured.
 
-Latest deploy: commit `e804f7a` (sixth review: a main heading on message-only pages; API docs
+Latest deploy: commit `4178e41` (seventh review, repeated until clean: workspace lazy-loaded,
+`robots.txt`, API preconnect, immutable caching for `/assets/`, refactors), deployed on
+30 Dec 2026. Checks on that deploy:
+
+- GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;
+- `/health/ready`:
+  `{"status":"ok","providers_configured":2,"signing":"configured","collaboration":true}`;
+- not checked from here: the live site's `robots.txt`, caching headers and Lighthouse scores
+  (this session cannot reach Vercel; the scores in PERFORMANCE.md are from the same build served
+  locally); the backend changes are internal refactors, so the serving build is not visible
+  from outside; `TRUSTED_PROXY_HOPS=1` on Render.
+
+Earlier deploy: commit `e804f7a` (sixth review: a main heading on message-only pages; API docs
 and schema not served in production), deployed on 29 Dec 2026. Checks on that deploy:
 
 - GitHub Actions on `main`: all four jobs passed; Vercel: deployment succeeded;

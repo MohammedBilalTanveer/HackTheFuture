@@ -215,6 +215,7 @@ Checks on the deployed site and API (29 Dec 2026):
 | GitHub Actions on `main` at `b48ab8e` (fifth review) | **All four jobs passed**; live health check ok |
 | GitHub Actions on `main` at `e804f7a` (sixth review) | **All four jobs passed** |
 | Live API `/docs` and `/openapi.json` after `e804f7a` | **404** (was 200); health check ok |
+| GitHub Actions on `main` at `4178e41` (seventh review) | **All four jobs passed**; live health check ok |
 | `/health/ready` after that deploy | **Passed**: unchanged (frontend-only deploy) |
 
 Not yet done on the deployed site: the browser and live-AI items in

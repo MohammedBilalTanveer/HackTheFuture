@@ -157,8 +157,10 @@ Production (29 Dec 2026):
   succeeded, and statements their quotes do not support stayed under Needs review;
 - `b48ab8e` deploy: the fifth review; all four GitHub Actions jobs passed and the live health
   check is ok;
-- latest deploy (commit `e804f7a`): the sixth review; all four GitHub Actions jobs passed, and the
-  live API no longer serves its docs page or schema (404).
+- `e804f7a` deploy: the sixth review; all four GitHub Actions jobs passed, and the live API no
+  longer serves its docs page or schema (404);
+- latest deploy (commit `4178e41`): the seventh review; all four GitHub Actions jobs passed and
+  the live health check is ok.
 
 Details: [TESTING.md](TESTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
 [PERFORMANCE.md](PERFORMANCE.md), [DEPLOYMENT.md](DEPLOYMENT.md).
